@@ -1070,6 +1070,19 @@
                 transition-duration: 0.01ms !important;
             }
         }
+    
+        @media (max-width: 759px) {
+            .table-wrap { overflow: visible; }
+            .table-wrap table { width: 100%; min-width: 0; table-layout: fixed; white-space: normal; border-collapse: separate; border-spacing: 0; }
+            .table-wrap thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+            .table-wrap tbody { display: grid; gap: 8px; }
+            .table-wrap tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-card); }
+            .table-wrap tbody td { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; font-size: 14px; line-height: 1.4; }
+            .table-wrap tbody td::before { content: attr(data-label); margin-bottom: 2px; color: var(--text-muted); font-size: 13px; font-weight: 550; }
+            .table-wrap tbody tr.total-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; border: 0; border-top: 2px solid var(--accent-color); border-radius: 0; background: transparent; padding: 12px 4px 2px; }
+            .table-wrap tbody tr.total-row td { display: block; flex: 1 1 100px; }
+            .table-wrap tbody tr.total-row td::before { display: none; }
+        }
     </style>
 </head>
 <body>
@@ -1205,12 +1218,12 @@
         </div>
 
         <div class="card">
-            <div class="table-wrap"><table>
+            <div class="table-wrap"><table aria-label="ETA results">
                 <thead>
                     <tr>
                         <th>Speed</th>
                         <th>ETA</th>
-                        <th>Steaming Time</th>
+                        <th>Steaming time</th>
                     </tr>
                 </thead>
                 <tbody id="etaResultsBody">
@@ -1258,12 +1271,12 @@
         </div>
 
         <div class="card">
-            <div class="table-wrap"><table>
+            <div class="table-wrap"><table aria-label="Waypoint ETA results">
                 <thead>
                     <tr>
-                        <th>WP</th>
-                        <th>Dist (Nm)</th>
-                        <th>Speed</th>
+                        <th>Waypoint</th>
+                        <th>Distance (Nm)</th>
+                        <th>Speed (kts)</th>
                         <th>ETA</th>
                         <th>Steaming</th>
                     </tr>
@@ -1617,9 +1630,9 @@
             </div>
 
             <div style="display:flex; justify-content:center; gap:16px; margin-top:12px; font-size: 13px; flex-wrap:wrap;">
-                <span style="color:#e53935;">&#9679; OT — True Wind</span>
-                <span style="color:#4caf50;">&#9679; OA — Apparent/Relative</span>
-                <span style="color:#2196f3;">&#9679; TA — Ship's Movement</span>
+                <span style="color:#9fc7b8;">&#9679; OT — True Wind</span>
+                <span style="color:#9fc7b8;">&#9679; OA — Apparent/Relative</span>
+                <span style="color:#7da9b8;">&#9679; TA — Ship's Movement</span>
             </div>
 
             <div class="divider"></div>
@@ -1664,14 +1677,14 @@
 
         <!-- Results Table -->
         <div class="card">
-            <div class="table-wrap"><table>
+            <div class="table-wrap"><table aria-label="CPA and TCPA results">
                 <thead>
                     <tr>
-                        <th>TGT</th>
+                        <th>Target</th>
                         <th>CPA (Nm)</th>
                         <th>TCPA</th>
-                        <th>TGT Course</th>
-                        <th>TGT Speed</th>
+                        <th>Course / speed</th>
+                        <th>Aspect</th>
                         <th>Status</th>
                     </tr>
                 </thead>
@@ -1691,9 +1704,9 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                 <div class="label-accent">OAW Triangle / Relative Motion Plot</div>
                 <div style="font-size: 13px; color:var(--text-muted);">
-                    <span style="color:#2196f3;">&#9679; O (1st obs)</span>
-                    <span style="color:#e53935; margin-left:8px;">&#9679; A (2nd obs)</span>
-                    <span style="color:#ff9800; margin-left:8px;">&#9679; W (own vector)</span>
+                    <span style="color:#7da9b8;">&#9679; O (1st obs)</span>
+                    <span style="color:#9fc7b8; margin-left:8px;">&#9679; A (2nd obs)</span>
+                    <span style="color:#e0b66d; margin-left:8px;">&#9679; W (own vector)</span>
                 </div>
             </div>
             <div class="canvas-container">
@@ -1901,9 +1914,9 @@
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td>${speed.toFixed(2)} kts</td>
-                    <td>${etaString}</td>
-                    <td>${steamingTimeString}</td>
+                    <td data-label="Speed">${speed.toFixed(2)} kts</td>
+                    <td data-label="ETA">${etaString}</td>
+                    <td data-label="Steaming time">${steamingTimeString}</td>
                 `;
                 tbody.appendChild(tr);
             }
@@ -2236,11 +2249,11 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${name}</strong></td>
-                <td>${dist.toFixed(1)}</td>
-                <td>${speed.toFixed(1)}</td>
-                <td><strong>${etaString}</strong></td>
-                <td>${steamingTime}</td>
+                <td data-label="Waypoint"><strong>${name}</strong></td>
+                <td data-label="Distance">${dist.toFixed(1)} Nm</td>
+                <td data-label="Speed">${speed.toFixed(1)} kts</td>
+                <td data-label="ETA"><strong>${etaString}</strong></td>
+                <td data-label="Steaming">${steamingTime}</td>
             `;
             tbody.appendChild(tr);
         });
@@ -2253,9 +2266,9 @@
             const tMins = Math.round((remHrs - tHrs) * 60);
 
             const tr = document.createElement('tr');
-            tr.style.borderTop = '2px solid var(--accent-color)';
+            tr.className = 'total-row';
             tr.innerHTML = `
-                <td colspan="2"><strong style="color:var(--accent-light);">TOTAL</strong></td>
+                <td colspan="2"><strong style="color:var(--accent-light);">Total</strong></td>
                 <td><strong style="color:var(--accent-light);">${totalDistance.toFixed(1)} Nm</strong></td>
                 <td colspan="2"><strong style="color:var(--accent-light);">${totalDays}d ${tHrs}h ${tMins}m</strong></td>
             `;
@@ -2515,12 +2528,12 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><strong>${name}</strong></td>
-                <td>${cpa.toFixed(2)}</td>
-                <td>${tcpaMins > 0 ? tcpaMins.toFixed(1) + ' min' : '---'}</td>
-                <td>${tgtTrueCourse.toFixed(0)}° / ${tgtTrueSpeed.toFixed(1)} kts</td>
-                <td>${aspectSide}</td>
-                <td><span style="color:var(--${statusColor === 'negative' ? 'danger-color' : statusColor === 'warning' ? 'warning-color' : 'success-color'}); font-weight:700;">${status}</span></td>
+                <td data-label="Target"><strong>${name}</strong></td>
+                <td data-label="CPA">${cpa.toFixed(2)} Nm</td>
+                <td data-label="TCPA">${tcpaMins > 0 ? tcpaMins.toFixed(1) + ' min' : '---'}</td>
+                <td data-label="Course / speed">${tgtTrueCourse.toFixed(0)}° / ${tgtTrueSpeed.toFixed(1)} kts</td>
+                <td data-label="Aspect">${aspectSide}</td>
+                <td data-label="Status"><span style="color:var(--${statusColor === 'negative' ? 'danger-color' : statusColor === 'warning' ? 'warning-color' : 'success-color'}); font-weight:700;">${status}</span></td>
             `;
             tbody.appendChild(tr);
         });
@@ -2615,7 +2628,7 @@
         });
 
         // Draw own ship at center (C)
-        ctx.fillStyle = '#2196f3';
+        ctx.fillStyle = '#7da9b8';
         ctx.beginPath();
         ctx.arc(0, 0, 5, 0, 2 * Math.PI);
         ctx.fill();
@@ -2625,7 +2638,7 @@
 
         // Draw targets
         targets.forEach((t, i) => {
-            const colors = ['#e53935', '#ff9800', '#9c27b0', '#00bcd4', '#8bc34a', '#ff5722', '#3f51b5', '#009688'];
+            const colors = ['#9fc7b8', '#7da9b8', '#e0b66d', '#8fa9d1', '#7ab69b', '#b6a0c9', '#78b5b3', '#c5a477'];
             const color = colors[i % colors.length];
 
             // O = 1st observation
@@ -2641,11 +2654,11 @@
             const wy = -t.wy * scale;
 
             // Draw O point
-            ctx.fillStyle = '#4caf50';
+            ctx.fillStyle = '#9fc7b8';
             ctx.beginPath();
             ctx.arc(ox, oy, 4, 0, 2 * Math.PI);
             ctx.fill();
-            ctx.fillStyle = '#4caf50';
+            ctx.fillStyle = '#9fc7b8';
             ctx.font = 'bold 10px Segoe UI';
             ctx.textAlign = 'center';
             ctx.fillText('O', ox, oy - 8);
@@ -2660,17 +2673,17 @@
             ctx.fillText('A', ax, ay - 8);
 
             // Draw W point
-            ctx.fillStyle = '#2196f3';
+            ctx.fillStyle = '#7da9b8';
             ctx.beginPath();
             ctx.arc(wx, wy, 4, 0, 2 * Math.PI);
             ctx.fill();
-            ctx.fillStyle = '#2196f3';
+            ctx.fillStyle = '#7da9b8';
             ctx.font = 'bold 10px Segoe UI';
             ctx.fillText('W', wx, wy - 8);
 
             // Draw OAW triangle
             // WO = own ship vector (reversed)
-            ctx.strokeStyle = '#2196f3';
+            ctx.strokeStyle = '#7da9b8';
             ctx.lineWidth = 2;
             ctx.setLineDash([4, 4]);
             ctx.beginPath();
@@ -2688,7 +2701,7 @@
             ctx.stroke();
 
             // OA = relative motion line (apparent path)
-            ctx.strokeStyle = '#ff9800';
+            ctx.strokeStyle = '#e0b66d';
             ctx.lineWidth = 2;
             ctx.setLineDash([6, 3]);
             ctx.beginPath();
@@ -2700,7 +2713,7 @@
             // Extend OA past A to show RML (Relative Motion Line)
             const extendX = ax + (ax - ox) * 2;
             const extendY = ay + (ay - oy) * 2;
-            ctx.strokeStyle = '#ff9800';
+            ctx.strokeStyle = '#e0b66d';
             ctx.lineWidth = 1;
             ctx.setLineDash([3, 3]);
             ctx.beginPath();
@@ -2712,13 +2725,13 @@
             // Draw CPA point (perpendicular from center to RML)
             const cpaX = t.cpaX * scale;
             const cpaY = -t.cpaY * scale;
-            ctx.fillStyle = '#ff5722';
+            ctx.fillStyle = '#e0b66d';
             ctx.beginPath();
             ctx.arc(cpaX, cpaY, 3, 0, 2 * Math.PI);
             ctx.fill();
 
             // Draw perpendicular line from center to RML (CPA line)
-            ctx.strokeStyle = '#ff5722';
+            ctx.strokeStyle = '#e0b66d';
             ctx.lineWidth = 1;
             ctx.setLineDash([2, 2]);
             ctx.beginPath();
@@ -2728,7 +2741,7 @@
             ctx.setLineDash([]);
 
             // Label CPA
-            ctx.fillStyle = '#ff5722';
+            ctx.fillStyle = '#e0b66d';
             ctx.font = '9px Segoe UI';
             ctx.fillText('CPA', cpaX + 5, cpaY - 5);
 
@@ -3127,7 +3140,7 @@
 
         // Draw OA vector (Apparent Wind) — GREEN, from O to A
         // Wind comes FROM, so arrow points toward O (wind going TO)
-        ctx.strokeStyle = '#4caf50';
+        ctx.strokeStyle = '#9fc7b8';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(ox, oy);
@@ -3135,11 +3148,11 @@
         ctx.stroke();
         // Arrowhead at O (wind blowing toward O)
         const oaArrowAngle = Math.atan2(ay - oy, ax - ox) + Math.PI;
-        drawArrowHead(ctx, ox, oy, oaArrowAngle, '#4caf50');
+        drawArrowHead(ctx, ox, oy, oaArrowAngle, '#9fc7b8');
 
         // Draw AT vector (Ship's Movement) — BLUE, from A to T
         // Ship moves TO course direction, arrow points toward T
-        ctx.strokeStyle = '#2196f3';
+        ctx.strokeStyle = '#7da9b8';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(ax, ay);
@@ -3147,11 +3160,11 @@
         ctx.stroke();
         // Arrowhead at T
         const taArrowAngle = Math.atan2(ty - ay, tx - ax);
-        drawArrowHead(ctx, tx, ty, taArrowAngle, '#2196f3');
+        drawArrowHead(ctx, tx, ty, taArrowAngle, '#7da9b8');
 
         // Draw OT vector (True Wind) — RED, from O to T
         // Wind comes FROM, so arrow points toward O
-        ctx.strokeStyle = '#e53935';
+        ctx.strokeStyle = '#9fc7b8';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(ox, oy);
@@ -3159,10 +3172,10 @@
         ctx.stroke();
         // Arrowhead at O (wind blowing toward O)
         const otArrowAngle = Math.atan2(ty - oy, tx - ox) + Math.PI;
-        drawArrowHead(ctx, ox, oy, otArrowAngle, '#e53935');
+        drawArrowHead(ctx, ox, oy, otArrowAngle, '#9fc7b8');
 
         // Draw dashed line connecting T to calculated OT endpoint (should match)
-        ctx.strokeStyle = '#ff9800';
+        ctx.strokeStyle = '#e0b66d';
         ctx.lineWidth = 1;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -3179,50 +3192,50 @@
         ctx.fillText('O', ox - 18, oy + 5);
 
         // Point A label
-        ctx.fillStyle = '#4caf50';
+        ctx.fillStyle = '#9fc7b8';
         ctx.fillText('A', ax + 10, ay - 5);
 
         // Point T label
-        ctx.fillStyle = '#2196f3';
+        ctx.fillStyle = '#7da9b8';
         ctx.fillText('T', tx + 10, ty - 5);
 
         // Vector labels along the lines
         ctx.font = 'bold 10px Segoe UI';
 
         // OA label
-        ctx.fillStyle = '#4caf50';
+        ctx.fillStyle = '#9fc7b8';
         const oaMidX = (ox + ax) / 2;
         const oaMidY = (oy + ay) / 2;
         ctx.fillText('OA', oaMidX + 8, oaMidY - 8);
 
         // AT label
-        ctx.fillStyle = '#2196f3';
+        ctx.fillStyle = '#7da9b8';
         const taMidX = (ax + tx) / 2;
         const taMidY = (ay + ty) / 2;
         ctx.fillText('AT', taMidX + 8, taMidY - 8);
 
         // OT label
-        ctx.fillStyle = '#e53935';
+        ctx.fillStyle = '#9fc7b8';
         const otMidX = (ox + tx) / 2;
         const otMidY = (oy + ty) / 2;
         ctx.fillText('OT', otMidX - 20, otMidY - 8);
 
         // Speed labels
         ctx.font = '10px Segoe UI';
-        ctx.fillStyle = '#4caf50';
+        ctx.fillStyle = '#9fc7b8';
         ctx.fillText(oaSpeed.toFixed(1) + ' kts', oaMidX + 8, oaMidY + 8);
 
-        ctx.fillStyle = '#2196f3';
+        ctx.fillStyle = '#7da9b8';
         ctx.fillText(taSpeed.toFixed(1) + ' kts', taMidX + 8, taMidY + 8);
 
-        ctx.fillStyle = '#e53935';
+        ctx.fillStyle = '#9fc7b8';
         ctx.fillText(otSpeed.toFixed(1) + ' kts', otMidX - 30, otMidY + 8);
 
         ctx.restore();
 
         // North indicator in head-up mode (fixed at top)
         if (windMode === 'headup') {
-            ctx.fillStyle = '#e53935';
+            ctx.fillStyle = '#9fc7b8';
             ctx.font = 'bold 14px Segoe UI';
             ctx.textAlign = 'center';
             ctx.fillText('N ↑', cx, 18);
