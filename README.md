@@ -39,7 +39,7 @@ Then open http://localhost:8080.
 ```text
 .
 ├── index.html       # Application UI, styles and calculator logic
-├── favicon.svg      # Helmology mark reused from Helm.Ports
+├── favicon.svg      # Helmology mark reused from Helm.Ports\n├── share.svg        # Open Graph preview of the actual product UI
 ├── README.md
 ├── .gitignore
 └── _headers         # Cloudflare Pages response headers
