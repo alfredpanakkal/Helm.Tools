@@ -8,6 +8,3 @@
 
 /favicon.svg
   Cache-Control: public, max-age=86400
-
-/share.png
-  Cache-Control: public, max-age=86400
