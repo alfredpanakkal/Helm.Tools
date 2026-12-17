@@ -10,18 +10,12 @@
     <meta property="og:title" content="Helm Tools: maritime calculators for bridge use">
     <meta property="og:site_name" content="Helm Tools">
     <meta property="og:url" content="https://tools.helmology.com/">
-    <meta property="og:image" content="https://tools.helmology.com/share.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Helm Tools maritime calculator interface">
     <meta name="twitter:title" content="Helm Tools — Maritime calculators">
     <meta name="twitter:description" content="Seven browser-based bridge calculators.">
-    <meta name="twitter:image" content="https://tools.helmology.com/share.png">
     <link rel="canonical" href="https://tools.helmology.com/">
     <meta property="og:description" content="Seven browser-based bridge calculators for ETA, waypoint timing, speed, interpolation, anchorage swing radius, wind and CPA/TCPA.">
     <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
     <meta name="theme-color" id="themeColor" content="#161c1a">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <style>
@@ -997,13 +991,13 @@
             transition: color .15s ease, background-color .15s ease;
         }
         .nav-btn:hover, .nav-btn:focus-visible { color: var(--accent-light); background: var(--bg-card-hover); }
-        .nav-btn svg { width: 18px; height: 18px; fill: currentColor; }        button { touch-action: manipulation; font-family: inherit; }
+        .nav-btn svg { width: 18px; height: 18px; fill: currentColor; }
+        button { touch-action: manipulation; font-family: inherit; }
         button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
         .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
         .canvas-container { width: 100%; max-width: 400px; margin: 0 auto; overflow: hidden; }
         .canvas-container canvas { display: block; width: 100%; max-width: 400px; height: auto; }
-        .table-wrap table { min-width: 100%; white-space: nowrap; }
-        th { font-size: 13px; letter-spacing: 0; text-transform: none; }
+        .table-wrap table { min-width: 100%; white-space: nowrap; }        th { font-size: 13px; letter-spacing: 0; text-transform: none; }
         td { font-size: 14px; }
         .output-label { font-size: 13px; letter-spacing: 0; text-transform: none; }
         .slider-label span { font-size: 13px; letter-spacing: 0; text-transform: none; }
@@ -1996,13 +1990,13 @@
         if (isNaN(decimal)) return '---';
 
         const totalSeconds = Math.abs(decimal) * 3600;
-        const days = Math.floor(totalSeconds / 86400);        const remaining = totalSeconds % 86400;
+        const days = Math.floor(totalSeconds / 86400);
+        const remaining = totalSeconds % 86400;
         const hours = Math.floor(remaining / 3600);
         const mins = Math.floor((remaining % 3600) / 60);
         const secs = Math.floor(remaining % 60);
 
-        let result = '';
-        if (days > 0) result += days + 'd ';
+        let result = '';        if (days > 0) result += days + 'd ';
         if (hours > 0 || days > 0) result += hours + 'h ';
         if (mins > 0 || hours > 0 || days > 0) result += mins + 'm ';
         result += secs + 's';
@@ -2995,13 +2989,13 @@
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const w = canvas.width;
-        const h = canvas.height;        const cx = w / 2;
+        const h = canvas.height;
+        const cx = w / 2;
         const cy = h / 2;
         const radius = Math.min(w, h) / 2 - 40;
 
         // Clear
         ctx.clearRect(0, 0, w, h);
-
         // Background
         ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-card').trim() || '#1a1a1a';
         ctx.fillRect(0, 0, w, h);
