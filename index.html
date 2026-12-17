@@ -4,11 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Helm Tools: maritime calculators for bridge use</title>
-    <meta name="description" content="Calculate ETA, waypoint times, speed, anchorage swing radius, wind and CPA/TCPA in your browser.">
+    <meta name="description" content="Seven browser-based bridge calculators for ETA, waypoint timing, speed, interpolation, anchorage swing radius, wind and CPA/TCPA.">
     <meta name="page-type" content="software">
     <meta name="site-kind" content="software">
     <meta property="og:title" content="Helm Tools: maritime calculators for bridge use">
-    <meta property="og:description" content="ETA, speed, anchorage, wind and relative-motion calculations for bridge use.">
+    <meta property="og:site_name" content="Helm Tools">
+    <meta property="og:url" content="https://tools.helmology.com/">
+    <meta property="og:image" content="https://tools.helmology.com/share.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Helm Tools maritime calculator interface">
+    <meta name="twitter:title" content="Helm Tools — Maritime calculators">
+    <meta name="twitter:description" content="Seven browser-based bridge calculators.">
+    <meta name="twitter:image" content="https://tools.helmology.com/share.png">
+    <link rel="canonical" href="https://tools.helmology.com/">
+    <meta property="og:description" content="Seven browser-based bridge calculators for ETA, waypoint timing, speed, interpolation, anchorage swing radius, wind and CPA/TCPA.">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" id="themeColor" content="#161c1a">
@@ -986,8 +997,7 @@
             transition: color .15s ease, background-color .15s ease;
         }
         .nav-btn:hover, .nav-btn:focus-visible { color: var(--accent-light); background: var(--bg-card-hover); }
-        .nav-btn svg { width: 18px; height: 18px; fill: currentColor; }
-        button { touch-action: manipulation; font-family: inherit; }
+        .nav-btn svg { width: 18px; height: 18px; fill: currentColor; }        button { touch-action: manipulation; font-family: inherit; }
         button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent-light); outline-offset: 2px; }
         .table-wrap { width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
         .canvas-container { width: 100%; max-width: 400px; margin: 0 auto; overflow: hidden; }
@@ -997,7 +1007,8 @@
         td { font-size: 14px; }
         .output-label { font-size: 13px; letter-spacing: 0; text-transform: none; }
         .slider-label span { font-size: 13px; letter-spacing: 0; text-transform: none; }
-        th, td { padding: 10px 10px 10px 0; }        .about-screen .card { max-width: 720px; }
+        th, td { padding: 10px 10px 10px 0; }
+        .about-screen .card { max-width: 720px; }
         .about-copy { color: var(--text-muted); font-size: 16px; line-height: 1.65; }
         .dynamic-row-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
         .dynamic-row-badge { flex: 0 0 auto; padding: 3px 8px; color: #fff; background: var(--accent-dark); border-radius: 4px; font-size: 13px; font-weight: 700; }
@@ -1985,8 +1996,7 @@
         if (isNaN(decimal)) return '---';
 
         const totalSeconds = Math.abs(decimal) * 3600;
-        const days = Math.floor(totalSeconds / 86400);
-        const remaining = totalSeconds % 86400;
+        const days = Math.floor(totalSeconds / 86400);        const remaining = totalSeconds % 86400;
         const hours = Math.floor(remaining / 3600);
         const mins = Math.floor((remaining % 3600) / 60);
         const secs = Math.floor(remaining % 60);
@@ -1996,6 +2006,7 @@
         if (hours > 0 || days > 0) result += hours + 'h ';
         if (mins > 0 || hours > 0 || days > 0) result += mins + 'm ';
         result += secs + 's';
+
         return result;
     }
 
@@ -2984,8 +2995,7 @@
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const w = canvas.width;
-        const h = canvas.height;
-        const cx = w / 2;
+        const h = canvas.height;        const cx = w / 2;
         const cy = h / 2;
         const radius = Math.min(w, h) / 2 - 40;
 
@@ -2995,6 +3005,7 @@
         // Background
         ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-card').trim() || '#1a1a1a';
         ctx.fillRect(0, 0, w, h);
+
         // Get data from window
         const data = window._oatData || {};
 
