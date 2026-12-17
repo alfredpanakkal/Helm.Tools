@@ -40,7 +40,6 @@ Then open http://localhost:8080.
 .
 ├── index.html       # Application UI, styles and calculator logic
 ├── favicon.svg      # Helmology mark reused from Helm.Ports
-├── share.png        # Screenshot of the actual application UI (Open Graph)
 ├── README.md
 ├── .gitignore
 └── _headers         # Cloudflare Pages response headers
