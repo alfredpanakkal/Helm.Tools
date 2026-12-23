@@ -2367,11 +2367,11 @@
             <div class="input-row">
                 <div>
                     <label for="wpDist${wpNum}">Distance (Nm)</label>
-                    <input type="number" id="wpDist${wpNum}" value="${wpDist}" step="0.1" min="0" oninput="calculateWaypointETA()">
+                    <input type="number" id="wpDist${wpNum}" value="${escapeHtml(wpDist)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
                 <div>
                     <label for="wpSpeed${wpNum}">Speed (kts)</label>
-                    <input type="number" id="wpSpeed${wpNum}" value="${wpSpeed}" step="0.1" min="0" oninput="calculateWaypointETA()">
+                    <input type="number" id="wpSpeed${wpNum}" value="${escapeHtml(wpSpeed)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
             </div>
         `;
@@ -2589,30 +2589,30 @@
             <div class="input-row" style="margin-bottom:12px;">
                 <div>
                     <label>Time</label>
-                    <input type="text" inputmode="numeric" id="tgtTime1_${tgtNum}" value="${t1}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
+                    <input type="text" inputmode="numeric" id="tgtTime1_${tgtNum}" value="${escapeHtml(t1)}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Bearing (°)</label>
-                    <input type="number" id="tgtBearing1_${tgtNum}" value="${b1}" step="0.1" min="0" max="360" oninput="calculateCPA()">
+                    <input type="number" id="tgtBearing1_${tgtNum}" value="${escapeHtml(b1)}" step="0.1" min="0" max="360" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Range (Nm)</label>
-                    <input type="number" id="tgtRange1_${tgtNum}" value="${r1}" step="0.1" min="0" oninput="calculateCPA()">
+                    <input type="number" id="tgtRange1_${tgtNum}" value="${escapeHtml(r1)}" step="0.1" min="0" oninput="calculateCPA()">
                 </div>
             </div>
             <div class="label-accent" style="font-size: 13px; margin-bottom:6px;">2nd Observation (A)</div>
             <div class="input-row">
                 <div>
                     <label>Time</label>
-                    <input type="text" inputmode="numeric" id="tgtTime2_${tgtNum}" value="${t2}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
+                    <input type="text" inputmode="numeric" id="tgtTime2_${tgtNum}" value="${escapeHtml(t2)}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Bearing (°)</label>
-                    <input type="number" id="tgtBearing2_${tgtNum}" value="${b2}" step="0.1" min="0" max="360" oninput="calculateCPA()">
+                    <input type="number" id="tgtBearing2_${tgtNum}" value="${escapeHtml(b2)}" step="0.1" min="0" max="360" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Range (Nm)</label>
-                    <input type="number" id="tgtRange2_${tgtNum}" value="${r2}" step="0.1" min="0" oninput="calculateCPA()">
+                    <input type="number" id="tgtRange2_${tgtNum}" value="${escapeHtml(r2)}" step="0.1" min="0" oninput="calculateCPA()">
                 </div>
             </div>
         `;
