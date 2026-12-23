@@ -41,6 +41,7 @@ jobs:
     needs: static-checks
     if: github.event_name == 'pull_request' && github.head_ref == 'phase/7-step-a-corrective-fixes'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       PREVIEW_URL: https://eadbddf9-helm-tools-preview-step-a.alfredpanakkal.workers.dev/
     steps:
@@ -58,6 +59,6 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('package.json') }}
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Run preview browser tests
         run: node --test browser-tests/*.test.mjs
