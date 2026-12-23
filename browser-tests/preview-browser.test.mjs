@@ -118,7 +118,8 @@ test('CPA accepts midnight rollover and rejects a same-day backwards observation
     await page.locator('#tgtTime1_1').fill('0836');
     await page.locator('#tgtTime2_1').fill('0830');
     assert.equal(await page.locator('#cpaResultsBody tr').count(), 0, '0836 to 0830 must not produce a CPA result');
-    assert.match(await page.locator('#targetNotice').innerText(), /no more than 60 minutes/i);
+    assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1/);
+    assert.match(await page.locator('#tgt-1 .target-validation-message').innerText(), /no more than 60 minutes/i);
     await page.close();
   } finally {
     await browser.close();
@@ -181,6 +182,9 @@ test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids 
     assert.doesNotMatch(cardText, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
 
     await page.locator('#cpaScreen button.btn-add').click();
+    await page.locator('#tgtTime1_2').fill('0900');
+    await page.locator('#tgtBearing1_2').fill('90');
+    await page.locator('#tgtRange1_2').fill('10');
     assert.equal(await page.locator('#cpaResultsBody tr').count(), 1, 'incomplete target must not hide the valid warning target');
     assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1 incomplete, invalid/i);
     assert.ok(await page.locator('#tgt-2 .target-validation-message').isVisible());
