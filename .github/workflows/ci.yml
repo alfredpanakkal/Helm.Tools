@@ -42,7 +42,7 @@ jobs:
     if: github.event_name == 'pull_request' && github.head_ref == 'phase/7-step-a-corrective-fixes'
     runs-on: ubuntu-latest
     env:
-      PREVIEW_URL: https://495e7616-helm-tools-preview-step-a.alfredpanakkal.workers.dev/
+      PREVIEW_URL: https://3d1177a7-helm-tools-preview-step-a.alfredpanakkal.workers.dev/
     steps:
       - name: Check out source
         uses: actions/checkout@v4
