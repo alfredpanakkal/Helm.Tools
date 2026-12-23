@@ -63,3 +63,8 @@ test('HHMM uses a numeric mobile keypad and timezone fields accept signed quarte
     assert.match(tag[0], /step="0\.25"/);
   }
 });
+
+test('every button receives a 48px minimum height, including class-based controls', () => {
+  assert.match(style, /button\s*\{[^}]*min-height:\s*48px/s);
+  assert.match(style, /button\[class\]\s*\{[^}]*min-height:\s*48px/s);
+});
