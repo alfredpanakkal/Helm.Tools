@@ -26,7 +26,7 @@ function contextFor(values, extra = {}) {
 test('Speed rejects blank distance and clears the result', () => {
   const { elements, sandbox } = contextFor({
     speedDistance: '', speedDays: '5', speedHours: '12', speedMinutes: '0',
-    speedResult: ''
+    speedResult: '', speedNotice: ''
   });
   vm.runInNewContext(extractFunction('calculateSpeed'), sandbox);
   sandbox.calculateSpeed();
