@@ -1,8 +1,8 @@
 # Helm Tools baseline
 
-**Date:** 2026-12-23  
-**Baseline commit:** `45af9d4944fdae264bdec4b612bbf4f5d966c283`  
-**Source:** `main/index.html` and live production page `https://tools.helmology.com/`  
+**Date:** 2026-12-23
+**Baseline commit:** `45af9d4944fdae264bdec4b612bbf4f5d966c283`
+**Source:** `main/index.html` and live production page `https://tools.helmology.com/`
 **Method:** GitHub source inspection plus a live Firecrawl render (HTTP 200). Values below are the production page's current rendered output at baseline time; they are not recalculated or inferred.
 
 ## Repository and build baseline
