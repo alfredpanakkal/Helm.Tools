@@ -1897,7 +1897,27 @@
         return `UTC${sign}${hours}:${minutes}`;
     }
 
-funcfunction calculateETA() {
+    function parseDateTimeInput(value) {
+        if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return null;
+        const [year, month, day, hour, minute] = value.split(/[-T:]/).map(Number);
+        const timestamp = Date.UTC(year, month - 1, day, hour, minute);
+        const parsed = new Date(timestamp);
+        if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 ||
+            parsed.getUTCDate() !== day || parsed.getUTCHours() !== hour ||
+            parsed.getUTCMinutes() !== minute) return null;
+        return timestamp;
+    }
+
+    function getRoundedDurationParts(totalHours) {
+        const totalMinutes = Math.round(totalHours * 60);
+        return {
+            days: Math.floor(totalMinutes / 1440),
+            hrs: Math.floor((totalMinutes % 1440) / 60),
+            mins: totalMinutes % 60
+        };
+    }
+
+        function calculateETA() {
         const tbody = document.getElementById('etaResultsBody');
         tbody.innerHTML = '';
         const notice = document.getElementById('etaNotice');
@@ -1975,25 +1995,7 @@ funcfunction calculateETA() {
             `;
             tbody.appendChild(tr);
         }
-    };
-                const e_mm = String(etaDate.getUTCMinutes()).padStart(2, '0');
-                const e_dd = String(etaDate.getUTCDate()).padStart(2, '0');
-                const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-                const e_mon = months[etaDate.getUTCMonth()];
-                const e_yyyy = etaDate.getUTCFullYear();
-                const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy} ${formatUtcOffset(arrivalTz)}`;
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td data-label="Speed">${speed.toFixed(2)} kts</td>
-                    <td data-label="ETA">${etaString}</td>
-                    <td data-label="Steaming time">${steamingTimeString}</td>
-                `;
-                tbody.appendChild(tr);
-            }
-        }
     }
-
     // ETA inputs
     document.querySelectorAll('#etaScreen input').forEach(input => {
         input.addEventListener('input', calculateETA);
@@ -2293,7 +2295,7 @@ funcfunction calculateETA() {
         const waypoints = list.querySelectorAll('.input-group');
         let validationError = '';
 
-        waypoints.forEach((wp, index) => {
+        waypoints.forEach((wp) => {
             if (validationError) return;
             const wpNum = wp.id.replace('wp-', '');
             const distRaw = document.getElementById('wpDist' + wpNum).value.trim();
