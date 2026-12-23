@@ -44,7 +44,7 @@ GitHub Actions run #89 completed successfully on PR #12 head `284a3cb513c739f9cb
 
 Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503
 
-PR #13 run #91 passed the static repository checks on `e4ecc4d68c10ef88bdc2d0c2ce6427422d991a26`; its preview-browser job was skipped by the workflow's Step A-only condition. PR #13 changes only critical-target selection and its regression test.
+PR #13 run #93 passed the static repository checks on `d90e17a41cd6f9593d31618d956f7712872e254f`; its preview-browser job was skipped by the workflow's Step A-only condition. PR #13 changes only critical-target selection and its regression test.
 
 No real-phone or iPhone Safari test has been performed. No production deployment or production log check has been performed. Cloudflare Git build trigger logs still show the missing previews block error described in R-009.
 
@@ -60,7 +60,7 @@ No real-phone or iPhone Safari test has been performed. No production deployment
 | #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Static checks passed; Cloudflare build failed |
 | #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. CI trigger was extended to stacked phase PRs. | Static checks passed; Cloudflare build failed |
 | #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes and regression/browser tests. | Run #89 passed; Cloudflare build failed |
-| #13 | CPA critical-target selection | Fixed mixed-unit comparison in maneuver recommendation selection; added multi-target regression test. | Run #91 static checks passed; preview browser skipped; Cloudflare check not triggered |
+| #13 | CPA critical-target selection | Fixed mixed-unit comparison in maneuver recommendation selection; added multi-target regression test. | Run #93 static checks passed; preview browser skipped; Cloudflare check not triggered |
 
 PRs #5–#13 remain open and unmerged. The phase branches are stacked; use merge commits to preserve ancestry when approved. No human or independent AI review has been recorded on the phase PRs yet. PR #13 is stacked on PR #12's branch.
 
