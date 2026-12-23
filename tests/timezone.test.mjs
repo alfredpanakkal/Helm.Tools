@@ -31,6 +31,7 @@ function makeEtaContext(overrides = {}) {
   const sandbox = {
     document: {
       getElementById(id) { return elements[id] || null; },
+      querySelectorAll() { return []; },
       createElement() { return { innerHTML: '' }; }
     },
     Date
