@@ -37,6 +37,8 @@ function makeEta(overrides = {}) {
     Date
   };
   vm.runInNewContext(
+    extractFunction('parseDateTimeInput') + '\n' +
+    extractFunction('getRoundedDurationParts') + '\n' +
     extractFunction('isValidUtcOffset') + '\n' +
     extractFunction('formatUtcOffset') + '\n' +
     extractFunction('calculateETA'),
@@ -75,6 +77,8 @@ function makeWaypoint(overrides = {}, legs = [
     Date
   };
   vm.runInNewContext(
+    extractFunction('parseDateTimeInput') + '\n' +
+    extractFunction('getRoundedDurationParts') + '\n' +
     extractFunction('isValidUtcOffset') + '\n' +
     extractFunction('formatUtcOffset') + '\n' +
     extractFunction('calculateWaypointETA'),
