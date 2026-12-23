@@ -26,7 +26,7 @@
 
 ## Verification evidence
 
-- Latest PR CI run: **#53 — passed**.
+- Latest PR CI run: **#54 — passed**.
 - Node regression tests: **44 passed, 0 failed**.
 - Full inline application JavaScript parsed with `vm.Script`.
 - Static entry-point, README and `git diff --check` steps passed.
