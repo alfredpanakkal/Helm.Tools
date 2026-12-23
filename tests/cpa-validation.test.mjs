@@ -21,6 +21,8 @@ function loadParseTime() {
 
 function makeCPAContext(overrides = {}) {
   const rows = [];
+  const targetCount = overrides.targetCount || 1;
+  const { targetCount: ignoredTargetCount, ...inputOverrides } = overrides;
   const values = {
     ownCourse: '345',
     ownSpeed: '15',
@@ -31,14 +33,14 @@ function makeCPAContext(overrides = {}) {
     tgtTime2_1: '0004',
     tgtBearing2_1: '46',
     tgtRange2_1: '9',
-    ...overrides
+    ...inputOverrides
   };
   const elements = Object.fromEntries(Object.entries(values).map(([id, value]) => [id, { value }]));
   elements.cpaResultsBody = {
     innerHTML: 'stale result',
     appendChild(row) { rows.push(row); }
   };
-  elements.targetList = { querySelectorAll: () => [{ id: 'tgt-1' }] };
+  elements.targetList = { querySelectorAll: () => Array.from({ length: targetCount }, (_, i) => ({ id: 'tgt-' + (i + 1) })) };
   elements.targetNotice = { textContent: '' };
   elements.maneuverCard = { style: { display: 'none' } };
   elements.maneuverContent = { innerHTML: '' };
@@ -105,4 +107,27 @@ test('CPA rejects observation gaps over 60 minutes while preserving midnight rol
   assert.equal(ctx.rows.length, 0);
   assert.equal(ctx.elements.cpaResultsBody.innerHTML, '');
   assert.match(ctx.elements.targetNotice.textContent, /no more than 60 minutes/i);
+});
+
+test('critical target selection compares CPA distances, not TCPA minutes against nautical miles', () => {
+  const ctx = makeCPAContext({
+    targetCount: 2,
+    ownSpeed: '0',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '90',
+    tgtRange1_1: '10',
+    tgtTime2_1: '0930',
+    tgtBearing2_1: '0',
+    tgtRange2_1: '0.5',
+    tgtName2: 'Closer target',
+    tgtTime1_2: '0900',
+    tgtBearing1_2: '90',
+    tgtRange1_2: '10',
+    tgtTime2_2: '0945',
+    tgtBearing2_2: '0',
+    tgtRange2_2: '0.2'
+  });
+  ctx.calculateCPA();
+  assert.equal(ctx.rows.length, 2);
+  assert.match(ctx.elements.maneuverContent.innerHTML, /Closer target/);
 });
