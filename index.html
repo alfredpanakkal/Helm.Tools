@@ -1188,13 +1188,14 @@
                 <div class="input-row">
                     <div>
                         <label>Local</label>
-                        <input type="number" id="etaLocalTz" value="-1" step="0.5">
+                        <input type="number" id="etaLocalTz" min="-12" max="14" step="0.25">
                     </div>
                     <div>
                         <label>Arrival</label>
-                        <input type="number" id="etaArrivalTz" value="10" step="0.5">
+                        <input type="number" id="etaArrivalTz" min="-12" max="14" step="0.25">
                     </div>
                 </div>
+                <p id="etaNotice" class="inline-status" role="status" aria-live="polite"></p>
             </div>
 
             <div class="input-group">
@@ -1257,11 +1258,11 @@
                 <div class="input-row">
                     <div>
                         <label>Local</label>
-                        <input type="number" id="wpLocalTz" value="-1" step="0.5">
+                        <input type="number" id="wpLocalTz" min="-12" max="14" step="0.25">
                     </div>
                     <div>
                         <label>Arrival</label>
-                        <input type="number" id="wpArrivalTz" value="10" step="0.5">
+                        <input type="number" id="wpArrivalTz" min="-12" max="14" step="0.25">
                     </div>
                 </div>
             </div>
@@ -1879,6 +1880,23 @@
         }
     }
 
+    function getDeviceUtcOffset() {
+        return -new Date().getTimezoneOffset() / 60;
+    }
+
+    function isValidUtcOffset(value) {
+        return Number.isFinite(value) && value >= -12 && value <= 14 &&
+            Math.abs(value * 4 - Math.round(value * 4)) < 1e-8;
+    }
+
+    function formatUtcOffset(value) {
+        const totalMinutes = Math.round(Math.abs(value) * 60);
+        const hours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+        const minutes = String(totalMinutes % 60).padStart(2, '0');
+        const sign = value < 0 ? '-' : '+';
+        return `UTC${sign}${hours}:${minutes}`;
+    }
+
     function calculateETA() {
         const dateInput = document.getElementById('etaCurrentDate').value;
         if (!dateInput) return;
@@ -1886,8 +1904,10 @@
         const [yyyy, mo, dd, hh, mi] = dateInput.split(/[-T:]/);
         const baseTimestamp = Date.UTC(yyyy, mo - 1, dd, hh, mi);
 
-        const localTz = parseFloat(document.getElementById('etaLocalTz').value) || 0;
-        const arrivalTz = parseFloat(document.getElementById('etaArrivalTz').value) || 0;
+        const localTzRaw = document.getElementById('etaLocalTz').value.trim();
+        const arrivalTzRaw = document.getElementById('etaArrivalTz').value.trim();
+        const localTz = Number(localTzRaw);
+        const arrivalTz = Number(arrivalTzRaw);
         const distance = parseFloat(document.getElementById('etaDistance').value) || 0;
         const minSpeed = parseFloat(document.getElementById('etaMinSpeed').value) || 0;
         const maxSpeed = parseFloat(document.getElementById('etaMaxSpeed').value) || 0;
@@ -1895,6 +1915,17 @@
 
         const tbody = document.getElementById('etaResultsBody');
         tbody.innerHTML = '';
+        const notice = document.getElementById('etaNotice');
+        notice.textContent = '';
+
+        if (!isValidUtcOffset(localTzRaw === '' ? NaN : localTz)) {
+            notice.textContent = 'Enter a valid local UTC offset in 15-minute increments.';
+            return;
+        }
+        if (!isValidUtcOffset(arrivalTzRaw === '' ? NaN : arrivalTz)) {
+            notice.textContent = 'Enter an arrival time zone in 15-minute increments.';
+            return;
+        }
 
         if (distance > 0 && minSpeed > 0 && maxSpeed >= minSpeed && interval > 0) {
             for (let speed = minSpeed; speed <= maxSpeed + 0.001; speed += interval) {
@@ -1916,7 +1947,7 @@
                 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
                 const e_mon = months[etaDate.getUTCMonth()];
                 const e_yyyy = etaDate.getUTCFullYear();
-                const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy}`;
+                const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy} ${formatUtcOffset(arrivalTz)}`;
 
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
@@ -2204,12 +2235,25 @@
         const [yyyy, mo, dd, hh, mi] = dateInput.split(/[-T:]/);
         let currentTimestamp = Date.UTC(yyyy, mo - 1, dd, hh, mi);
 
-        const localTz = parseFloat(document.getElementById('wpLocalTz').value) || 0;
-        const arrivalTz = parseFloat(document.getElementById('wpArrivalTz').value) || 0;
+        const localTzRaw = document.getElementById('wpLocalTz').value.trim();
+        const arrivalTzRaw = document.getElementById('wpArrivalTz').value.trim();
+        const localTz = Number(localTzRaw);
+        const arrivalTz = Number(arrivalTzRaw);
         const tzOffsetMs = (arrivalTz - localTz) * 3600000;
 
         const tbody = document.getElementById('wpResultsBody');
         tbody.innerHTML = '';
+        const notice = document.getElementById('waypointNotice');
+        notice.textContent = '';
+
+        if (!isValidUtcOffset(localTzRaw === '' ? NaN : localTz)) {
+            notice.textContent = 'Enter a valid local UTC offset in 15-minute increments.';
+            return;
+        }
+        if (!isValidUtcOffset(arrivalTzRaw === '' ? NaN : arrivalTz)) {
+            notice.textContent = 'Enter an arrival time zone in 15-minute increments.';
+            return;
+        }
 
         const list = document.getElementById('waypointList');
         const waypoints = list.querySelectorAll('.input-group');
@@ -2248,7 +2292,7 @@
             const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
             const e_mon = months[etaDate.getUTCMonth()];
             const e_yyyy = etaDate.getUTCFullYear();
-            const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy}`;
+            const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy} ${formatUtcOffset(arrivalTz)}`;
 
             // Update current timestamp for next leg
             currentTimestamp += legMs;
@@ -3420,8 +3464,12 @@
         const localDate = localDateTime.slice(0, 10);
         const etaInput = document.getElementById('etaCurrentDate');
         const wpInput = document.getElementById('wpCurrentDate');
+        const etaLocalTz = document.getElementById('etaLocalTz');
+        const wpLocalTz = document.getElementById('wpLocalTz');
         if (etaInput && !etaInput.value) etaInput.value = localDateTime;
         if (wpInput && !wpInput.value) wpInput.value = localDateTime;
+        if (etaLocalTz && !etaLocalTz.value) etaLocalTz.value = String(getDeviceUtcOffset());
+        if (wpLocalTz && !wpLocalTz.value) wpLocalTz.value = String(getDeviceUtcOffset());
     })();
 
     // ============================================
