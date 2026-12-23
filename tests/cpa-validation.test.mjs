@@ -6,23 +6,17 @@ import vm from 'node:vm';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 function extractFunction(name) {
-  const start = html.indexOf(`function ${name}(`);
-  assert.notEqual(start, -1, `function ${name} exists`);
+  const start = html.indexOf('function ' + name + '(');
+  assert.notEqual(start, -1, 'function ' + name + ' exists');
   const end = html.indexOf('\n    function ', start + 1);
-  assert.notEqual(end, -1, `function ${name} has a following function boundary`);
+  assert.notEqual(end, -1, 'function ' + name + ' has a following function boundary');
   return html.slice(start, end);
-}
-
-function loadParseTime() {
-  const sandbox = {};
-  vm.runInNewContext(extractFunction('parseTime'), sandbox);
-  return sandbox.parseTime;
 }
 
 function makeCPAContext(overrides = {}) {
   const rows = [];
   const targetCount = overrides.targetCount || 1;
-  const { targetCount: ignoredTargetCount, ...inputOverrides } = overrides;
+  const { targetCount: ignoredTargetCount, targetOrder: ignoredTargetOrder, ...inputOverrides } = overrides;
   const values = {
     ownCourse: '345',
     ownSpeed: '15',
@@ -40,7 +34,25 @@ function makeCPAContext(overrides = {}) {
     innerHTML: 'stale result',
     appendChild(row) { rows.push(row); }
   };
-  elements.targetList = { querySelectorAll: () => Array.from({ length: targetCount }, (_, i) => ({ id: 'tgt-' + (i + 1) })) };
+  const targetDivs = Array.from({ length: targetCount }, (_, i) => {
+    const classes = new Set();
+    const validationMessage = { textContent: '' };
+    return {
+      id: 'tgt-' + (i + 1),
+      classList: {
+        toggle(name, enabled) {
+          if (enabled) classes.add(name);
+          else classes.delete(name);
+        },
+        contains(name) { return classes.has(name); }
+      },
+      querySelector(selector) {
+        return selector === '.target-validation-message' ? validationMessage : null;
+      },
+      validationMessage
+    };
+  });
+  elements.targetList = { querySelectorAll: () => targetDivs };
   elements.targetNotice = { textContent: '' };
   elements.maneuverCard = { style: { display: 'none' } };
   elements.maneuverContent = { innerHTML: '' };
@@ -54,17 +66,42 @@ function makeCPAContext(overrides = {}) {
     normalizeAngle(angle) { return ((angle % 360) + 360) % 360; },
     drawOAWPlot() {}
   };
-  vm.runInNewContext(extractFunction('parseTime') + '\n' + extractFunction('escapeHtml') + '\n' + extractFunction('calculateCPA'), sandbox);
-  return { calculateCPA: sandbox.calculateCPA, elements, rows };
+  vm.runInNewContext(
+    extractFunction('parseTime') + '\n' +
+    extractFunction('escapeHtml') + '\n' +
+    extractFunction('isHigherPriorityTarget') + '\n' +
+    extractFunction('calculateCPA'),
+    sandbox
+  );
+  if (overrides.targetOrder === 'reverse') targetDivs.reverse();
+  return { calculateCPA: sandbox.calculateCPA, isHigherPriorityTarget: sandbox.isHigherPriorityTarget, elements, rows, targetDivs };
+}
+
+function futureTarget(name, interval, rangeOffset = 0.5) {
+  const firstRange = Math.hypot(10, rangeOffset);
+  const firstBearing = Math.atan2(10, rangeOffset) * 180 / Math.PI;
+  const secondRange = Math.hypot(5, rangeOffset);
+  const secondBearing = Math.atan2(5, rangeOffset) * 180 / Math.PI;
+  return {
+    ownSpeed: '0',
+    ['tgtName' + name.id]: name.value,
+    ['tgtTime1_' + name.id]: '0900',
+    ['tgtBearing1_' + name.id]: String(firstBearing),
+    ['tgtRange1_' + name.id]: String(firstRange),
+    ['tgtTime2_' + name.id]: '0' + String(900 + interval).padStart(4, '0').slice(-4),
+    ['tgtBearing2_' + name.id]: String(secondBearing),
+    ['tgtRange2_' + name.id]: String(secondRange)
+  };
 }
 
 test('parseTime accepts only exact valid four-digit HHMM', () => {
-  const parseTime = loadParseTime();
-  assert.equal(parseTime('0830'), 510);
-  assert.equal(parseTime('2358'), 1438);
-  assert.equal(parseTime('0004'), 4);
+  const sandbox = {};
+  vm.runInNewContext(extractFunction('parseTime'), sandbox);
+  assert.equal(sandbox.parseTime('0830'), 510);
+  assert.equal(sandbox.parseTime('2358'), 1438);
+  assert.equal(sandbox.parseTime('0004'), 4);
   for (const invalid of ['', '8:30', '08301', '0875', '2400', '12a0', ' 830']) {
-    assert.equal(parseTime(invalid), null, `expected ${JSON.stringify(invalid)} to be rejected`);
+    assert.equal(sandbox.parseTime(invalid), null, 'expected ' + JSON.stringify(invalid) + ' to be rejected');
   }
 });
 
@@ -77,7 +114,7 @@ test('CPA rejects a blank bearing and clears stale results', () => {
 });
 
 for (const invalidTime of ['8:30', '08301', '0875']) {
-  test(`CPA rejects malformed observation time ${invalidTime}`, () => {
+  test('CPA rejects malformed observation time ' + invalidTime, () => {
     const ctx = makeCPAContext({ tgtTime1_1: invalidTime });
     ctx.calculateCPA();
     assert.equal(ctx.rows.length, 0);
@@ -109,27 +146,131 @@ test('CPA rejects observation gaps over 60 minutes while preserving midnight rol
   assert.match(ctx.elements.targetNotice.textContent, /no more than 60 minutes/i);
 });
 
-test('CPA maneuver recommendation prioritizes danger over warning without mixing units', () => {
+test('CPA measures TCPA from the second observation and excludes CPA already passed', () => {
+  const future = makeCPAContext({
+    ownSpeed: '0',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '90',
+    tgtRange1_1: '10',
+    tgtTime2_1: '0915',
+    tgtBearing2_1: '90',
+    tgtRange2_1: '5'
+  });
+  future.calculateCPA();
+  assert.equal(future.rows.length, 1);
+  assert.match(future.rows[0].innerHTML, /15\.0 min/);
+  assert.match(future.rows[0].innerHTML, /DANGER/);
+
+  const passed = makeCPAContext({
+    ownSpeed: '0',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '90',
+    tgtRange1_1: '10',
+    tgtTime2_1: '0915',
+    tgtBearing2_1: '270',
+    tgtRange2_1: '10'
+  });
+  passed.calculateCPA();
+  assert.equal(passed.rows.length, 1);
+  assert.match(passed.rows[0].innerHTML, /TCPA.*---/);
+  assert.match(passed.rows[0].innerHTML, /SAFE/);
+  assert.equal(passed.elements.maneuverCard.style.display, 'none');
+});
+
+test('CPA prioritizes DANGER over WARNING using future encounter data', () => {
   const ctx = makeCPAContext({
     targetCount: 2,
     ownSpeed: '0',
     tgtName1: 'Warning target',
     tgtTime1_1: '0900',
-    tgtBearing1_1: '90',
-    tgtRange1_1: '10',
+    tgtBearing1_1: '81.4692',
+    tgtRange1_1: '10.1119',
     tgtTime2_1: '0945',
-    tgtBearing2_1: '0',
-    tgtRange2_1: '0.2',
+    tgtBearing2_1: '73.3008',
+    tgtRange2_1: '5.2202',
     tgtName2: 'Danger target',
     tgtTime1_2: '0900',
-    tgtBearing1_2: '90',
-    tgtRange1_2: '10',
-    tgtTime2_2: '0930',
-    tgtBearing2_2: '0',
-    tgtRange2_2: '0.5'
+    tgtBearing1_2: '87.1376',
+    tgtRange1_2: '10.0125',
+    tgtTime2_2: '0915',
+    tgtBearing2_2: '84.2894',
+    tgtRange2_2: '5.0249'
   });
   ctx.calculateCPA();
   assert.equal(ctx.rows.length, 2);
+  assert.match(ctx.rows[0].innerHTML, /WARNING/);
+  assert.match(ctx.rows[1].innerHTML, /DANGER/);
   assert.match(ctx.elements.maneuverContent.innerHTML, /Danger target/);
-  assert.match(ctx.elements.maneuverContent.innerHTML, /ACTION REQUIRED/);
+  assert.match(ctx.elements.maneuverContent.innerHTML, /DANGER — urgent assessment required/);
+  assert.doesNotMatch(ctx.elements.maneuverContent.innerHTML, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
+});
+
+test('CPA keeps valid target results when another target is incomplete and flags that row', () => {
+  const ctx = makeCPAContext({
+    targetCount: 2,
+    ownSpeed: '0',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '87.1376',
+    tgtRange1_1: '10.0125',
+    tgtTime2_1: '0915',
+    tgtBearing2_1: '84.2894',
+    tgtRange2_1: '5.0249',
+    tgtName2: 'Incomplete target',
+    tgtTime1_2: '0900',
+    tgtBearing1_2: '90',
+    tgtRange1_2: '10'
+  });
+  ctx.calculateCPA();
+  assert.equal(ctx.rows.length, 1);
+  assert.match(ctx.rows[0].innerHTML, /DANGER/);
+  assert.match(ctx.elements.targetNotice.textContent, /Assessment excludes 1 incomplete or invalid target/i);
+  assert.match(ctx.targetDivs[1].validationMessage.textContent, /T2: enter the second observation time/i);
+  assert.equal(ctx.targetDivs[1].classList.contains('target-invalid'), true);
+  assert.equal(ctx.elements.maneuverCard.style.display, 'block');
+});
+
+test('CPA breaks same-status, same-CPA ties by earlier TCPA and stable target ID', () => {
+  const ctx = makeCPAContext({
+    targetCount: 2,
+    targetOrder: 'reverse',
+    ownSpeed: '0',
+    tgtName1: 'Target one',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '87.1376',
+    tgtRange1_1: '10.0125',
+    tgtTime2_1: '0920',
+    tgtBearing2_1: '84.2894',
+    tgtRange2_1: '5.0249',
+    tgtName2: 'Target two',
+    tgtTime1_2: '0900',
+    tgtBearing1_2: '87.1376',
+    tgtRange1_2: '10.0125',
+    tgtTime2_2: '0910',
+    tgtBearing2_2: '84.2894',
+    tgtRange2_2: '5.0249'
+  });
+  ctx.calculateCPA();
+  assert.match(ctx.elements.maneuverContent.innerHTML, /Target two/);
+
+  const exactTie = makeCPAContext({
+    targetCount: 2,
+    targetOrder: 'reverse',
+    ownSpeed: '0',
+    tgtName1: 'Target one',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '87.1376',
+    tgtRange1_1: '10.0125',
+    tgtTime2_1: '0910',
+    tgtBearing2_1: '84.2894',
+    tgtRange2_1: '5.0249',
+    tgtName2: 'Target two',
+    tgtTime1_2: '0900',
+    tgtBearing1_2: '87.1376',
+    tgtRange1_2: '10.0125',
+    tgtTime2_2: '0910',
+    tgtBearing2_2: '84.2894',
+    tgtRange2_2: '5.0249'
+  });
+  exactTie.calculateCPA();
+  assert.match(exactTie.elements.maneuverContent.innerHTML, /Target one/);
 });

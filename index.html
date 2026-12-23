@@ -273,6 +273,18 @@
             margin-bottom: 20px;
         }
 
+        .target-validation-message {
+            display: none;
+            margin-top: 8px;
+            color: var(--warning-color);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .input-group.target-invalid .target-validation-message {
+            display: block;
+        }
+
         .input-group:last-child {
             margin-bottom: 0;
         }
@@ -2374,6 +2386,7 @@
                     <input type="number" id="wpSpeed${wpNum}" value="${escapeHtml(wpSpeed)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
             </div>
+            <div class="target-validation-message" role="status" aria-live="polite"></div>
         `;
         list.appendChild(div);
         bindFieldLabels(div);
@@ -2656,6 +2669,23 @@
         return hours * 60 + mins; // Return minutes since midnight
     }
 
+    function isHigherPriorityTarget(candidate, current) {
+        if (!current) return true;
+
+        const severity = { SAFE: 0, WARNING: 1, DANGER: 2 };
+        const candidateSeverity = severity[candidate.status] ?? -1;
+        const currentSeverity = severity[current.status] ?? -1;
+        if (candidateSeverity !== currentSeverity) return candidateSeverity > currentSeverity;
+
+        const epsilon = 1e-9;
+        if (candidate.cpa < current.cpa - epsilon) return true;
+        if (candidate.cpa > current.cpa + epsilon) return false;
+        if (candidate.tcpa < current.tcpa - epsilon) return true;
+        if (candidate.tcpa > current.tcpa + epsilon) return false;
+
+        return Number(candidate.tgtNum) < Number(current.tgtNum);
+    }
+
     function calculateCPA() {
         const ownCourseRaw = document.getElementById('ownCourse').value.trim();
         const ownSpeedRaw = document.getElementById('ownSpeed').value.trim();
@@ -2684,9 +2714,10 @@
             return;
         }
 
-        let validationError = '';
+        const validTargetDivs = [];
+        const targetErrors = [];
+
         targetDivs.forEach((div) => {
-            if (validationError) return;
             const tgtNum = div.id.replace('tgt-', '');
             const requiredFields = [
                 { id: 'tgtTime1_' + tgtNum, label: 'first observation time', type: 'time' },
@@ -2697,16 +2728,17 @@
                 { id: 'tgtRange2_' + tgtNum, label: 'second observation range', type: 'range' }
             ];
 
+            let rowError = '';
             for (const field of requiredFields) {
                 const input = document.getElementById(field.id);
                 const raw = input ? input.value.trim() : '';
                 if (raw === '') {
-                    validationError = `T${tgtNum}: enter the ${field.label}.`;
+                    rowError = `T${tgtNum}: enter the ${field.label}.`;
                     break;
                 }
                 if (field.type === 'time') {
                     if (parseTime(raw) === null) {
-                        validationError = `T${tgtNum}: enter the ${field.label} as four valid HHMM digits.`;
+                        rowError = `T${tgtNum}: enter the ${field.label} as four valid HHMM digits.`;
                         break;
                     }
                 } else {
@@ -2714,7 +2746,7 @@
                     const valid = Number.isFinite(value) &&
                         (field.type === 'bearing' ? value >= 0 && value <= 360 : value > 0);
                     if (!valid) {
-                        validationError = field.type === 'bearing'
+                        rowError = field.type === 'bearing'
                             ? `T${tgtNum}: enter a valid ${field.label} (0–360°).`
                             : `T${tgtNum}: enter a valid ${field.label} greater than zero.`;
                         break;
@@ -2722,29 +2754,38 @@
                 }
             }
 
-            if (!validationError) {
+            if (!rowError) {
                 const time1 = parseTime(document.getElementById('tgtTime1_' + tgtNum).value.trim());
                 const time2 = parseTime(document.getElementById('tgtTime2_' + tgtNum).value.trim());
                 let interval = time2 - time1;
                 if (interval < 0) interval += 24 * 60;
-                if (interval <= 0) validationError = `T${tgtNum}: observation times must be different.`;
-                else if (interval > 60) validationError = `T${tgtNum}: observation times must be no more than 60 minutes apart.`;
+                if (interval <= 0) rowError = `T${tgtNum}: observation times must be different.`;
+                else if (interval > 60) rowError = `T${tgtNum}: observation times must be no more than 60 minutes apart.`;
             }
+
+            const validationMessage = div.querySelector('.target-validation-message');
+            if (validationMessage) validationMessage.textContent = rowError;
+            div.classList.toggle('target-invalid', Boolean(rowError));
+
+            if (rowError) targetErrors.push(rowError);
+            else validTargetDivs.push(div);
         });
 
-        if (validationError) {
-            notice.textContent = validationError;
+        if (targetErrors.length) {
+            const excludedLabel = targetErrors.length === 1 ? 'target' : 'targets';
+            notice.textContent = `${targetErrors.join(' ')} Assessment excludes ${targetErrors.length} incomplete or invalid ${excludedLabel}.`;
+        }
+
+        if (validTargetDivs.length === 0) {
             maneuverCard.style.display = 'none';
             maneuverContent.innerHTML = '';
             drawOAWPlot([], ownCourse, ownSpeed);
             return;
         }
 
-        let criticalSeverity = -1;
-        let minCPA = Infinity;
         let criticalTarget = null;
 
-        targetDivs.forEach((div) => {
+        validTargetDivs.forEach((div) => {
             const tgtNum = div.id.replace('tgt-', '');
             const name = document.getElementById('tgtName' + tgtNum).value || 'T' + tgtNum;
 
@@ -2804,8 +2845,8 @@
             // TCPA calculation
             // Distance from O to CPA along RML
             const distOtoCPA = Math.sqrt((cpaX - ox) * (cpaX - ox) + (cpaY - oy) * (cpaY - oy));
-            const tcpaHours = t * intervalHours; // Signed: negative means CPA is already past.
-            const tcpaMins = tcpaHours * 60;
+            const rawTcpaMins = (t - 1) * intervalHours * 60;
+            const tcpaMins = Math.abs(rawTcpaMins) < 1e-6 ? 0 : rawTcpaMins; // Time remaining from the second observation.
 
             // CPA bearing (from own ship to CPA point)
             const cpaBearing = normalizeAngle(Math.atan2(cpaX, cpaY) * 180 / Math.PI);
@@ -2846,12 +2887,10 @@
             const aspect = normalizeAngle(tgtTrueCourse - cpaBearing + 180);
             const aspectSide = aspect > 180 ? 'R' + (360 - aspect).toFixed(0) : 'G' + aspect.toFixed(0);
 
-            // Prioritize the highest risk status, then the smallest CPA within that status.
-            const severity = status === 'DANGER' ? 2 : status === 'WARNING' ? 1 : 0;
-            if (tcpaMins > 0 && (severity > criticalSeverity || (severity === criticalSeverity && cpa < minCPA))) {
-                criticalSeverity = severity;
-                minCPA = cpa;
-                criticalTarget = { name, cpa, tcpa: tcpaMins, status, tgtNum };
+            // Prioritize risk status, then CPA, earlier TCPA, and stable target ID.
+            const candidate = { name, cpa, tcpa: tcpaMins, status, tgtNum };
+            if (tcpaMins > 0 && isHigherPriorityTarget(candidate, criticalTarget)) {
+                criticalTarget = candidate;
             }
 
             targets.push({
@@ -2873,25 +2912,21 @@
             tbody.appendChild(tr);
         });
 
-        // Show maneuvering recommendation
+        // Show a risk summary without prescribing a manoeuvre or assigning COLREGs responsibility.
         if (criticalTarget && criticalTarget.status !== 'SAFE') {
             maneuverCard.style.display = 'block';
+            const isDanger = criticalTarget.status === 'DANGER';
+            const alertLabel = isDanger ? 'DANGER — urgent assessment required' : 'WARNING — monitor closely';
+            const alertColor = isDanger ? 'danger-color' : 'warning-color';
             let rec = `<strong>Critical Target:</strong> ${escapeHtml(criticalTarget.name)}<br>`;
             rec += `CPA: ${criticalTarget.cpa.toFixed(2)} Nm in ${criticalTarget.tcpa.toFixed(1)} min<br><br>`;
-
-            if (criticalTarget.cpa < 1.0) {
-                rec += `<strong style="color:var(--danger-color);">ACTION REQUIRED (COLREGs Rule 16):</strong><br>`;
-                rec += `• Alter course to starboard<br>`;
-                rec += `• Or reduce speed to increase CPA<br>`;
-                rec += `• Monitor target for course changes`;
-            } else {
-                rec += `<strong style="color:var(--warning-color);">Monitor closely:</strong><br>`;
-                rec += `• Stand by for maneuver<br>`;
-                rec += `• Confirm target data stable`;
-            }
+            rec += `<strong style="color:var(--${alertColor});">${alertLabel}</strong><br>`;
+            rec += 'Reassess target data and the encounter under applicable COLREGs and vessel procedures.<br>';
+            rec += 'This calculation does not determine give-way/stand-on status or prescribe a manoeuvre.';
             maneuverContent.innerHTML = rec;
         } else {
             maneuverCard.style.display = 'none';
+            maneuverContent.innerHTML = '';
         }
 
         // Draw OAW triangle radar plot

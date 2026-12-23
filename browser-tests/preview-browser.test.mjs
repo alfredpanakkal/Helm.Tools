@@ -152,3 +152,56 @@ test('ETA rejects more than 200 rows and permits exactly 200 rows', async () => 
     await browser.close();
   }
 });
+
+
+test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids prescriptive manoeuvre advice', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the isolated Cloudflare branch Preview');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(6).click();
+    await page.locator('#cpaScreen button.btn-add').click();
+
+    await page.locator('#ownCourse').fill('345');
+    await page.locator('#ownSpeed').fill('0');
+    await page.locator('#tgtName1').fill('Warning target');
+    await page.locator('#tgtTime1_1').fill('0900');
+    await page.locator('#tgtBearing1_1').fill('81.4692');
+    await page.locator('#tgtRange1_1').fill('10.1119');
+    await page.locator('#tgtTime2_1').fill('0945');
+    await page.locator('#tgtBearing2_1').fill('73.3008');
+    await page.locator('#tgtRange2_1').fill('5.2202');
+
+    assert.equal(await page.locator('#cpaResultsBody tr').count(), 1);
+    assert.match(await page.locator('#cpaResultsBody tr').nth(0).innerText(), /45\.0 min/);
+    assert.match(await page.locator('#cpaResultsBody tr').nth(0).innerText(), /WARNING/);
+    let cardText = await page.locator('#maneuverContent').innerText();
+    assert.match(cardText, /WARNING — monitor closely/);
+    assert.doesNotMatch(cardText, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
+
+    await page.locator('#cpaScreen button.btn-add').click();
+    assert.equal(await page.locator('#cpaResultsBody tr').count(), 1, 'incomplete target must not hide the valid warning target');
+    assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1 incomplete or invalid target/i);
+    assert.ok(await page.locator('#tgt-2 .target-validation-message').isVisible());
+
+    await page.locator('#tgtName2').fill('Danger target');
+    await page.locator('#tgtTime1_2').fill('0900');
+    await page.locator('#tgtBearing1_2').fill('87.1376');
+    await page.locator('#tgtRange1_2').fill('10.0125');
+    await page.locator('#tgtTime2_2').fill('0915');
+    await page.locator('#tgtBearing2_2').fill('84.2894');
+    await page.locator('#tgtRange2_2').fill('5.0249');
+
+    assert.equal(await page.locator('#cpaResultsBody tr').count(), 2);
+    assert.match(await page.locator('#cpaResultsBody tr').nth(1).innerText(), /15\.0 min/);
+    assert.match(await page.locator('#cpaResultsBody tr').nth(1).innerText(), /DANGER/);
+    cardText = await page.locator('#maneuverContent').innerText();
+    assert.match(cardText, /Danger target/);
+    assert.match(cardText, /DANGER — urgent assessment required/);
+    assert.doesNotMatch(cardText, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
