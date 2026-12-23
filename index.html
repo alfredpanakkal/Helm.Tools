@@ -1200,7 +1200,7 @@
 
             <div class="input-group">
                 <label>Distance to go (Nm)</label>
-                <input type="number" id="etaDistance" value="1340" step="0.1">
+                <input type="number" id="etaDistance" placeholder="e.g. 1340" step="0.1">
             </div>
 
             <div class="section-title">&#60; &nbsp;&nbsp; Speed intervals &nbsp;&nbsp; &#62;</div>
@@ -1210,15 +1210,15 @@
                 <div class="input-row">
                     <div>
                         <label>Min</label>
-                        <input type="number" id="etaMinSpeed" value="10.50" step="0.1">
+                        <input type="number" id="etaMinSpeed" placeholder="e.g. 10.50" step="0.1">
                     </div>
                     <div>
                         <label>Max</label>
-                        <input type="number" id="etaMaxSpeed" value="12.00" step="0.1">
+                        <input type="number" id="etaMaxSpeed" placeholder="e.g. 12.00" step="0.1">
                     </div>
                     <div>
                         <label>Interval</label>
-                        <input type="number" id="etaInterval" value="0.50" step="0.1">
+                        <input type="number" id="etaInterval" placeholder="e.g. 0.50" step="0.1">
                     </div>
                 </div>
             </div>
@@ -1302,7 +1302,7 @@
         <div class="card">
             <div class="input-group">
                 <label>Distance (Nm)</label>
-                <input type="number" id="speedDistance" value="1340" step="0.1" oninput="calculateSpeed()">
+                <input type="number" id="speedDistance" placeholder="e.g. 1340" step="0.1" oninput="calculateSpeed()">
             </div>
 
             <div class="section-title">Enter Time</div>
@@ -1311,15 +1311,15 @@
                 <div class="input-row">
                     <div>
                         <label>Days</label>
-                        <input type="number" id="speedDays" value="5" min="0" oninput="calculateSpeed()">
+                        <input type="number" id="speedDays" placeholder="e.g. 5" min="0" oninput="calculateSpeed()">
                     </div>
                     <div>
                         <label>Hours</label>
-                        <input type="number" id="speedHours" value="12" min="0" max="23" oninput="calculateSpeed()">
+                        <input type="number" id="speedHours" placeholder="e.g. 12" min="0" max="23" oninput="calculateSpeed()">
                     </div>
                     <div>
                         <label>Minutes</label>
-                        <input type="number" id="speedMinutes" value="0" min="0" max="59" oninput="calculateSpeed()">
+                        <input type="number" id="speedMinutes" placeholder="e.g. 0" min="0" max="59" oninput="calculateSpeed()">
                     </div>
                 </div>
             </div>
@@ -1379,11 +1379,11 @@
                 <div class="input-row" id="refInitialRow">
                     <div>
                         <label>Ref. value initial</label>
-                        <input type="number" id="refInitial" value="1.000000" step="any" oninput="calculateInterpolation()">
+                        <input type="number" id="refInitial" placeholder="e.g. 1.000000" step="any" oninput="calculateInterpolation()">
                     </div>
                     <div>
                         <label>Value initial</label>
-                        <input type="number" id="valInitial" value="2.000000" step="any" oninput="calculateInterpolation()">
+                        <input type="number" id="valInitial" placeholder="e.g. 2.000000" step="any" oninput="calculateInterpolation()">
                     </div>
                 </div>
                 <!-- Time inputs for Ref Initial (hidden by default) -->
@@ -1413,11 +1413,11 @@
                 <div class="input-row" id="refFinalRow">
                     <div>
                         <label>Ref. value final</label>
-                        <input type="number" id="refFinal" value="2.000000" step="any" oninput="calculateInterpolation()">
+                        <input type="number" id="refFinal" placeholder="e.g. 2.000000" step="any" oninput="calculateInterpolation()">
                     </div>
                     <div>
                         <label>Value final</label>
-                        <input type="number" id="valFinal" value="4.000000" step="any" oninput="calculateInterpolation()">
+                        <input type="number" id="valFinal" placeholder="e.g. 4.000000" step="any" oninput="calculateInterpolation()">
                     </div>
                 </div>
                 <!-- Time inputs for Ref Final (hidden by default) -->
@@ -1450,7 +1450,7 @@
                 <div class="input-row" id="refValueRow">
                     <div>
                         <label>Ref. value</label>
-                        <input type="number" id="refValue" value="0.500000" step="any" oninput="calculateInterpolation()">
+                        <input type="number" id="refValue" placeholder="e.g. 0.500000" step="any" oninput="calculateInterpolation()">
                     </div>
                     <div>
                         <label>Interpolated value</label>
@@ -1486,12 +1486,12 @@
         <div class="card">
             <div class="input-group">
                 <label>Length of Ship (meters)</label>
-                <input type="number" id="shipLength" value="234.8" step="0.1" oninput="calculateAnchorage()">
+                <input type="number" id="shipLength" placeholder="e.g. 234.8" step="0.1" oninput="calculateAnchorage()">
             </div>
 
             <div class="input-group">
                 <label>Number of Anchor Shackles</label>
-                <input type="number" id="shackles" value="0" step="1" min="0" oninput="calculateAnchorage()">
+                <input type="number" id="shackles" placeholder="e.g. 0" step="1" min="0" oninput="calculateAnchorage()">
             </div>
 
             <div class="divider"></div>
@@ -1535,11 +1535,11 @@
             <div class="input-row">
                 <div>
                     <label>Course (Cs)</label>
-                    <input type="number" id="shipCourse" value="200.0" step="0.1" min="0" max="360" oninput="calculateWind()">
+                    <input type="number" id="shipCourse" placeholder="e.g. 200.0" step="0.1" min="0" max="360" oninput="calculateWind()">
                 </div>
                 <div>
                     <label>Speed (Vs) kts</label>
-                    <input type="number" id="shipSpeed" value="15.00" step="0.01" min="0" oninput="calculateWind()">
+                    <input type="number" id="shipSpeed" placeholder="e.g. 15.00" step="0.01" min="0" oninput="calculateWind()">
                 </div>
             </div>
         </div>
@@ -1551,7 +1551,7 @@
                 <div>
                     <label>Direction (°) — Wind coming FROM</label>
                     <div class="time-row">
-                        <input type="number" id="appWindDir" value="45.0" step="0.1" min="0" max="360" oninput="calculateWind()">
+                        <input type="number" id="appWindDir" placeholder="e.g. 45.0" step="0.1" min="0" max="360" oninput="calculateWind()">
                         <select id="appWindSide" aria-label="Apparent wind side" style="width: 100px;" onchange="calculateWind()">
                             <option value="starboard">Starboard</option>
                             <option value="port">Port</option>
@@ -1560,7 +1560,7 @@
                 </div>
                 <div>
                     <label>Speed (Vaw) kts</label>
-                    <input type="number" id="appWindSpeed" value="20.00" step="0.01" min="0" oninput="calculateWind()">
+                    <input type="number" id="appWindSpeed" placeholder="e.g. 20.00" step="0.01" min="0" oninput="calculateWind()">
                 </div>
             </div>
         </div>
@@ -1571,11 +1571,11 @@
             <div class="input-row">
                 <div>
                     <label>Direction (Tw) — Wind coming FROM</label>
-                    <input type="number" id="trueWindInputDir" value="293.5" step="0.1" min="0" max="360" oninput="calculateWind()">
+                    <input type="number" id="trueWindInputDir" placeholder="e.g. 293.5" step="0.1" min="0" max="360" oninput="calculateWind()">
                 </div>
                 <div>
                     <label>Speed (Vtw) kts</label>
-                    <input type="number" id="trueWindInputSpeed" value="14.17" step="0.01" min="0" oninput="calculateWind()">
+                    <input type="number" id="trueWindInputSpeed" placeholder="e.g. 14.17" step="0.01" min="0" oninput="calculateWind()">
                 </div>
             </div>
         </div>
@@ -1667,11 +1667,11 @@
             <div class="input-row">
                 <div>
                     <label>Course (°)</label>
-                    <input type="number" id="ownCourse" value="345" step="0.1" min="0" max="360" oninput="calculateCPA()">
+                    <input type="number" id="ownCourse" placeholder="e.g. 345" step="0.1" min="0" max="360" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Speed (kts)</label>
-                    <input type="number" id="ownSpeed" value="15.0" step="0.1" min="0" oninput="calculateCPA()">
+                    <input type="number" id="ownSpeed" placeholder="e.g. 15.0" step="0.1" min="0" oninput="calculateCPA()">
                 </div>
             </div>
         </div>
@@ -2290,13 +2290,6 @@
     const MAX_WAYPOINTS = 10;
 
     function initWaypointETA() {
-        const list = document.getElementById('waypointList');
-        if (list.children.length === 0) {
-            // Add 3 default waypoints
-            addWaypoint('Pilot Station', 50, 12);
-            addWaypoint('Port Entry', 20, 8);
-            addWaypoint('Berth', 5, 5);
-        }
         calculateWaypointETA();
     }
 
@@ -2310,7 +2303,7 @@
 
         waypointCount++;
         const wpNum = waypointCount;
-        const wpName = name || 'WP ' + wpNum;
+        const wpName = name || '';
         const wpDist = dist !== undefined ? dist : '';
         const wpSpeed = speed !== undefined ? speed : '';
 
@@ -2342,10 +2335,30 @@
         calculateWaypointETA();
     }
 
+    let lastRemovedWaypoint = null;
+
     function removeWaypoint(num) {
         const el = document.getElementById('wp-' + num);
-        if (el) el.remove();
+        if (!el) return;
+        lastRemovedWaypoint = { element: el, nextSibling: el.nextSibling };
+        el.remove();
         calculateWaypointETA();
+        const notice = document.getElementById('waypointNotice');
+        const validationMessage = notice.textContent;
+        notice.innerHTML = `${validationMessage ? validationMessage + ' ' : ''}Waypoint removed. <button type="button" class="btn-secondary" onclick="undoRemoveWaypoint()">Undo</button>`;
+    }
+
+    function undoRemoveWaypoint() {
+        if (!lastRemovedWaypoint) return;
+        const list = document.getElementById('waypointList');
+        const { element, nextSibling } = lastRemovedWaypoint;
+        if (nextSibling && nextSibling.parentNode === list) list.insertBefore(element, nextSibling);
+        else list.appendChild(element);
+        lastRemovedWaypoint = null;
+        calculateWaypointETA();
+        const notice = document.getElementById('waypointNotice');
+        const validationMessage = notice.textContent;
+        notice.textContent = validationMessage ? `Waypoint restored. ${validationMessage}` : 'Waypoint restored.';
     }
 
     function calculateWaypointETA() {
@@ -2494,12 +2507,6 @@
     const MAX_TARGETS = 10;
 
     function initCPA() {
-        const list = document.getElementById('targetList');
-        if (list.children.length === 0) {
-            // Add 2 default targets with 2 observations each (standard radar plotting)
-            addTarget('Target 1', '0830', 329, 9.0, '0836', 326, 6.0);
-            addTarget('Target 2', '1800', 015, 10.0, '1812', 007, 8.0);
-        }
         calculateCPA();
     }
 
@@ -2513,7 +2520,7 @@
 
         targetCount++;
         const tgtNum = targetCount;
-        const tgtName = name || 'TGT ' + tgtNum;
+        const tgtName = name || '';
         const t1 = time1 || '';
         const b1 = bearing1 !== undefined ? bearing1 : '';
         const r1 = range1 !== undefined ? range1 : '';
@@ -2569,10 +2576,30 @@
         calculateCPA();
     }
 
+    let lastRemovedTarget = null;
+
     function removeTarget(num) {
         const el = document.getElementById('tgt-' + num);
-        if (el) el.remove();
+        if (!el) return;
+        lastRemovedTarget = { element: el, nextSibling: el.nextSibling };
+        el.remove();
         calculateCPA();
+        const notice = document.getElementById('targetNotice');
+        const validationMessage = notice.textContent;
+        notice.innerHTML = `${validationMessage ? validationMessage + ' ' : ''}Target removed. <button type="button" class="btn-secondary" onclick="undoRemoveTarget()">Undo</button>`;
+    }
+
+    function undoRemoveTarget() {
+        if (!lastRemovedTarget) return;
+        const list = document.getElementById('targetList');
+        const { element, nextSibling } = lastRemovedTarget;
+        if (nextSibling && nextSibling.parentNode === list) list.insertBefore(element, nextSibling);
+        else list.appendChild(element);
+        lastRemovedTarget = null;
+        calculateCPA();
+        const notice = document.getElementById('targetNotice');
+        const validationMessage = notice.textContent;
+        notice.textContent = validationMessage ? `Target restored. ${validationMessage}` : 'Target restored.';
     }
 
     function parseTime(timeStr) {
@@ -3616,13 +3643,16 @@
 
     function clearAll() {
         const activeScreen = document.querySelector('.calc-screen.active');
-        if (!activeScreen) return;
+        if (!activeScreen || activeScreen.id === 'aboutScreen') return;
+        if (!confirm('Clear this calculator?')) return;
 
-        activeScreen.querySelectorAll('input[type="number"]').forEach(input => {
-            input.value = '0';
+        activeScreen.querySelectorAll('input:not([readonly]):not([type="range"])').forEach(input => {
+            input.value = '';
+        });
+        activeScreen.querySelectorAll('textarea').forEach(input => {
+            input.value = '';
         });
 
-        // Recalculate
         if (activeScreen.id === 'etaScreen') calculateETA();
         if (activeScreen.id === 'speedScreen') calculateSpeed();
         if (activeScreen.id === 'interpolationScreen') calculateInterpolation();
@@ -3631,7 +3661,6 @@
         if (activeScreen.id === 'windScreen') calculateWind();
         if (activeScreen.id === 'cpaScreen') calculateCPA();
     }
-
 
     // Populate date/time defaults from the device clock; values remain editable.
     (function setInitialDateTimes() {
