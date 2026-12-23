@@ -17,7 +17,7 @@
 | 5. Clear/Delete | Done | Confirmation before clearing, empty initial calculator fields and Undo for removed waypoints/targets. |
 | 6. Mobile usability | Partial | All visible buttons pass the 48px browser threshold using a 49px CSS minimum; Starboard is fully visible at 360px. Real-phone keypad, minus/decimal, Clear, Undo and Share checks remain owner-device tests. |
 | Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
-| Whole-codebase review follow-up | Done in code; PR open | Found and fixed mixed-unit critical-target selection (`TCPA minutes` compared with `CPA nautical miles`). PR #13 adds a two-target regression case; CPA/TCPA calculation formulas and thresholds are unchanged. Static CI run #93 passed. |
+| Whole-codebase review follow-up | Done in code; PR open | Found and fixed mixed-unit critical-target selection (`TCPA minutes` compared with `CPA nautical miles`). PR #13 prioritizes DANGER over WARNING over SAFE, then smaller CPA within a status; CPA/TCPA calculation formulas and thresholds are unchanged. Static CI run #93 passed. |
 | Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
 | Desktop browser verification | Done | GitHub Actions run #85 passed all 3 Playwright tests, including all 7 calculators at 360/390/768/1440px in Light and Bridge Dark (56 screen combinations), CPA rollover/rejection and ETA row-limit cases. |
 | Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
