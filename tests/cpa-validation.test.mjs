@@ -207,7 +207,7 @@ test('CPA measures future, passed and at-observation TCPA from the second observ
   });
   passed.calculateCPA();
   assert.equal(passed.rows.length, 1);
-  assert.match(passed.rows[0].innerHTML, /CPA passed 7\.5 min ago/);
+  assert.match(passed.rows[0].innerHTML, /CPA passed 7\.5 min before 2nd observation/);
   assert.match(passed.rows[0].innerHTML, /SAFE/);
   assert.equal(passed.elements.maneuverCard.style.display, 'none');
 
@@ -239,7 +239,7 @@ test('CPA keeps close contacts at or just past CPA visible and alerted', () => {
     tgtRange2_1: '0.7071067811865476'
   });
   at.calculateCPA();
-  assert.match(at.rows[0].innerHTML, /At CPA/);
+  assert.match(at.rows[0].innerHTML, /At 2nd observation/);
   assert.match(at.rows[0].innerHTML, /0\.71 Nm/);
   assert.match(at.rows[0].innerHTML, /DANGER/);
   assert.match(at.elements.maneuverContent.innerHTML, /Current close contact/);
@@ -254,7 +254,7 @@ test('CPA keeps close contacts at or just past CPA visible and alerted', () => {
     tgtRange2_1: '0.1'
   });
   passed.calculateCPA();
-  assert.match(passed.rows[0].innerHTML, /CPA passed 0\.1 min ago/);
+  assert.match(passed.rows[0].innerHTML, /CPA passed 0\.1 min before 2nd observation/);
   assert.match(passed.rows[0].innerHTML, /0\.10 Nm/);
   assert.match(passed.rows[0].innerHTML, /DANGER/);
   assert.match(passed.elements.maneuverContent.innerHTML, /Current close contact/);
@@ -320,7 +320,7 @@ test('CPA alerts on close current range even when future CPA is beyond the forec
   });
   ctx.calculateCPA();
   assert.equal(ctx.rows.length, 1);
-  assert.match(ctx.rows[0].innerHTML, /75\\.0 min after 2nd observation/);
+  assert.match(ctx.rows[0].innerHTML, /75\.0 min after 2nd observation/);
   assert.match(ctx.rows[0].innerHTML, /0\\.50 Nm/);
   assert.match(ctx.rows[0].innerHTML, /DANGER/);
   assert.match(ctx.elements.maneuverContent.innerHTML, /Current close contact/);
