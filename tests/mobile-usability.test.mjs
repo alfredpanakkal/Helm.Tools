@@ -45,8 +45,8 @@ function contrast(foreground, background) {
 }
 
 test('input borders meet 3:1 non-text contrast in both themes', () => {
-  const dark = style.match(/:root\\s*\\{([\\s\\S]*?)\\}/)?.[1] || '';
-  const light = style.match(/\\[data-theme="light"\\]\\s*\\{([\\s\\S]*?)\\}/)?.[1] || '';
+  const dark = style.match(/:root\s*\{([\s\S]*?)\}/)?.[1] || '';
+  const light = style.match(/\[data-theme="light"\]\s*\{([\s\S]*?)\}/)?.[1] || '';
   assert.ok(contrast(cssVariable(dark, 'input-border'), cssVariable(dark, 'input-bg')) >= 3);
   assert.ok(contrast(cssVariable(light, 'input-border'), cssVariable(light, 'input-bg')) >= 3);
   assert.ok(contrast(cssVariable(dark, 'text-muted'), cssVariable(dark, 'bg-card')) >= 4.5);
