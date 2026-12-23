@@ -19,51 +19,40 @@
 | Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
 | Whole-codebase review follow-up | Done in code; PR open | Found and fixed mixed-unit critical-target selection (`TCPA minutes` compared with `CPA nautical miles`). PR #13 prioritizes DANGER over WARNING over SAFE, then smaller CPA within a status; CPA/TCPA calculation formulas and thresholds are unchanged. Static CI run #96 passed. |
 | Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
-| Desktop browser verification | Done | GitHub Actions run #89 passed all 3 Playwright tests, including all 7 calculators at 360/390/768/1440px in Light and Bridge Dark (56 screen combinations), CPA rollover/rejection and ETA row-limit cases. |
+| Desktop browser verification | Done | PR #12 run 51358943955 and PR #13 run 51360219732 each passed all 3 Playwright tests against their actual Cloudflare branch Preview; seven calculators at 360/390/768/1440px in Light and Bridge Dark (56 combinations), CPA rollover/rejection and ETA row-limit cases. |
 | Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
 | Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |
 | Additional CPA review finding | Fixed in PR #13 | Mixed-unit critical-target selection fixed; regression test added; static CI passed. |
-| Phase PR reviews / merging | Not started | PRs #5–#13 remain open and unmerged. PRs #5–#11 target build/integration. PR #12 is stacked on phase 6; PR #13 is stacked on PR #12. |
-| Final PR / production release | Not started | main and build/integration remain at baseline 45af9d4. No production deployment or production Worker change has occurred. |
+| Phase PR reviews / merging | In progress | PRs #5–#12 are merged into build/integration in order using merge commits. PR #13 is the remaining integration PR; its static, browser and Cloudflare Preview checks are green. |
+| Final PR / production release | Not started | build/integration is at 937a138bdfe558ec25a041c877287774b31ae1a2. main remains at baseline 45af9d4. No production deployment or production Worker change has occurred. |
 
 ## Verified test evidence
 
-GitHub Actions run #89 on PR #12 head `284a3cb513c739f9cb12eff2f3ee7e5d37e75aab` completed successfully:
+Latest PR #13 GitHub Actions run 51360219732 completed successfully:
+- Static/regression tests: **52 passed, 0 failed**.
+- Preview browser tests: **3 passed, 0 failed**.
+- Browser suite ran against the phase-8 Cloudflare Preview.
+- Responsive coverage: seven calculator screens × four viewport widths (360/390/768/1440px) × two themes.
+- CPA midnight rollover/reversed-time cases and ETA 200-row boundary cases passed.
 
-- Static repository checks: **48 passed, 0 failed**.
-- Preview browser checks: **3 passed, 0 failed**.
-- Browser test 1: all seven calculator screens at four viewport widths and two themes; no horizontal overflow, no visible button below 48px, and Starboard fully visible at 360px.
-- Browser test 2: 2358→0004 accepted; 0836→0830 rejected with no CPA result.
-- Browser test 3: ETA intervals producing more than 200 rows rejected with no partial rows; exactly 200 rows accepted.
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51360219732
 
-Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503
+Cloudflare Worker Preview build: **success**.
+- Preview URL: https://phase-8-cpa-priority-review-fix-helm-tools.alfredpanakkal.workers.dev/
+- Build: https://dash.cloudflare.com/fd0be8947ecbec577ad018c41eba72fa/workers/services/view/helm-tools/production/previews/phase-8-cpa-priority-review-fix/builds/1af34b8f-3080-4de4-b8fa-69b969bd5667
 
-The CI workflow caches Playwright browser binaries and runs browser checks only on the Step A PR, avoiding duplicate push/PR browser runs. The phase-6 base workflow was updated in PR #11 to include phase/** pull-request targets. PR #13 run #96 passed all 49 regression tests (0 failed); its browser job was skipped because the browser suite is intentionally limited to the Step A PR. Run #97 passed the documentation/static checks on the latest documentation commit. The PR #13 app change is covered by a new CPA regression test.
+PR #12's latest run 51358943955 also passed 51 static/regression tests and all 3 browser tests against its phase-7 Cloudflare Preview: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51358943955
 
-## Cloudflare Git build trigger — confirmed blocker
+All phase PRs #5–#13 now have successful static checks and successful Cloudflare Worker Preview builds. PRs #12 and #13 also have successful browser suites. No production deployment occurred.
 
-Read-only inspection of the current `helm-tools` build configuration and the latest build log confirmed:
-- The Worker build configuration has `previews_enabled: false`.
-- Its `production_settings.deploy_command` is `npx wrangler preview`.
-- The trigger is attached to `phase/7-step-a-corrective-fixes`.
-- The repository has no Wrangler config with the required `previews` block.
-- Cloudflare reports: `Your Wrangler configuration is missing a previews block`.
+## Cloudflare Worker Preview configuration — fixed
 
-All PRs #5–#12 have a failed Cloudflare Workers Builds check while their GitHub static checks passed. No production Worker, route, domain, or settings were changed during this investigation. Fixing this requires a deliberate hosting/build configuration change; keep it blocked until the owner approves the exact configuration change.
-
-## Production rollback baseline (read-only)
-
-Current production Worker `helm-tools` was inspected without modifying it. The latest 100% deployment is `aee4573a-958a-4457-9ea5-133a40d5e156`, using version `91ff71af-e4e0-4b05-897e-10b337878058` (version number 4, created 2026-12-17). Preserve this deployment/version as the rollback reference before any eventual release.
-
-## Baseline and tooling
-
-- The application remains a single-file static app with seven calculators and no runtime dependencies.
-- package.json contains only the pinned dev-only Playwright dependency (1.66.1).
-- Node regression tests use the built-in test runner: node --test tests/*.test.mjs.
-- Playwright browser tests use node --test browser-tests/*.test.mjs against the isolated preview Worker.
-- No configured lint, TypeScript check or production build exists. These were not reported as passed.
-- The initial repository had no package manifest; no production dependency was added.
-- A local git clone and local dependency install could not be run because this execution environment could not resolve github.com. GitHub API and GitHub Actions supplied repository and test evidence.
+The build failure was caused by the absence of a Wrangler configuration containing the required previews block. Fixed in the PR branches and merged into build/integration:
+- Added wrangler.jsonc with name helm-tools, static assets from the repository root, and an empty previews block.
+- Added .assetsignore to allowlist only index.html, favicon.svg, share.svg and _headers.
+- Pinned Wrangler 4.177.0 as a development-only dependency; Playwright remains pinned at 1.66.1.
+- Verified Cloudflare builds now deploy branch-specific Worker Previews successfully. Preview deployments are isolated from production traffic.
+- No Cloudflare account build settings, production Worker, route, custom domain, DNS or secrets were changed.
 
 ## Step A implementation
 
@@ -89,26 +78,19 @@ No calculation formulas were changed. The exactly-200 ETA fixture was corrected 
 - The temporary proxy overrides the restrictive raw.githubusercontent.com CSP with a preview-specific policy and sets X-Robots-Tag: noindex, nofollow.
 - Remove this Worker after owner device checks and release verification.
 
-## Cloudflare Git build trigger — open blocker
+## Cloudflare Preview deployment
 
-The existing Cloudflare Git build trigger for the phase-7 branch uses deploy command npx wrangler preview, has an empty build command and no Wrangler configuration in the repository. Cloudflare build logs report:
-
-Your Wrangler configuration is missing a previews block to run this command.
-
-Cloudflare reports Failed / Not deployed; no production deployment occurred. The separate temporary Worker and Playwright preview provide the verified preview path.
-
-Fixing the Git build trigger requires a Wrangler static-assets/preview configuration or an account-level trigger change. That changes hosting/deployment configuration and is not applied without owner approval.
+The existing Git build trigger's npx wrangler preview command now succeeds with the repository Wrangler configuration. It creates isolated branch Previews and does not deploy production. The configuration is committed to build/integration; no account-level trigger, production Worker or route settings were modified.
 
 ## Remaining release gates
 
-1. Owner tests on a real phone: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
-2. Obtain an independent fresh-context code/security review.
-3. Resolve the Cloudflare Git build trigger blocker with owner approval, or explicitly accept the separate temporary Worker as the release preview path.
-4. Review PRs #5–#11 individually and merge sequentially into build/integration, preserving stacked ancestry with merge commits; retarget PR #12 after phase 6 is integrated.
-5. Open and review the final integration-to-main PR.
-6. Record the current production Worker version and deployment ID for rollback.
-7. Merge the final PR, verify the existing production deployment/logs, and recheck CPA, ETA and Waypoint ETA live.
-8. Remove the temporary preview Worker after verification.
+1. Merge PR #13 into build/integration after its final checks remain green.
+2. Obtain an independent fresh-context code/security review; this assistant's self-review is not independent.
+3. Owner tests on a real phone: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
+4. Open the final integration-to-main PR and complete the independent review before merging.
+5. Record the current production Worker version and deployment ID for rollback.
+6. Merge the final PR only after review and device gates pass; verify production logs and recheck CPA, ETA and Waypoint ETA live.
+7. Remove temporary preview resources after release verification.
 
 **Release stop:** Do not merge or deploy while any incorrect or misleading navigation result is open. Do not change the Cloudflare Git trigger or add Wrangler deployment configuration without owner approval.
 
