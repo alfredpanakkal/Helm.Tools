@@ -2386,7 +2386,6 @@
                     <input type="number" id="wpSpeed${wpNum}" value="${escapeHtml(wpSpeed)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
             </div>
-            <div class="target-validation-message" role="status" aria-live="polite"></div>
         `;
         list.appendChild(div);
         bindFieldLabels(div);
@@ -2628,6 +2627,7 @@
                     <input type="number" id="tgtRange2_${tgtNum}" value="${escapeHtml(r2)}" step="0.1" min="0" oninput="calculateCPA()">
                 </div>
             </div>
+            <div class="target-validation-message" role="status" aria-live="polite"></div>
         `;
         list.appendChild(div);
         bindFieldLabels(div);
