@@ -20,7 +20,8 @@
 | R-009 | Major | Cloudflare Workers Git build trigger / missing Wrangler config | The phase-7 build trigger runs npx wrangler preview but the repository has no Wrangler configuration with the required previews block. Builds fail and are not deployed. | Add an approved Wrangler static-assets/preview config or update the account build trigger. | **Open — owner approval required because this changes hosting/deployment configuration** |
 | R-010 | Minor | README.md hosting instructions | README instructed deployment via Cloudflare Pages, while production is served by the helm-tools Worker with static assets. | Replaced Pages instructions with the current Worker hosting description. | **Fixed** |
 | R-011 | Minor | Repository root | No PLAN.md was present. | Added PLAN.md from the owner-approved plan and amendment. | **Fixed** |
-| R-012 | Minor | Temporary preview Worker response headers | The proxy forwarded raw.githubusercontent.com's restrictive CSP, preventing inline app scripts from running in browser tests. | Replaced upstream CSP with a preview-specific policy while retaining no-index and content-type protections. | **Fixed — Playwright tests execute app JavaScript** |\n| R-013 | Major | index.html:2849 (before fix) | Critical-target selection compared TCPA minutes with the current minimum CPA in nautical miles, so a closer target with a longer TCPA could be omitted from the maneuver recommendation. | Select the smallest positive-future CPA using CPA distance only; added a two-target regression case. Per-target CPA/TCPA formulas and thresholds are unchanged. | **Fixed in PR #13 — static CI passed** |
+| R-012 | Minor | Temporary preview Worker response headers | The proxy forwarded raw.githubusercontent.com's restrictive CSP, preventing inline app scripts from running in browser tests. | Replaced upstream CSP with a preview-specific policy while retaining no-index and content-type protections. | **Fixed — Playwright tests execute app JavaScript** |
+| R-013 | Major | index.html:2849 (before fix) | Critical-target selection compared TCPA minutes with the current minimum CPA in nautical miles, so a closer target with a longer TCPA could be omitted from the maneuver recommendation. | Select the smallest positive-future CPA using CPA distance only; added a two-target regression case. Per-target CPA/TCPA formulas and thresholds are unchanged. | **Fixed in PR #13 — static CI passed** |
 
 ## Whole-codebase review
 
@@ -41,7 +42,9 @@ GitHub Actions run #89 completed successfully on PR #12 head `284a3cb513c739f9cb
 - CPA test confirms 2358→0004 is accepted and 0836→0830 is rejected without a result.
 - ETA test confirms over 200 rows are rejected without partial output and exactly 200 rows are accepted.
 
-Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503\n\nPR #13 run #91 also passed the static repository checks on `2ae4e7dd9436aa2963fd625d9b71e84443c3d737`; its preview-browser job was skipped by the workflow's Step A-only condition. PR #13 changes only critical-target selection and its regression test.
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503
+
+PR #13 run #91 passed the static repository checks on `e4ecc4d68c10ef88bdc2d0c2ce6427422d991a26`; its preview-browser job was skipped by the workflow's Step A-only condition. PR #13 changes only critical-target selection and its regression test.
 
 No real-phone or iPhone Safari test has been performed. No production deployment or production log check has been performed. Cloudflare Git build trigger logs still show the missing previews block error described in R-009.
 
@@ -56,7 +59,8 @@ No real-phone or iPhone Safari test has been performed. No production deployment
 | #9 | Other calculators | Reviewed validation additions; core calculation equations preserved. | Static checks passed; Cloudflare build failed |
 | #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Static checks passed; Cloudflare build failed |
 | #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. CI trigger was extended to stacked phase PRs. | Static checks passed; Cloudflare build failed |
-| #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes and regression/browser tests. | Run #89 passed; Cloudflare build failed |\n| #13 | CPA critical-target selection | Fixed mixed-unit comparison in maneuver recommendation selection; added multi-target regression test. | Run #90 static checks passed; preview browser skipped; Cloudflare check not triggered |
+| #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes and regression/browser tests. | Run #89 passed; Cloudflare build failed |
+| #13 | CPA critical-target selection | Fixed mixed-unit comparison in maneuver recommendation selection; added multi-target regression test. | Run #91 static checks passed; preview browser skipped; Cloudflare check not triggered |
 
 PRs #5–#13 remain open and unmerged. The phase branches are stacked; use merge commits to preserve ancestry when approved. No human or independent AI review has been recorded on the phase PRs yet. PR #13 is stacked on PR #12's branch.
 
