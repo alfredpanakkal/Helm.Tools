@@ -24,7 +24,7 @@
 | Plan step | Status | Evidence / remaining work |
 |---|---|---|
 | Step 0 — Baseline | Partial | `BASELINE.md` and this log are committed on the phase branch. CI was added and triggered. Run 1 failed because the base SHA was absent from the shallow checkout; `fetch-depth: 0` fixed that. Run 2 then found trailing spaces used for Markdown hard breaks in the two docs. Those trailing spaces have been removed; awaiting rerun. |
-| Step 1 — CPA/TCPA bad input | Not started | Strict required-field and exact HHMM validation; malformed values must produce no CPA; midnight crossing must remain valid. |
+| Step 1 — CPA/TCPA bad input | Done | Added exact four-digit HHMM parsing; required own-ship course/speed and all target observation fields; bearing/range/time validation; invalid input clears results and shows the target/field error; midnight crossing remains valid. TDD evidence: PR #6 run 6 failed 6 tests (1 passed) against old code; run 7 exposed an over-escaped regex; run 8 passed all 7 tests and all static checks. Formula math unchanged. PR: https://github.com/alfredpanakkal/Helm.Tools/pull/6 (open; stacked on PR #5). |
 | Step 2 — ETA and Waypoint time zones | Not started | Editable local timezone, blank arrival timezone, quarter-hour increments, timezone shown with ETAs/shared text. |
 | Step 3 — ETA and Waypoint bad/old results | Not started | Clear stale results; flag invalid fields/legs; suppress incomplete route totals; normalise 60-minute rounding. |
 | Step 4 — Other calculator validation | Not started | Validate Speed, Interpolation, Anchorage and Wind; preserve meaningful zero values. |
@@ -58,3 +58,4 @@ PR CI is now configured for pull requests and pushes to `build/integration`. The
 - 2026-12-23: PR #5 CI run 2 reached `git diff --check` and failed on Markdown hard-break trailing spaces in `BASELINE.md` and `PROGRESS.md`. Removed the trailing spaces.
 - 2026-12-23: PR #5 CI run 3 passed: app entry point, README and diff whitespace checks.
 - 2026-12-23: Read-only Cloudflare inspection found no Pages projects and a `helm-tools` Worker whose last deployment was 2026-12-17. No PR preview deployment is available to verify; production HTTP 200 is not a substitute. Phase 0 PR remains open pending the preview gate.
+- 2026-12-23: Opened stacked PR #6 for Step 1. Regression tests were observed failing against the original implementation (run #6: 6 failures, 1 pass). First implementation CI run (#7) caught an over-escaped HHMM regex; corrected it. Final CI run #8 passed all 7 tests plus static repository checks. Step 1 implementation complete; PR not merged because the preview gate remains unavailable.

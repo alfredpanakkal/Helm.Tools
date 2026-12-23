@@ -2395,24 +2395,96 @@
     }
 
     function parseTime(timeStr) {
-        if (!timeStr || timeStr.length < 4) return null;
-        const hours = parseInt(timeStr.substring(0, 2));
-        const mins = parseInt(timeStr.substring(2, 4));
-        if (isNaN(hours) || isNaN(mins)) return null;
+        if (typeof timeStr !== 'string' || !/^\d{4}$/.test(timeStr)) return null;
+        const hours = Number(timeStr.substring(0, 2));
+        const mins = Number(timeStr.substring(2, 4));
+        if (!Number.isInteger(hours) || !Number.isInteger(mins)) return null;
         if (hours < 0 || hours > 23 || mins < 0 || mins > 59) return null;
         return hours * 60 + mins; // Return minutes since midnight
     }
 
     function calculateCPA() {
-        const ownCourse = parseFloat(document.getElementById('ownCourse').value) || 0;
-        const ownSpeed = parseFloat(document.getElementById('ownSpeed').value) || 0;
+        const ownCourseRaw = document.getElementById('ownCourse').value.trim();
+        const ownSpeedRaw = document.getElementById('ownSpeed').value.trim();
+        const ownCourse = Number(ownCourseRaw);
+        const ownSpeed = Number(ownSpeedRaw);
 
         const tbody = document.getElementById('cpaResultsBody');
         tbody.innerHTML = '';
 
+        const notice = document.getElementById('targetNotice');
+        notice.textContent = '';
+        const maneuverCard = document.getElementById('maneuverCard');
+        const maneuverContent = document.getElementById('maneuverContent');
+
         const targets = [];
         const list = document.getElementById('targetList');
         const targetDivs = list.querySelectorAll('.input-group');
+
+        if (ownCourseRaw === '' || ownSpeedRaw === '' ||
+            !Number.isFinite(ownCourse) || ownCourse < 0 || ownCourse > 360 ||
+            !Number.isFinite(ownSpeed) || ownSpeed < 0) {
+            notice.textContent = 'Own ship: enter a valid course (0–360°) and speed (0 or greater).';
+            maneuverCard.style.display = 'none';
+            maneuverContent.innerHTML = '';
+            drawOAWPlot([], Number.isFinite(ownCourse) ? ownCourse : 0, Number.isFinite(ownSpeed) ? ownSpeed : 0);
+            return;
+        }
+
+        let validationError = '';
+        targetDivs.forEach((div) => {
+            if (validationError) return;
+            const tgtNum = div.id.replace('tgt-', '');
+            const requiredFields = [
+                { id: 'tgtTime1_' + tgtNum, label: 'first observation time', type: 'time' },
+                { id: 'tgtBearing1_' + tgtNum, label: 'first observation bearing', type: 'bearing' },
+                { id: 'tgtRange1_' + tgtNum, label: 'first observation range', type: 'range' },
+                { id: 'tgtTime2_' + tgtNum, label: 'second observation time', type: 'time' },
+                { id: 'tgtBearing2_' + tgtNum, label: 'second observation bearing', type: 'bearing' },
+                { id: 'tgtRange2_' + tgtNum, label: 'second observation range', type: 'range' }
+            ];
+
+            for (const field of requiredFields) {
+                const input = document.getElementById(field.id);
+                const raw = input ? input.value.trim() : '';
+                if (raw === '') {
+                    validationError = `T${tgtNum}: enter the ${field.label}.`;
+                    break;
+                }
+                if (field.type === 'time') {
+                    if (parseTime(raw) === null) {
+                        validationError = `T${tgtNum}: enter the ${field.label} as four valid HHMM digits.`;
+                        break;
+                    }
+                } else {
+                    const value = Number(raw);
+                    const valid = Number.isFinite(value) &&
+                        (field.type === 'bearing' ? value >= 0 && value <= 360 : value > 0);
+                    if (!valid) {
+                        validationError = field.type === 'bearing'
+                            ? `T${tgtNum}: enter a valid ${field.label} (0–360°).`
+                            : `T${tgtNum}: enter a valid ${field.label} greater than zero.`;
+                        break;
+                    }
+                }
+            }
+
+            if (!validationError) {
+                const time1 = parseTime(document.getElementById('tgtTime1_' + tgtNum).value.trim());
+                const time2 = parseTime(document.getElementById('tgtTime2_' + tgtNum).value.trim());
+                let interval = time2 - time1;
+                if (interval < 0) interval += 24 * 60;
+                if (interval <= 0) validationError = `T${tgtNum}: observation times must be different.`;
+            }
+        });
+
+        if (validationError) {
+            notice.textContent = validationError;
+            maneuverCard.style.display = 'none';
+            maneuverContent.innerHTML = '';
+            drawOAWPlot([], ownCourse, ownSpeed);
+            return;
+        }
 
         let minCPA = Infinity;
         let criticalTarget = null;
@@ -2433,7 +2505,7 @@
 
             const time1 = parseTime(time1Str);
             const time2 = parseTime(time2Str);
-            let interval = time1 !== null && time2 !== null ? (time2 - time1) : PLOT_INTERVAL;
+            let interval = time2 - time1;
             if (interval < 0) interval += 24 * 60; // Observation pair may cross midnight.
             if (interval <= 0) return;
             const intervalHours = interval / 60;
@@ -2545,9 +2617,6 @@
         });
 
         // Show maneuvering recommendation
-        const maneuverCard = document.getElementById('maneuverCard');
-        const maneuverContent = document.getElementById('maneuverContent');
-
         if (criticalTarget && criticalTarget.status !== 'SAFE') {
             maneuverCard.style.display = 'block';
             let rec = `<strong>Critical Target:</strong> ${criticalTarget.name}<br>`;
