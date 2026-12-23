@@ -35,3 +35,11 @@
 ## Merge decision
 
 **Not cleared for merge yet.** R-001 is fixed. R-002 and R-003 remain open. Browser verification at 360, 390, 768 and 1440px in both themes is still required, followed by an independent review. Do not treat the production page as a preview of this branch.
+
+## Step A corrective findings
+
+| ID | Severity | File / area | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-005 | Major | CPA/TCPA observation interval | A backwards same-day pair such as 0836→0830 was treated as a next-day rollover, producing a misleading 1434-minute interval and a result. | Apply midnight rollover, then reject intervals greater than the owner-approved 60-minute maximum. Preserve 2358→0004. | Implemented; CI pending |
+| R-006 | Major | ETA speed interval loop | Very small positive intervals could generate an effectively unbounded number of rows and freeze the browser. | Preflight the same speed-stepping rule and stop after detecting row 201; render no partial results. | Implemented; CI pending |
+| R-007 | Minor | Mobile controls and apparent-wind side selector | Some buttons were below 48px high; Starboard text was clipped at 360px. | Apply a 48px minimum height to all buttons; stack the apparent-wind row and allocate 112px to the side selector at widths up to 380px. | Implemented; CI pending |
