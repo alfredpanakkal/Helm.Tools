@@ -2797,11 +2797,11 @@
                 } else {
                     const value = Number(raw);
                     const valid = Number.isFinite(value) &&
-                        (field.type === 'bearing' ? value >= 0 && value <= 360 : value > 0);
+                        (field.type === 'bearing' ? value >= 0 && value <= 360 : value >= 0);
                     if (!valid) {
                         rowError = field.type === 'bearing'
                             ? 'T' + tgtNum + ': enter a valid ' + field.label + ' (0–360°).'
-                            : 'T' + tgtNum + ': enter a valid ' + field.label + ' greater than zero.';
+                            : 'T' + tgtNum + ': enter a valid ' + field.label + ' (zero or greater).';
                         invalidFieldIds = [field.id];
                         break;
                     }

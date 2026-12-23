@@ -304,6 +304,14 @@ test('CPA accepts zero range as a valid immediate close-contact observation', ()
   assert.match(ctx.elements.maneuverContent.innerHTML, /Current close contact/);
 });
 
+test('CPA rejects negative target ranges while allowing zero', () => {
+  const ctx = makeCPAContext({ tgtRange2_1: '-0.1' });
+  ctx.calculateCPA();
+  assert.equal(ctx.rows.length, 0);
+  assert.match(ctx.targetDivs[0].validationMessage.textContent, /zero or greater/i);
+  assert.equal(ctx.elements.tgtRange2_1.attributes['aria-invalid'], 'true');
+});
+
 test('non-finite calculations flag only the affected target and preserve valid contacts', () => {
   const ctx = makeCPAContext({
     targetCount: 2,
