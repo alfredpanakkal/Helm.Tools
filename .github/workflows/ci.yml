@@ -8,8 +8,8 @@ on:
       - 'phase/**'
   push:
     branches:
+      - main
       - build/integration
-      - 'phase/**'
 
 permissions:
   contents: read
@@ -52,6 +52,11 @@ jobs:
           node-version: 22
       - name: Install pinned browser-test dependency
         run: npm install --no-package-lock --ignore-scripts
+      - name: Cache Playwright browser binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package.json') }}
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run preview browser tests

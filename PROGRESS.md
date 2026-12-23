@@ -1,3 +1,83 @@
+# Helm.Tools — Progress
+
+**Last updated:** 2026-12-23  
+**Current branch:** phase/7-step-a-corrective-fixes  
+**Current PR:** [#12 — Step A corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
+
+## Current authoritative status
+
+| Phase / gate | Status | Evidence / remaining work |
+|---|---|---|
+| 0. Baseline | Partial | README, history, branches, open PRs and project records inspected through GitHub. PLAN.md has now been created from the approved conversation plan. No AGENTS.md or CLAUDE.md exists on the branch. Local clone failed because this runtime could not resolve github.com; no local dependency install/build was possible. |
+| 1. CPA/TCPA | Done | 60-minute post-rollover gap guard. 2358→0004 remains valid; 0836→0830 is rejected with no result. |
+| 2. Time zones | Done | Device-derived editable local offset, blank arrival offset, quarter-hour support and explicit UTC labels. |
+| 3. ETA / Waypoint | Done | ETA row preflight rejects over 200 rows before rendering; waypoint/date/input validation remains covered. |
+| 4. Other calculators | Done | Speed, Interpolation, Anchorage and Wind validation. |
+| 5. Clear/Delete | Done | Confirmation, empty initial calculator fields and Undo for removed waypoints/targets. |
+| 6. Mobile usability | Partial | Button CSS minimum raised to 49px for a 48px physical-layout margin; Starboard selector receives 112px at <=380px. Automated desktop browser matrix is running against the current pinned preview. Real-phone input/keyboard checks remain outstanding. |
+| Step A corrective PR | Implemented; CI verification in progress | Four isolated fixes and tests are in PR #12. Static CI for current head passed; latest Playwright preview run is still in progress. |
+| Separate preview Worker | Done | Temporary Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18, preview URL below. It has no custom domain and is separate from production. |
+| Desktop browser matrix | Partial | CSS-only matrix: 56/56 calculator/viewport/theme combinations showed no horizontal overflow or undersized rounded button dimensions. Current Playwright run checks actual app navigation, button bounds, CPA and ETA. |
+| Real phone / iPhone Safari | Not started | No connected Android device/ADB target or iPhone Safari session is available in this environment. Owner device check is still required. |
+| Independent review | Not started | An @copilot independent-review request was posted on PR #12; no review response has arrived. This assistant's source review is not an independent review. |
+| PR review / merge | Not started | PRs #5–#12 remain open and unmerged. #5–#11 target build/integration and are stacked in phase order. PR #12 is stacked on phase 6. |
+| Final PR / production | Not started | main and build/integration remain at baseline 45af9d4. No production deployment or production Worker change has occurred. |
+
+## Baseline and tooling
+
+- Original repository is a static single-file app with seven calculators.
+- At initial inspection there was no package manifest, lint/type-check command or production-build command.
+- package.json now contains only the pinned dev-only Playwright dependency (1.66.1) for preview browser tests. The application still has no runtime dependencies.
+- Node regression tests run in GitHub Actions using node --test tests/*.test.mjs.
+- Current static GitHub Actions run #79 passed all 48 regression tests and the static entry-point, README and whitespace checks.
+- No configured lint, TypeScript check or production build exists; do not report these as passed or invent a build command.
+- git clone could not run in this execution environment because DNS resolution for github.com failed. GitHub API and Actions were used for repository inspection and test evidence.
+
+## Step A implementation
+
+Owner-approved limits:
+- CPA/TCPA maximum observation gap: 60 minutes after midnight rollover.
+- ETA maximum generated rows: 200.
+
+Four corrective commits are in PR #12:
+1. CPA/TCPA rejects a post-rollover gap over 60 minutes.
+2. ETA preflights the same speed-stepping rule and rejects row 201 before rendering.
+3. Every button has a 49px CSS minimum to ensure the rendered height remains >=48px despite fractional rounding.
+4. Apparent-wind row stacks at <=380px and the Starboard/Port selector is 112px wide.
+
+No calculation formulas were changed. The first exactly-200 ETA test fixture was corrected after CI showed that its original values actually generated 201 rows under the existing maxSpeed + 0.001 loop tolerance. The renderer's formula/stepping rule was not changed.
+
+## Preview deployment
+
+- Temporary Worker: helm-tools-preview-step-a
+- Current version ID: eadbddf9-f103-4b10-836d-6760057a0a18
+- Preview URL: https://eadbddf9-helm-tools-preview-step-a.alfredpanakkal.workers.dev/
+- Pinned app source commit: 653a87295a3c58863859ca7db191aeb1b10d26fb
+- No custom domain, DNS record or production Worker configuration was changed.
+- The proxy overrides the restrictive CSP sent by raw.githubusercontent.com with a preview-specific policy and sets X-Robots-Tag: noindex, nofollow.
+
+## Cloudflare Git build trigger — open blocker
+
+Cloudflare's existing Git build trigger for the phase-7 branch uses npx wrangler preview, has an empty build command and has no Wrangler config in the repository. Its logs fail with:
+
+Your Wrangler configuration is missing a previews block to run this command.
+
+Cloudflare reports the build as Failed / Not deployed; no production deployment occurred. The separate temporary Worker and Playwright preview are being used for verification. Fixing the Git build trigger requires a Wrangler static-assets/preview configuration or an account-level trigger change; that is a hosting/deployment configuration change and requires owner approval before applying.
+
+## Remaining release gates
+
+1. Finish the current Playwright run against the latest preview version and fix any real browser failures.
+2. Owner tests on a real phone: numeric HHMM keypad, minus/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
+3. Obtain independent fresh-context code/security review.
+4. Review PRs #5–#11 individually and merge sequentially into build/integration, preserving stacked ancestry; retarget PR #12 after phase 6 is integrated.
+5. Open and review the final integration-to-main PR.
+6. Record the current production Worker version for rollback, then perform the approved release and live CPA/ETA/Waypoint checks.
+7. Remove the temporary preview Worker after verification.
+
+**Release stop:** Do not merge or deploy while any incorrect or misleading navigation result is open. Do not change the Cloudflare Git trigger or add Wrangler deployment configuration without owner approval.
+
+---
+
 # Helm Tools — Progress
 
 **Plan:** `PLAN.md` (conversation-provided; checked against `index.html` at `45af9d4`)
