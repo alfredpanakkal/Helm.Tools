@@ -93,3 +93,5 @@ Fixing the Git build trigger requires a Wrangler static-assets/preview configura
 8. Remove the temporary preview Worker after verification.
 
 **Release stop:** Do not merge or deploy while any incorrect or misleading navigation result is open. Do not change the Cloudflare Git trigger or add Wrangler deployment configuration without owner approval.
+
+Documentation whitespace was rechecked after run #86: no trailing whitespace remains in PROGRESS.md, REVIEW_FINDINGS.md, README.md, PLAN.md or the CI workflow.
