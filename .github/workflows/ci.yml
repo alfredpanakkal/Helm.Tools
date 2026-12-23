@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches:
+      - main
       - build/integration
       - 'phase/**'
   push:
@@ -38,13 +39,13 @@ jobs:
         run: git diff --check "${{ github.event.pull_request.base.sha || github.event.before }}" "${{ github.sha }}"
 
   preview-browser:
-    name: Preview browser checks
+    name: Browser regression checks
     needs: static-checks
-    if: ${{ github.ref == 'refs/heads/phase/8-cpa-priority-review-fix' }}
+    if: ${{ github.ref == 'refs/heads/phase/8-cpa-priority-review-fix' || (github.event_name == 'pull_request' && github.base_ref == 'main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      PREVIEW_URL: ${{ (github.head_ref == 'phase/8-cpa-priority-review-fix' || github.ref_name == 'phase/8-cpa-priority-review-fix') && 'https://phase-8-cpa-priority-review-fix-helm-tools.alfredpanakkal.workers.dev/' || 'https://phase-7-step-a-corrective-fixes-helm-tools.alfredpanakkal.workers.dev/' }}
+      PREVIEW_URL: http://127.0.0.1:4173/
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -61,5 +62,17 @@ jobs:
           key: ${{ runner.os }}-playwright-${{ hashFiles('package.json') }}
       - name: Install Chromium
         run: npx playwright install chromium
-      - name: Run preview browser tests
+      - name: Serve the checked-out revision
+        run: |
+          python3 -m http.server 4173 --directory . > /tmp/helm-tools-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ -o /tmp/helm-tools-served-index.html; then
+              cmp index.html /tmp/helm-tools-served-index.html
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/helm-tools-http.log
+          exit 1
+      - name: Run browser regression tests
         run: node --test browser-tests/*.test.mjs

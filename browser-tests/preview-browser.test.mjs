@@ -14,7 +14,7 @@ const CALCULATORS = [
 ];
 
 test('all calculator screens fit the supported viewports and themes', async () => {
-  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the isolated preview Worker');
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
 
   try {
@@ -96,7 +96,7 @@ test('all calculator screens fit the supported viewports and themes', async () =
 });
 
 test('CPA accepts midnight rollover and rejects a same-day backwards observation pair', async () => {
-  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the isolated preview Worker');
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -126,7 +126,7 @@ test('CPA accepts midnight rollover and rejects a same-day backwards observation
 });
 
 test('ETA rejects more than 200 rows and permits exactly 200 rows', async () => {
-  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the isolated preview Worker');
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -155,7 +155,7 @@ test('ETA rejects more than 200 rows and permits exactly 200 rows', async () => 
 
 
 test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids prescriptive manoeuvre advice', async () => {
-  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the isolated Cloudflare branch Preview');
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -182,8 +182,10 @@ test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids 
 
     await page.locator('#cpaScreen button.btn-add').click();
     assert.equal(await page.locator('#cpaResultsBody tr').count(), 1, 'incomplete target must not hide the valid warning target');
-    assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1 incomplete or invalid target/i);
+    assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1 incomplete, invalid/i);
     assert.ok(await page.locator('#tgt-2 .target-validation-message').isVisible());
+    assert.equal(await page.locator('#tgtTime2_2').getAttribute('aria-invalid'), 'true');
+    assert.equal(await page.locator('#tgtTime2_2').getAttribute('aria-describedby'), 'target-error-2');
 
     const dangerName = 'Danger <img src=x onerror=alert(1)>';
     await page.locator('#tgtName2').fill(dangerName);
@@ -201,8 +203,51 @@ test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids 
     assert.ok(cardText.includes(dangerName), 'critical target name must render as literal text');
     assert.equal(await page.locator('#cpaResultsBody img').count(), 0, 'target name must not create HTML elements');
     assert.equal(await page.locator('#maneuverContent img').count(), 0, 'target name must remain escaped in the risk card');
+    assert.equal(await page.locator('#tgtTime2_2').getAttribute('aria-invalid'), null, 'valid target fields must clear their error state');
     assert.match(cardText, /DANGER — urgent assessment required/);
     assert.doesNotMatch(cardText, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('CPA keeps close at/past-CPA and zero-relative-motion contacts visible', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(6).click();
+    await page.locator('#cpaScreen button.btn-add').click();
+
+    await page.locator('#ownCourse').fill('345');
+    await page.locator('#ownSpeed').fill('0');
+    await page.locator('#tgtName1').fill('At CPA close contact');
+    await page.locator('#tgtTime1_1').fill('0900');
+    await page.locator('#tgtBearing1_1').fill('180');
+    await page.locator('#tgtRange1_1').fill('1');
+    await page.locator('#tgtTime2_1').fill('0915');
+    await page.locator('#tgtBearing2_1').fill('135');
+    await page.locator('#tgtRange2_1').fill('0.7071067811865476');
+
+    let rowText = await page.locator('#cpaResultsBody tr').nth(0).innerText();
+    assert.match(rowText, /At CPA/);
+    assert.match(rowText, /0\.71 Nm/);
+    assert.match(rowText, /DANGER/);
+    assert.match(await page.locator('#maneuverContent').innerText(), /Current close contact/);
+
+    await page.locator('#tgtBearing1_1').fill('90');
+    await page.locator('#tgtRange1_1').fill('0.5');
+    await page.locator('#tgtBearing2_1').fill('90');
+    await page.locator('#tgtRange2_1').fill('0.5');
+
+    rowText = await page.locator('#cpaResultsBody tr').nth(0).innerText();
+    assert.match(rowText, /Indeterminate/);
+    assert.match(rowText, /0\.50 Nm/);
+    assert.match(rowText, /DANGER/);
+    assert.match(await page.locator('#maneuverContent').innerText(), /No measurable relative motion; TCPA is indeterminate/);
     await page.close();
   } finally {
     await browser.close();
