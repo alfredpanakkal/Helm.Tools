@@ -2995,10 +2995,10 @@
             });
 
             const tcpaLabel = tcpaMins > 0
-                ? tcpaMins.toFixed(1) + ' min after 2nd obs'
+                ? tcpaMins.toFixed(1) + ' min after 2nd observation'
                 : tcpaMins < 0
-                    ? 'CPA passed ' + Math.abs(tcpaMins).toFixed(1) + ' min before 2nd obs'
-                    : 'At 2nd obs';
+                    ? 'CPA passed ' + Math.abs(tcpaMins).toFixed(1) + ' min before 2nd observation'
+                    : 'At 2nd observation';
             const row = document.createElement('tr');
             row.innerHTML =
                 '<td data-label="Target"><strong>' + escapeHtml(name) + '</strong></td>' +
