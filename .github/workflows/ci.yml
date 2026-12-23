@@ -35,3 +35,24 @@ jobs:
         run: test -s README.md
       - name: Check patch whitespace
         run: git diff --check "${{ github.event.pull_request.base.sha || github.event.before }}" "${{ github.sha }}"
+
+  preview-browser:
+    name: Preview browser checks
+    needs: static-checks
+    if: github.head_ref == 'phase/7-step-a-corrective-fixes' || github.ref_name == 'phase/7-step-a-corrective-fixes'
+    runs-on: ubuntu-latest
+    env:
+      PREVIEW_URL: https://8d61782e-helm-tools-preview-step-a.alfredpanakkal.workers.dev/
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned browser-test dependency
+        run: npm install --no-package-lock --ignore-scripts
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run preview browser tests
+        run: node --test browser-tests/*.test.mjs
