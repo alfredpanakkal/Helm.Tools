@@ -5,8 +5,8 @@ import fs from 'node:fs';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const style = html.match(/<style>([\s\S]*?)<\/style>/i)?.[1] || '';
 
-test('interactive controls meet the 48px minimum touch height', () => {
-  assert.match(style, /button\s*\{[^}]*min-height:\s*48px/s);
+test('buttons have a 49px safety margin and form controls remain at least 48px high', () => {
+  assert.match(style, /button\s*\{[^}]*min-height:\s*49px/s);
   assert.match(style, /input:not\(\[type="range"\]\),\s*select,\s*textarea\s*\{[^}]*min-height:\s*48px/s);
 });
 
@@ -64,9 +64,9 @@ test('HHMM uses a numeric mobile keypad and timezone fields accept signed quarte
   }
 });
 
-test('every button receives a 48px minimum height, including class-based controls', () => {
-  assert.match(style, /button\s*\{[^}]*min-height:\s*48px/s);
-  assert.match(style, /button\[class\]\s*\{[^}]*min-height:\s*48px/s);
+test('every button receives a 49px CSS minimum, including class-based controls', () => {
+  assert.match(style, /button\s*\{[^}]*min-height:\s*49px/s);
+  assert.match(style, /button\[class\]\s*\{[^}]*min-height:\s*49px/s);
 });
 
 test('Starboard/Port selector has sufficient room at 360px', () => {
