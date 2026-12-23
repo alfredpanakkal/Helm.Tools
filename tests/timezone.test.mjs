@@ -36,7 +36,7 @@ function makeEtaContext(overrides = {}) {
     },
     Date
   };
-  vm.runInNewContext(extractFunction('isValidUtcOffset') + '\n' + extractFunction('formatUtcOffset') + '\n' + extractFunction('calculateETA'), sandbox);
+  vm.runInNewContext(extractFunction('parseDateTimeInput') + '\n' + extractFunction('getRoundedDurationParts') + '\n' + extractFunction('isValidUtcOffset') + '\n' + extractFunction('formatUtcOffset') + '\n' + extractFunction('calculateETA'), sandbox);
   return { calculateETA: sandbox.calculateETA, elements, rows };
 }
 
@@ -63,7 +63,7 @@ function makeWaypointContext(overrides = {}) {
     },
     Date
   };
-  vm.runInNewContext(extractFunction('isValidUtcOffset') + '\n' + extractFunction('formatUtcOffset') + '\n' + extractFunction('calculateWaypointETA'), sandbox);
+  vm.runInNewContext(extractFunction('parseDateTimeInput') + '\n' + extractFunction('getRoundedDurationParts') + '\n' + extractFunction('isValidUtcOffset') + '\n' + extractFunction('formatUtcOffset') + '\n' + extractFunction('calculateWaypointETA'), sandbox);
   return { calculateWaypointETA: sandbox.calculateWaypointETA, elements, rows };
 }
 
