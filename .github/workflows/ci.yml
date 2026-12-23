@@ -16,8 +16,10 @@ jobs:
     name: Static repository checks
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
+      - name: Check out source and history
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Verify static app entry point
         run: test -s index.html
       - name: Verify project documentation
