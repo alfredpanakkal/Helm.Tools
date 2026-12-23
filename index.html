@@ -2941,12 +2941,17 @@
                 return;
             }
 
+            const bearingChange = normalizeAngle(bearing2 - bearing1);
+            let draw = 'steady';
+            if (bearingChange > 5 && bearingChange < 180) draw = 'fwd';
+            else if (bearingChange > 180 && bearingChange < 355) draw = 'aft';
+
             let status = 'SAFE';
             if (tcpaMins > 0) {
                 if (cpa < 1.0 && tcpaMins < 30) status = 'DANGER';
                 else if (cpa < 2.0 && tcpaMins < 60) status = 'WARNING';
             } else {
-                // Once CPA is at or past the second observation, classify by current observed separation.
+                // At/past CPA, use the current observed range rather than implying the contact is safe.
                 if (range2 < 1.0) status = 'DANGER';
                 else if (range2 < 2.0) status = 'WARNING';
             }
@@ -2967,7 +2972,7 @@
                 name, cpa, tcpa: tcpaMins, range2, cpaBearing, status, statusColor,
                 ox, oy, ax, ay, wx, wy, cpaX, cpaY,
                 relSpeed, tgtTrueCourse, tgtTrueSpeed, aspectSide,
-                bearing1, range1, bearing2, range2, draw: 'steady', interval
+                bearing1, range1, bearing2, range2, draw, interval
             });
 
             const tcpaLabel = tcpaMins > 0
