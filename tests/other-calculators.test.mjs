@@ -42,7 +42,7 @@ test('Speed rejects negative and out-of-range time fields', () => {
   ]) {
     const { elements, sandbox } = contextFor({
       speedDistance: '100', speedDays: '0', speedHours: '1', speedMinutes: '0',
-      speedResult: '', ...values
+      speedResult: '', speedNotice: '', ...values
     });
     vm.runInNewContext(extractFunction('calculateSpeed'), sandbox);
     sandbox.calculateSpeed();
