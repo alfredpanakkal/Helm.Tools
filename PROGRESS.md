@@ -2,7 +2,8 @@
 
 **Last updated:** 2026-12-23
 **Working branch:** phase/8-cpa-priority-review-fix
-**Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)\n**Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
+**Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
+**Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
 
 ## Current status
 
@@ -15,11 +16,13 @@
 | 4. Other calculators | Done | Speed, Interpolation, Anchorage and Wind required-field/range validation. |
 | 5. Clear/Delete | Done | Confirmation before clearing, empty initial calculator fields and Undo for removed waypoints/targets. |
 | 6. Mobile usability | Partial | All visible buttons pass the 48px browser threshold using a 49px CSS minimum; Starboard is fully visible at 360px. Real-phone keypad, minus/decimal, Clear, Undo and Share checks remain owner-device tests. |
-| Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |\n| Whole-codebase review follow-up | Done in code; PR open | Found and fixed mixed-unit critical-target selection (`TCPA minutes` compared with `CPA nautical miles`). PR #13 adds a two-target regression case; CPA/TCPA calculation formulas and thresholds are unchanged. Static CI run #90 passed. |
+| Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
+| Whole-codebase review follow-up | Done in code; PR open | Found and fixed mixed-unit critical-target selection (`TCPA minutes` compared with `CPA nautical miles`). PR #13 adds a two-target regression case; CPA/TCPA calculation formulas and thresholds are unchanged. Static CI run #91 passed. |
 | Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
 | Desktop browser verification | Done | GitHub Actions run #85 passed all 3 Playwright tests, including all 7 calculators at 360/390/768/1440px in Light and Bridge Dark (56 screen combinations), CPA rollover/rejection and ETA row-limit cases. |
 | Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
-| Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |\n| Additional CPA review finding | Fixed in PR #13 | Mixed-unit critical-target selection fixed; regression test added; static CI passed. |
+| Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |
+| Additional CPA review finding | Fixed in PR #13 | Mixed-unit critical-target selection fixed; regression test added; static CI passed. |
 | Phase PR reviews / merging | Not started | PRs #5–#13 remain open and unmerged. PRs #5–#11 target build/integration. PR #12 is stacked on phase 6; PR #13 is stacked on PR #12. |
 | Final PR / production release | Not started | main and build/integration remain at baseline 45af9d4. No production deployment or production Worker change has occurred. |
 
@@ -37,7 +40,22 @@ Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503
 
 The CI workflow caches Playwright browser binaries and runs browser checks only on the Step A PR, avoiding duplicate push/PR browser runs. The phase-6 base workflow was updated in PR #11 to include phase/** pull-request targets. PR #13 run #91 passed the static repository checks; its browser job was skipped because the browser suite is intentionally limited to the Step A PR. The PR #13 change is covered by a new CPA regression test.
 
-## Cloudflare Git build trigger — confirmed blocker\n\nRead-only inspection of the current `helm-tools` build configuration and the latest build log confirmed:\n- The Worker build configuration has `previews_enabled: false`.\n- Its `production_settings.deploy_command` is `npx wrangler preview`.\n- The trigger is attached to `phase/7-step-a-corrective-fixes`.\n- The repository has no Wrangler config with the required `previews` block.\n- Cloudflare reports: `Your Wrangler configuration is missing a previews block`.\n\nAll PRs #5–#12 have a failed Cloudflare Workers Builds check while their GitHub static checks passed. No production Worker, route, domain, or settings were changed during this investigation. Fixing this requires a deliberate hosting/build configuration change; keep it blocked until the owner approves the exact configuration change.\n\n## Production rollback baseline (read-only)\n\nCurrent production Worker `helm-tools` was inspected without modifying it. The latest 100% deployment is `aee4573a-958a-4457-9ea5-133a40d5e156`, using version `91ff71af-e4e0-4b05-897e-10b337878058` (version number 4, created 2026-12-17). Preserve this deployment/version as the rollback reference before any eventual release.\n\n## Baseline and tooling
+## Cloudflare Git build trigger — confirmed blocker
+
+Read-only inspection of the current `helm-tools` build configuration and the latest build log confirmed:
+- The Worker build configuration has `previews_enabled: false`.
+- Its `production_settings.deploy_command` is `npx wrangler preview`.
+- The trigger is attached to `phase/7-step-a-corrective-fixes`.
+- The repository has no Wrangler config with the required `previews` block.
+- Cloudflare reports: `Your Wrangler configuration is missing a previews block`.
+
+All PRs #5–#12 have a failed Cloudflare Workers Builds check while their GitHub static checks passed. No production Worker, route, domain, or settings were changed during this investigation. Fixing this requires a deliberate hosting/build configuration change; keep it blocked until the owner approves the exact configuration change.
+
+## Production rollback baseline (read-only)
+
+Current production Worker `helm-tools` was inspected without modifying it. The latest 100% deployment is `aee4573a-958a-4457-9ea5-133a40d5e156`, using version `91ff71af-e4e0-4b05-897e-10b337878058` (version number 4, created 2026-12-17). Preserve this deployment/version as the rollback reference before any eventual release.
+
+## Baseline and tooling
 
 - The application remains a single-file static app with seven calculators and no runtime dependencies.
 - package.json contains only the pinned dev-only Playwright dependency (1.66.1).
