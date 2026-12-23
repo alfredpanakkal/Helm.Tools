@@ -2395,7 +2395,7 @@
     }
 
     function parseTime(timeStr) {
-        if (typeof timeStr !== 'string' || !/^\\d{4}$/.test(timeStr)) return null;
+        if (typeof timeStr !== 'string' || !/^\d{4}$/.test(timeStr)) return null;
         const hours = Number(timeStr.substring(0, 2));
         const mins = Number(timeStr.substring(2, 4));
         if (!Number.isInteger(hours) || !Number.isInteger(mins)) return null;
