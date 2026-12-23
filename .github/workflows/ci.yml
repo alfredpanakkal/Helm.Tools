@@ -1,0 +1,28 @@
+name: Helm Tools checks
+
+on:
+  pull_request:
+    branches:
+      - build/integration
+  push:
+    branches:
+      - build/integration
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    name: Static repository checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source and history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify static app entry point
+        run: test -s index.html
+      - name: Verify project documentation
+        run: test -s README.md
+      - name: Check patch whitespace
+        run: git diff --check "${{ github.event.pull_request.base.sha || github.event.before }}" "${{ github.sha }}"

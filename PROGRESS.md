@@ -1,0 +1,60 @@
+# Helm Tools — Progress
+
+**Plan:** `PLAN.md` (conversation-provided; checked against `index.html` at `45af9d4`)
+**Repository:** `alfredpanakkal/Helm.Tools`
+**Default branch:** `main`
+**Integration branch:** `build/integration` (created from `main`)
+**Current phase branch:** `phase/0-baseline`
+**Last updated:** 2026-12-23
+
+## Execution rules
+
+- Preserve the existing static, single-file architecture.
+- Do not change formulas.
+- Keep both existing themes; no redesign or new features.
+- Make the smallest changes needed to satisfy the plan.
+- Execute phases autonomously under the latest user instruction; record decisions and blockers here.
+- Never claim a command, test, build, preview or deployment passed unless its output was observed.
+- Stop before destructive actions, production database/security changes, spending, hosting/domain/environment changes, or use of unprovided credentials.
+
+**Ruling — approval gate:** The supplied `PLAN.md` says to stop for approval after every step. The latest execution request explicitly authorises completing all remaining phases without asking for continuation. I will follow the latest request and continue autonomously, while retaining the plan's scope and verification requirements. Cost if wrong: the user may have expected the earlier per-step approval gate; no irreversible or production-side action is implied by this ruling.
+
+## Phase status
+
+| Plan step | Status | Evidence / remaining work |
+|---|---|---|
+| Step 0 — Baseline | Partial | `BASELINE.md` and this log are committed on the phase branch. CI was added and triggered. Run 1 failed because the base SHA was absent from the shallow checkout; `fetch-depth: 0` fixed that. Run 2 then found trailing spaces used for Markdown hard breaks in the two docs. Those trailing spaces have been removed; awaiting rerun. |
+| Step 1 — CPA/TCPA bad input | Not started | Strict required-field and exact HHMM validation; malformed values must produce no CPA; midnight crossing must remain valid. |
+| Step 2 — ETA and Waypoint time zones | Not started | Editable local timezone, blank arrival timezone, quarter-hour increments, timezone shown with ETAs/shared text. |
+| Step 3 — ETA and Waypoint bad/old results | Not started | Clear stale results; flag invalid fields/legs; suppress incomplete route totals; normalise 60-minute rounding. |
+| Step 4 — Other calculator validation | Not started | Validate Speed, Interpolation, Anchorage and Wind; preserve meaningful zero values. |
+| Step 5 — Clear and Delete | Not started | Empty fields, confirmation, undo removed waypoints/targets, remove operationally misleading sample values. |
+| Step 6 — Mobile use | Not started | Verify all seven screens at 360/390/768/1440px in both themes; fix only demonstrated failures. |
+| Final review | Not started | Whole-codebase independent review, `REVIEW_FINDINGS.md`, regression tests, final PR and production verification. |
+
+## Step 0 — repository inspection
+
+- GitHub repository is public; default branch is `main`.
+- Main HEAD at inspection: `45af9d4944fdae264bdec4b612bbf4f5d966c283`, matching the plan's stated baseline.
+- Open PRs: none.
+- Existing branches: `chore/project-foundation`, `design/taste-skill-helmology-ui`, `fix/cloudflare-headers-format`, `fix/html-head-newline-rendering`, `main`. No `build/integration` branch existed; created from `main`.
+- Existing branches were left untouched; their histories were inspected. The design branch is already represented by merged PR #2 and later main commits; the two fix branches are ancestors of main.
+- `README.md` read. It confirms one static `index.html`, no framework, no runtime dependencies, no install/build step, and direct Cloudflare Pages deployment from repository root.
+- `AGENTS.md`, `CLAUDE.md`, `package.json`, and existing `PROGRESS.md` are absent on main.
+- No `.github/workflows` directory exists on main, so no PR CI is configured.
+- Git clone was attempted but failed because the execution runtime could not resolve `github.com`. Repository inspection continued through the GitHub connector. Local commands cannot currently be run against a checkout; this is an execution limitation, not a test pass.
+- Production was fetched live with Firecrawl: HTTP 200; all seven calculators present. See `BASELINE.md` for observed outputs.
+
+## CI baseline and limitation
+
+PR CI is now configured for pull requests and pushes to `build/integration`. The initial CI run failed twice for diagnosed reasons (shallow checkout omitted the base SHA; then Markdown hard-break trailing spaces); run #3 passed all three static checks. No Cloudflare Pages projects are listed in the connected account. The account has a `helm-tools` Worker, whose latest deployment is dated 2026-12-17; no preview deployment for this PR exists. Production is reachable, but preview verification remains blocked. No hosting configuration was changed.
+
+## Change log
+
+- 2026-12-23: Created `build/integration` from `main`.
+- 2026-12-23: Created `phase/0-baseline` from `build/integration`.
+- 2026-12-23: Recorded repository, source and live baseline. No application code changed.
+- 2026-12-23: PR #5 CI run 1 failed because the default shallow checkout omitted the PR base SHA; job logs confirmed `fatal: bad object`. Added `fetch-depth: 0`.
+- 2026-12-23: PR #5 CI run 2 reached `git diff --check` and failed on Markdown hard-break trailing spaces in `BASELINE.md` and `PROGRESS.md`. Removed the trailing spaces.
+- 2026-12-23: PR #5 CI run 3 passed: app entry point, README and diff whitespace checks.
+- 2026-12-23: Read-only Cloudflare inspection found no Pages projects and a `helm-tools` Worker whose last deployment was 2026-12-17. No PR preview deployment is available to verify; production HTTP 200 is not a substitute. Phase 0 PR remains open pending the preview gate.
