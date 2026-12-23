@@ -29,7 +29,7 @@
 | Independent review | Open | An @copilot independent whole-codebase review request is posted on PR #14 (comment 8006052290); no independent review response has arrived. This assistant's review is not independent. |
 | Additional CPA review findings | Fixed in PR #13 | Mixed-unit risk ranking corrected. Zero-range target observations are now accepted as valid close-contact data; negative ranges remain rejected. Test-first regression confirmed the old behaviour failed before the fix. |
 | Phase PR reviews / merging | Done | PRs #5–#13 are merged into build/integration. PR #13 used a merge commit; no force-push or history rewrite. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. |
-| Final PR / production release | In progress | Final PR #14 is open from build/integration to main. PR-triggered run #51419933577 passed 65 regression tests and 5 browser tests; Cloudflare deployed preview for code head 577353806116a1b1448c4a5ccb31f99fcfecb9c7. Independent review and real-device gates remain open; do not merge. main remains at 45af9d4944fdae264bdec4b612bbf4f5d966c283. |
+| Final PR / production release | In progress | Final PR #14 is open from build/integration to main. PR-triggered run #51419933577 passed 65 regression tests and 5 browser tests; Cloudflare Workers Builds reported the PR deployment as Deployed, but its metadata states `Preview URL unavailable`; the listed direct workers.dev URL has not been manually verified. Independent review and real-device gates remain open; do not merge. main remains at 45af9d4944fdae264bdec4b612bbf4f5d966c283. |
 
 ## Verified test evidence
 
@@ -49,11 +49,11 @@ https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51419348526
 The test-first zero-range regression failed as expected before the fix (63 passed, 1 failed):
 https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51418413633
 
-Cloudflare Workers Preview deployed for PR #14's integration code head:
+Cloudflare Workers Builds deployment record for PR #14's integration code head:
 - Commit: `577353806116a1b1448c4a5ccb31f99fcfecb9c7`.
 - Preview URL: https://49ac8116-helm-tools.alfredpanakkal.workers.dev/
 - Deployment: `49ac8116-df6f-4aca-b732-0a47f51a5c50`.
-- Cloudflare reported status: Deployed.
+- Cloudflare bot reported deployment status: `Deployed`; deployment metadata simultaneously reported `Preview URL unavailable`. Direct URL has not been manually verified in a browser.
 
 The PR #13 phase preview also succeeded; its URLs and build are recorded in the earlier evidence. No production deployment has been performed.
 ## Cloudflare Worker Preview configuration — fixed
@@ -91,7 +91,7 @@ No calculation formulas were changed. The exactly-200 ETA fixture was corrected 
 
 ## Cloudflare Preview deployment
 
-Cloudflare Workers Builds deployed the final PR #14 integration code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7` to:
+Cloudflare Workers Builds reported the final PR #14 integration code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7` as `Deployed`. Its deployment metadata reported `Preview URL unavailable`; a direct workers.dev URL was listed but not manually verified:
 https://49ac8116-helm-tools.alfredpanakkal.workers.dev/
 
 Deployment ID: `49ac8116-df6f-4aca-b732-0a47f51a5c50`. Cloudflare reported `Deployed`. The CI browser suite separately tested the exact checked-out revision through a local HTTP server. No Cloudflare account build settings, production Worker, route, custom domain, DNS or secrets were changed.
@@ -109,3 +109,14 @@ Deployment ID: `49ac8116-df6f-4aca-b732-0a47f51a5c50`. Cloudflare reported `Depl
 **Release stop:** Do not merge PR #14 to main or deploy while independent review and real-device gates remain open. Production has not been changed.
 
 Documentation whitespace is checked by the PR CI workflow.
+
+
+## 2026-12-24 release-gate recheck
+
+- PR #14 remains open and unmerged; latest GitHub API state: mergeable, clean. Current head at recheck: `047a66c44ce11c2da5cedb78edaba4406da41dbd`.
+- PR-triggered run #51420388434 completed successfully: 65 regression tests and 5 browser tests passed. This was a docs-only head update relative to the previously verified application code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7`.
+- Cloudflare's PR bot reported the preview deployment as Deployed but also reported `Preview URL unavailable`. A direct workers.dev URL was listed; it has not been manually validated in a browser. Do not describe this as a manually verified preview.
+- Re-read the production Worker deployment list through the Cloudflare API. The current 100% production deployment remains `aee4573a-958a-4457-9ea5-133a40d5e156`, Worker version `91ff71af-e4e0-4b05-897e-10b337878058`, created `2026-12-17T06:53:03Z`. Production is unchanged at this recheck.
+- The @copilot issue comment (8006052290) still has no review response. A GitHub API reviewer request using the `copilot` login did not add a requested reviewer; `requested_reviewers` remains empty. No independent review has been completed.
+- No browser extension context or attached Android/ADB device is available. Real-device verification remains unperformed.
+- **Decision:** keep PR #14 open. Do not merge or deploy. Remaining stop conditions are independent fresh-context review and owner real-device testing.

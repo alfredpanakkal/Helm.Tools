@@ -80,3 +80,14 @@ PRs #5–#13 are merged into build/integration using merge commits. No independe
 **Final release PR:** PR #14 is open from `build/integration` to `main`. Its PR-triggered CI run #51419933577 passed 65 regression tests and 5 browser tests, and Cloudflare deployed a preview for the exact code head. An independent review request is pending.
 
 **Main/production status:** Do not merge PR #14 or deploy until independent fresh-context review and real-device verification pass. The last observed production rollback baseline is deployment `aee4573a-958a-4457-9ea5-133a40d5e156`, Worker version `91ff71af-e4e0-4b05-897e-10b337878058` (2026-12-17 06:53:03 UTC); verify again before release.
+
+
+## 2026-12-24 release-gate recheck
+
+- PR #14 remains open and unmerged; latest API state was `mergeable=true`, `mergeable_state=clean`.
+- PR-triggered run #51420388434 passed 65 regression tests and 5 browser tests on the docs-only current head.
+- Cloudflare's PR bot reports `Deployed` while its deployment metadata says `Preview URL unavailable`. The direct workers.dev URL has not been manually verified. CI browser tests use a local server, not the deployed preview.
+- Production deployment list was re-read from Cloudflare. The 100% deployment remains `aee4573a-958a-4457-9ea5-133a40d5e156`, version `91ff71af-e4e0-4b05-897e-10b337878058`, created `2026-12-17T06:53:03Z`. No production change occurred.
+- The @copilot request comment has no response. A REST request for reviewer `copilot` did not register a requested reviewer; no independent review is complete.
+- No attached mobile device/browser test session is available. Real-device verification is outstanding.
+- **Release verdict: NOT READY.** Keep PR #14 open and unmerged until independent review and real-device verification are complete.
