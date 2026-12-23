@@ -1,7 +1,7 @@
 # Helm.Tools — Progress
 
-**Last updated:** 2026-12-23  
-**Working branch:** phase/7-step-a-corrective-fixes  
+**Last updated:** 2026-12-23
+**Working branch:** phase/7-step-a-corrective-fixes
 **Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
 
 ## Current status
