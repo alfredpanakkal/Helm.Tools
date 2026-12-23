@@ -1,6 +1,7 @@
 name: Helm Tools checks
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - build/integration
