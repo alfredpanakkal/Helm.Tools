@@ -2343,8 +2343,9 @@
         lastRemovedWaypoint = { element: el, nextSibling: el.nextSibling };
         el.remove();
         calculateWaypointETA();
-        document.getElementById('waypointNotice').innerHTML =
-            'Waypoint removed. <button type="button" class="btn-secondary" onclick="undoRemoveWaypoint()">Undo</button>';
+        const notice = document.getElementById('waypointNotice');
+        const validationMessage = notice.textContent;
+        notice.innerHTML = `${validationMessage ? validationMessage + ' ' : ''}Waypoint removed. <button type="button" class="btn-secondary" onclick="undoRemoveWaypoint()">Undo</button>`;
     }
 
     function undoRemoveWaypoint() {
@@ -2355,7 +2356,9 @@
         else list.appendChild(element);
         lastRemovedWaypoint = null;
         calculateWaypointETA();
-        document.getElementById('waypointNotice').textContent = 'Waypoint restored.';
+        const notice = document.getElementById('waypointNotice');
+        const validationMessage = notice.textContent;
+        notice.textContent = validationMessage ? `Waypoint restored. ${validationMessage}` : 'Waypoint restored.';
     }
 
     function calculateWaypointETA() {
@@ -2581,8 +2584,9 @@
         lastRemovedTarget = { element: el, nextSibling: el.nextSibling };
         el.remove();
         calculateCPA();
-        document.getElementById('targetNotice').innerHTML =
-            'Target removed. <button type="button" class="btn-secondary" onclick="undoRemoveTarget()">Undo</button>';
+        const notice = document.getElementById('targetNotice');
+        const validationMessage = notice.textContent;
+        notice.innerHTML = `${validationMessage ? validationMessage + ' ' : ''}Target removed. <button type="button" class="btn-secondary" onclick="undoRemoveTarget()">Undo</button>`;
     }
 
     function undoRemoveTarget() {
@@ -2593,7 +2597,9 @@
         else list.appendChild(element);
         lastRemovedTarget = null;
         calculateCPA();
-        document.getElementById('targetNotice').textContent = 'Target restored.';
+        const notice = document.getElementById('targetNotice');
+        const validationMessage = notice.textContent;
+        notice.textContent = validationMessage ? `Target restored. ${validationMessage}` : 'Target restored.';
     }
 
     function parseTime(timeStr) {
