@@ -23,9 +23,9 @@
 | Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
 | Desktop browser verification | Done (CI) | PR-triggered run #51418545797 passed all 5 Playwright browser tests against the checked-out revision served locally. Responsive matrix covers seven calculators, four viewport widths and two themes. Cloudflare Preview deployed separately for the exact head; preview UI was not manually inspected in a connected browser session. |
 | Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
-| Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |
+| Independent review | Open | An @copilot independent review request is posted on PR #13; no independent review response has arrived. This assistant's review is not independent. |
 | Additional CPA review findings | Fixed in PR #13 | Mixed-unit risk ranking corrected. Zero-range target observations are now accepted as valid close-contact data; negative ranges remain rejected. Test-first regression confirmed the old behaviour failed before the fix. |
-| Phase PR reviews / merging | In progress | PRs #5–#12 are merged into build/integration. PR #13 has been reconciled with a two-parent merge commit, is 53 commits ahead / 0 behind, and GitHub reports mergeable=true. PR-triggered CI and Cloudflare Preview are green; no review threads are open. |
+| Phase PR reviews / merging | In progress | PRs #5–#12 are merged into build/integration. PR #13 includes integration as a merge parent and is 54 commits ahead / 0 behind. The latest code revision passed PR-triggered CI and Cloudflare Preview; a docs-only commit has since updated PROGRESS.md and REVIEW_FINDINGS.md, so its checks and mergeability are being revalidated. No review threads are open. |
 | Final PR / production release | Not started | build/integration is at 937a138bdfe558ec25a041c877287774b31ae1a2. main remains at baseline 45af9d4. No production deployment or production Worker change has occurred. |
 
 ## Verified test evidence
@@ -88,16 +88,16 @@ The existing Cloudflare Workers build trigger successfully ran `npx wrangler pre
 
 ## Remaining release gates
 
-1. Resolve PR #13's branch divergence from build/integration and obtain a mergeable PR state; do not force-update or overwrite integration history.
-2. Re-run and pass the PR-triggered checks with a valid Preview/test target; the current branch-push run is not a substitute for a green PR check.
-3. Obtain an independent fresh-context code/security review; this assistant's self-review is not independent.
-4. Owner tests on a real phone: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
-5. Only then merge PR #13 into build/integration, re-run integration-wide tests, and update this record.
-6. Open the final integration-to-main PR after the independent review and device gates pass.
-7. Record the current production Worker version and deployment ID for rollback; release only after final verification.
-
-**Integration readiness:** PR #13 now includes build/integration as a merge parent, GitHub reports mergeable=true, PR-triggered CI passed, and the exact-head Cloudflare Preview build succeeded.
+1. Re-run and pass PR-triggered CI and the Cloudflare Preview build on the latest docs-only PR head.
+2. Confirm PR #13 remains mergeable with `build/integration` as an ancestor and that no review threads are open.
+3. Merge PR #13 into build/integration using the existing merge history; do not squash or force-push.
+4. Re-run integration-wide tests after the merge and record the resulting integration SHA.
+5. Open the final PR from build/integration to main. Obtain an independent fresh-context code/security review; the @copilot request on PR #13 has not received a response, and this assistant's review is not independent.
+6. Owner tests on a real phone: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
+7. Record the current production Worker version and deployment ID for rollback before release.
+8. Only after independent review and device gates pass, merge the final PR, verify production deployment/logs and exercise the main live user flows.
+9. Remove the temporary preview Worker after verification.
 
 **Release stop:** Do not merge to main or deploy while independent review and real-device gates remain open. Production has not been changed.
 
-Documentation whitespace was rechecked after run #86: no trailing whitespace remains in PROGRESS.md, REVIEW_FINDINGS.md, README.md, PLAN.md or the CI workflow.
+Documentation whitespace is checked by the PR CI workflow.
