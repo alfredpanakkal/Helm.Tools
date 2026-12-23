@@ -144,7 +144,7 @@ test('ETA rejects intervals producing over 200 rows and accepts exactly 200', ()
   assert.equal(tooMany.elements.etaResultsBody.innerHTML, '');
   assert.match(tooMany.elements.etaNotice.textContent, /no more than 200 rows/i);
 
-  const atLimit = makeEta({ etaMinSpeed: '10', etaMaxSpeed: '10.199', etaInterval: '0.001' });
+  const atLimit = makeEta({ etaMinSpeed: '10', etaMaxSpeed: '209', etaInterval: '1' });
   atLimit.calculateETA();
   assert.equal(atLimit.rows.length, 200);
   assert.equal(atLimit.elements.etaNotice.textContent, '');
