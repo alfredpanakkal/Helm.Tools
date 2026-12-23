@@ -1089,7 +1089,15 @@
             .table-wrap tbody tr.total-row td { display: block; flex: 1 1 100px; }
             .table-wrap tbody tr.total-row td::before { display: none; }
         }
-    </style>
+    
+        /* Minimum touch sizes for bridge use on phones. */
+        button { min-height: 48px; }
+        input:not([type="range"]), select, textarea { min-height: 48px; }
+        .back-btn, .btn-now, .nav-btn { min-width: 48px; }
+        .remove-row-btn { flex-basis: 48px; width: 48px; min-width: 48px; min-height: 48px; }
+        .wind-details-toggle { width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
+        .input-row > div { min-width: 0; }
+</style>
 </head>
 <body>
 
