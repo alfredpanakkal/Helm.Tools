@@ -120,6 +120,7 @@ test('CPA accepts midnight rollover and rejects a same-day backwards observation
     assert.equal(await page.locator('#cpaResultsBody tr').count(), 0, '0836 to 0830 must not produce a CPA result');
     assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1/);
     assert.match(await page.locator('#tgt-1 .target-validation-message').innerText(), /no more than 60 minutes/i);
+    assert.match(await page.locator('#targetValidationLive').textContent(), /no more than 60 minutes/i);
     await page.close();
   } finally {
     await browser.close();
@@ -190,6 +191,7 @@ test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids 
     assert.ok(await page.locator('#tgt-2 .target-validation-message').isVisible());
     assert.equal(await page.locator('#tgtTime2_2').getAttribute('aria-invalid'), 'true');
     assert.equal(await page.locator('#tgtTime2_2').getAttribute('aria-describedby'), 'target-error-2');
+    assert.match(await page.locator('#targetValidationLive').textContent(), /T2: enter the second observation time/i);
 
     const dangerName = 'Danger <img src=x onerror=alert(1)>';
     await page.locator('#tgtName2').fill(dangerName);
@@ -237,7 +239,7 @@ test('CPA keeps close at/past-CPA and zero-relative-motion contacts visible', as
     await page.locator('#tgtRange2_1').fill('0.7071067811865476');
 
     let rowText = await page.locator('#cpaResultsBody tr').nth(0).innerText();
-    assert.match(rowText, /At CPA/);
+    assert.match(rowText, /At 2nd observation/);
     assert.match(rowText, /0\.71 Nm/);
     assert.match(rowText, /DANGER/);
     assert.match(await page.locator('#maneuverContent').innerText(), /Current close contact/);
@@ -252,6 +254,16 @@ test('CPA keeps close at/past-CPA and zero-relative-motion contacts visible', as
     assert.match(rowText, /0\.50 Nm/);
     assert.match(rowText, /DANGER/);
     assert.match(await page.locator('#maneuverContent').innerText(), /No measurable relative motion; TCPA is indeterminate/);
+
+    await page.locator('#tgtRange1_1').fill('0.6');
+    await page.locator('#tgtRange2_1').fill('0.5');
+    rowText = await page.locator('#cpaResultsBody tr').nth(0).innerText();
+    assert.match(rowText, /75\\.0 min after 2nd observation/);
+    assert.match(rowText, /0\\.50 Nm/);
+    assert.match(rowText, /DANGER/);
+    const riskText = await page.locator('#maneuverContent').innerText();
+    assert.match(riskText, /Current close contact/);
+    assert.doesNotMatch(riskText, /Future encounter/);
     await page.close();
   } finally {
     await browser.close();

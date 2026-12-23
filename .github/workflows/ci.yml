@@ -41,7 +41,7 @@ jobs:
   preview-browser:
     name: Browser regression checks
     needs: static-checks
-    if: ${{ github.ref == 'refs/heads/phase/8-cpa-priority-review-fix' || (github.event_name == 'pull_request' && github.base_ref == 'main') }}
+    if: ${{ github.ref == 'refs/heads/phase/8-cpa-priority-review-fix' || github.ref == 'refs/heads/build/integration' || (github.event_name == 'pull_request' && (github.base_ref == 'main' || github.base_ref == 'build/integration')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

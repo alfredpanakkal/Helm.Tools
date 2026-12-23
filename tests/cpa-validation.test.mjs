@@ -72,6 +72,7 @@ function makeCPAContext(overrides = {}) {
   });
   elements.targetList = { querySelectorAll: () => targetDivs };
   elements.targetNotice = { textContent: '' };
+  elements.targetValidationLive = { textContent: '' };
   elements.maneuverCard = { style: { display: 'none' } };
   elements.maneuverContent = { innerHTML: '' };
 
@@ -120,6 +121,7 @@ test('CPA flags a blank bearing on its own field and clears stale results', () =
   assert.equal(ctx.rows.length, 0);
   assert.match(ctx.elements.targetNotice.textContent, /Assessment excludes 1/);
   assert.match(ctx.targetDivs[0].validationMessage.textContent, /T1: enter the first observation bearing/i);
+  assert.match(ctx.elements.targetValidationLive.textContent, /T1: enter the first observation bearing/i);
   assert.equal(ctx.elements.tgtBearing1_1.attributes['aria-invalid'], 'true');
   assert.equal(ctx.elements.tgtBearing1_1.attributes['aria-describedby'], 'target-error-1');
   assert.equal(ctx.elements.cpaResultsBody.innerHTML, '');
@@ -157,6 +159,7 @@ test('target row errors are refreshed even while own-ship inputs are invalid', (
   assert.equal(ctx.targetDivs[0].classList.contains('target-invalid'), false);
   assert.equal(ctx.targetDivs[0].validationMessage.textContent, '');
   assert.equal(ctx.elements.tgtBearing1_1.attributes['aria-invalid'], undefined);
+  assert.doesNotMatch(ctx.elements.targetValidationLive.textContent, /T1:/);
   assert.match(ctx.elements.targetNotice.textContent, /own ship/i);
 });
 
@@ -219,7 +222,7 @@ test('CPA measures future, passed and at-observation TCPA from the second observ
   });
   atSecondObservation.calculateCPA();
   assert.equal(atSecondObservation.rows.length, 1);
-  assert.match(atSecondObservation.rows[0].innerHTML, /At CPA/);
+  assert.match(atSecondObservation.rows[0].innerHTML, /At 2nd observation/);
   assert.match(atSecondObservation.rows[0].innerHTML, /7\.07 Nm/);
   assert.match(atSecondObservation.rows[0].innerHTML, /SAFE/);
   assert.equal(atSecondObservation.elements.maneuverCard.style.display, 'none');
@@ -304,6 +307,26 @@ test('non-finite calculations flag only the affected target and preserve valid c
   assert.match(ctx.elements.targetNotice.textContent, /Assessment excludes 1/);
 });
 
+
+test('CPA alerts on close current range even when future CPA is beyond the forecast window', () => {
+  const ctx = makeCPAContext({
+    ownSpeed: '0',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '90',
+    tgtRange1_1: '0.6',
+    tgtTime2_1: '0915',
+    tgtBearing2_1: '90',
+    tgtRange2_1: '0.5'
+  });
+  ctx.calculateCPA();
+  assert.equal(ctx.rows.length, 1);
+  assert.match(ctx.rows[0].innerHTML, /75\\.0 min after 2nd observation/);
+  assert.match(ctx.rows[0].innerHTML, /0\\.50 Nm/);
+  assert.match(ctx.rows[0].innerHTML, /DANGER/);
+  assert.match(ctx.elements.maneuverContent.innerHTML, /Current close contact/);
+  assert.doesNotMatch(ctx.elements.maneuverContent.innerHTML, /Future encounter/);
+});
+
 test('CPA prioritizes DANGER over WARNING using future encounter data', () => {
   const ctx = makeCPAContext({
     targetCount: 2,
@@ -377,6 +400,7 @@ test('CPA keeps valid target results when another target is incomplete and flags
   assert.equal(ctx.rows.length, 1);
   assert.match(ctx.rows[0].innerHTML, /DANGER/);
   assert.match(ctx.elements.targetNotice.textContent, /Assessment excludes 1 incomplete, invalid/i);
+  assert.match(ctx.elements.targetValidationLive.textContent, /T2: enter the second observation time/i);
   assert.match(ctx.targetDivs[1].validationMessage.textContent, /T2: enter the second observation time/i);
   assert.equal(ctx.targetDivs[1].classList.contains('target-invalid'), true);
   assert.equal(ctx.elements.tgtTime2_2.attributes['aria-invalid'], 'true');
