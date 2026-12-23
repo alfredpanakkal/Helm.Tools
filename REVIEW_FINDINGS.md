@@ -1,7 +1,7 @@
 # Helm.Tools — Review Findings
 
-**Review date:** 2026-12-23
-**Reviewed ref:** phase/7-step-a-corrective-fixes
+**Review date:** 2026-12-24
+**Reviewed ref:** phase/8-cpa-priority-review-fix (`bf805628149cef00bb11488aa165be72aa5460a4`)
 **Repository:** alfredpanakkal/Helm.Tools
 **Review type:** Whole-codebase self-review. This is not the required independent fresh-context review.
 
@@ -26,7 +26,7 @@
 | R-015 | Major | index.html:2687–2745 | One incomplete target caused all target results to be cleared, hiding valid tracked contacts. | Validate rows independently, preserve calculations for valid targets, mark invalid rows and explain excluded targets in the notice. | **Fixed in PR #13; unit and browser coverage added** |
 | R-016 | Minor | index.html:2849–2855 | Exact risk/CPA ties depended on target row order. | Tie-break by earlier positive TCPA, then stable numeric target ID. | **Fixed in PR #13; both tie cases tested** |
 | R-017 | Minor | tests/cpa-validation.test.mjs | The prior critical-target test used CPA values already past at the second observation and did not assert the risk classes. | Replaced fixtures with genuinely future encounters and asserted status, selection, passed-CPA exclusion, incomplete-row behaviour and deterministic tie handling. | **Fixed in PR #13; browser test added** |
-| R-013 | Major | index.html:2849 (before fix) | Critical-target selection compared TCPA minutes with the current minimum CPA in nautical miles, so a closer target with a longer TCPA could be omitted from the maneuver recommendation. | Rank future targets by risk status (DANGER > WARNING > SAFE), then select the smaller CPA within the same status; added a two-target regression case. Per-target CPA/TCPA formulas and thresholds are unchanged. | **Fixed in PR #13 — static CI passed** |
+| R-018 | Major | index.html:2849 (before fix) | Critical-target selection compared TCPA minutes with the current minimum CPA in nautical miles, so a closer target with a longer TCPA could be omitted from the maneuver recommendation. | Rank future targets by risk status (DANGER > WARNING > SAFE), then select the smaller CPA within the same status; added a two-target regression case. Per-target CPA/TCPA formulas and thresholds are unchanged. | **Fixed in PR #13 — regression tests passed** |
 
 ## Whole-codebase review
 
@@ -40,7 +40,23 @@
 
 ## Verification evidence
 
-GitHub Actions run #89 completed successfully on PR #12 head `284a3cb513c739f9cb12eff2f3ee7e5d37e75aab`:
+Latest PR #13 branch-push run 51368083347 completed successfully on head `bf805628149cef00bb11488aa165be72aa5460a4`:
+- Static/regression tests: 63 passed, 0 failed.
+- Browser regression tests: 5 passed, 0 failed against the checked-out revision served locally.
+- Browser coverage includes all seven calculator screens across four viewport widths and two themes, CPA midnight/reversed-time and ETA row-limit cases, second-observation TCPA, independent target validation and non-prescriptive risk summaries.
+
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51368083347
+
+The PR-triggered run 51361703250 failed its browser job because the base-branch workflow supplied the stale phase-7 Preview URL. Three browser tests passed; the CPA test failed because it observed an outdated result (`90.0 min` instead of the expected `45.0 min`). This is a test-target mismatch, not a pass. The updated workflow on the PR branch uses a local server, and its branch-push run above passes.
+
+Cloudflare Preview deployment for the reviewed head succeeded:
+- Commit: `bf805628149cef00bb11488aa165be72aa5460a4`.
+- URL: https://03371e1d-helm-tools.alfredpanakkal.workers.dev/.
+- Deployment: https://dash.cloudflare.com/fd0be8947ecbec577ad018c41eba72fa/workers/services/view/helm-tools/production/previews/phase-8-cpa-priority-review-fix/deployments/03371e1d-776f-48cb-af36-5c8f41e4948e.
+
+GitHub compare currently reports `build/integration` and `phase/8-cpa-priority-review-fix` as diverged (47 commits ahead, 22 behind), and the PR API reports `mergeable=false`. No merge was performed.
+
+Earlier baseline evidence: GitHub Actions run #89 completed successfully on PR #12 head `284a3cb513c739f9cb12eff2f3ee7e5d37e75aab`:
 - Static repository checks: 48 passed, 0 failed.
 - Preview browser checks: 3 passed, 0 failed.
 - Responsive test covers seven calculator screens × four viewport widths × two themes.
@@ -49,7 +65,7 @@ GitHub Actions run #89 completed successfully on PR #12 head `284a3cb513c739f9cb
 
 Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503
 
-PR #13 run #96 passed the static repository checks on `ce46bf11c9dcb50f5f03f1e4fd9c2da442369e47`; its preview-browser job was skipped by the workflow's Step A-only condition. PR #13 changes CPA maneuver risk ordering, its regression test, and the corresponding progress/review documentation. The application change is limited to recommendation selection; calculation formulas remain unchanged.
+PR #13 includes the CPA maneuver-risk ordering correction and additional review fixes. The application changes also correct second-observation TCPA, preserve valid targets when another target is incomplete, and remove prescriptive manoeuvre advice. The CPA/TCPA equations and risk thresholds are unchanged except for the documented reference-time correction.
 
 No real-phone or iPhone Safari test has been performed. No production deployment or production log check has been performed. Cloudflare branch Preview builds now succeed; production remains untouched. Parallel's independent review identified R-013–R-017; fixes are in PR #13 and require fresh re-review.
 
@@ -65,10 +81,10 @@ No real-phone or iPhone Safari test has been performed. No production deployment
 | #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Static + Cloudflare Preview checks passed; merged into integration |
 | #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. | Static + Cloudflare Preview checks passed; merged into integration |
 | #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes, escaping, and preview config. | 51 static + 3 browser tests passed; Cloudflare Preview passed; merged into integration |
-| #13 | CPA critical-target selection and independent-review fixes | Corrected second-observation TCPA, status-led non-prescriptive risk card, per-target validation, deterministic priority ties and regression fixtures. | 55 static tests passed; browser run 51361703250 passed 3/4 but used a stale phase-7 Preview URL. Workflow now selects the phase-8 Preview; rerun pending. Cloudflare Preview build passed. |
+| #13 | CPA critical-target selection and review fixes | Corrected second-observation TCPA, status-led non-prescriptive risk card, per-target validation, deterministic priority ties and regression fixtures. | Branch-push run 51368083347: 63 static + 5 browser tests passed against local server. PR-triggered run 51361703250: 3/4 browser tests passed; remaining test used stale phase-7 Preview URL. Cloudflare Preview deployed for head `bf80562`. PR currently reports mergeable=false. |
 
 PRs #5–#12 are merged into build/integration using merge commits. PR #13 remains open and targets build/integration. No independent fresh-context code/security review has been recorded; real-device verification is also outstanding.
 
 ## Merge decision
 
-**Integration status:** PRs #5–#12 are merged. PR #13 is held for final browser verification and independent re-review after addressing R-013–R-017. **Main/production status:** Not cleared. Real-device verification and independent review remain outstanding. Do not merge to main or deploy until these gates pass and no incorrect or misleading navigation result is open.
+**Integration status:** PRs #5–#12 are merged. PR #13 is held: branch history diverges from `build/integration` (47 ahead / 22 behind), GitHub reports `mergeable=false`, and the PR-triggered browser job used a stale Preview URL and failed. Branch-push static and browser tests pass. Resolve mergeability and obtain a valid green PR check before merging into integration. **Main/production status:** Not cleared. Independent review and real-device verification remain outstanding. Do not merge to main or deploy until these gates pass and no incorrect or misleading navigation result is open.
