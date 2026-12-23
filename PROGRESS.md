@@ -47,7 +47,7 @@
 
 ## CI baseline and limitation
 
-No existing CI workflow can run on PRs into `build/integration`. A lightweight PR/push workflow will be added to establish a CI trigger and run static repository checks. It cannot replace real browser/device verification. If Cloudflare preview deployments are not automatically available, this will be recorded rather than assumed.
+PR CI is now configured for pull requests and pushes to `build/integration`. The initial CI run failed twice for diagnosed reasons (shallow checkout omitted the base SHA; then Markdown hard-break trailing spaces); run #3 passed all three static checks. No Cloudflare Pages projects are listed in the connected account. The account has a `helm-tools` Worker, whose latest deployment is dated 2026-12-17; no preview deployment for this PR exists. Production is reachable, but preview verification remains blocked. No hosting configuration was changed.
 
 ## Change log
 
@@ -55,4 +55,6 @@ No existing CI workflow can run on PRs into `build/integration`. A lightweight P
 - 2026-12-23: Created `phase/0-baseline` from `build/integration`.
 - 2026-12-23: Recorded repository, source and live baseline. No application code changed.
 - 2026-12-23: PR #5 CI run 1 failed because the default shallow checkout omitted the PR base SHA; job logs confirmed `fatal: bad object`. Added `fetch-depth: 0`.
-- 2026-12-23: PR #5 CI run 2 reached `git diff --check` and failed on Markdown hard-break trailing spaces in `BASELINE.md` and `PROGRESS.md`. Removed the trailing spaces; awaiting rerun.
+- 2026-12-23: PR #5 CI run 2 reached `git diff --check` and failed on Markdown hard-break trailing spaces in `BASELINE.md` and `PROGRESS.md`. Removed the trailing spaces.
+- 2026-12-23: PR #5 CI run 3 passed: app entry point, README and diff whitespace checks.
+- 2026-12-23: Read-only Cloudflare inspection found no Pages projects and a `helm-tools` Worker whose last deployment was 2026-12-17. No PR preview deployment is available to verify; production HTTP 200 is not a substitute. Phase 0 PR remains open pending the preview gate.
