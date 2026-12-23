@@ -2740,6 +2740,7 @@
             return;
         }
 
+        let criticalSeverity = -1;
         let minCPA = Infinity;
         let criticalTarget = null;
 
@@ -2845,8 +2846,10 @@
             const aspect = normalizeAngle(tgtTrueCourse - cpaBearing + 180);
             const aspectSide = aspect > 180 ? 'R' + (360 - aspect).toFixed(0) : 'G' + aspect.toFixed(0);
 
-            // Track critical target
-            if (tcpaMins > 0 && cpa < minCPA) {
+            // Prioritize the highest risk status, then the smallest CPA within that status.
+            const severity = status === 'DANGER' ? 2 : status === 'WARNING' ? 1 : 0;
+            if (tcpaMins > 0 && (severity > criticalSeverity || (severity === criticalSeverity && cpa < minCPA))) {
+                criticalSeverity = severity;
                 minCPA = cpa;
                 criticalTarget = { name, cpa, tcpa: tcpaMins, status, tgtNum };
             }
