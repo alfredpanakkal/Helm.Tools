@@ -1732,6 +1732,7 @@
             <button class="btn-primary btn-add" type="button" onclick="addTarget()"><span class="icon"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></span> Add Target</button>
             <p id="targetNotice" class="inline-status" role="status" aria-live="polite"></p>
             <div id="targetValidationLive" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+            <div id="cpaRiskLive" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
         </div>
 
         <!-- Results Table -->
@@ -2734,6 +2735,16 @@
         });
     }
 
+    function updateCpaRiskAnnouncement(message, announcementKey) {
+        const liveRegion = document.getElementById('cpaRiskLive');
+        if (!liveRegion) return;
+        const previousKey = liveRegion.getAttribute('data-announcement-key') || '';
+        if (announcementKey !== previousKey) {
+            liveRegion.textContent = message || (previousKey ? 'CPA risk alerts cleared.' : '');
+            liveRegion.setAttribute('data-announcement-key', announcementKey);
+        }
+    }
+
     function calculateCPA() {
         const ownCourseRaw = document.getElementById('ownCourse').value.trim();
         const ownSpeedRaw = document.getElementById('ownSpeed').value.trim();
@@ -2829,6 +2840,7 @@
             : '';
 
         if (ownShipError) {
+            updateCpaRiskAnnouncement('', '');
             notice.textContent = [ownShipError, targetErrorSummary].filter(Boolean).join(' ');
             if (liveRegion) liveRegion.textContent = [ownShipError].concat(targetErrors).filter(Boolean).join(' ');
             maneuverCard.style.display = 'none';
@@ -2838,6 +2850,7 @@
         }
 
         if (validTargetDivs.length === 0) {
+            updateCpaRiskAnnouncement('', '');
             notice.textContent = targetErrorSummary;
             maneuverCard.style.display = 'none';
             maneuverContent.innerHTML = '';
@@ -3020,7 +3033,12 @@
         if (liveRegion) liveRegion.textContent = targetErrors.join(' ');
 
         const riskSections = [];
+        const riskAnnouncementParts = [];
         if (currentContactAlert) {
+            riskAnnouncementParts.push(
+                'Current close contact ' + currentContactAlert.name + ': ' + currentContactAlert.status +
+                ', current range ' + currentContactAlert.range2.toFixed(2) + ' Nm at ' + currentContactAlert.secondObservationTime
+            );
             const isDanger = currentContactAlert.status === 'DANGER';
             const alertLabel = isDanger ? 'DANGER — urgent assessment required' : 'WARNING — monitor closely';
             const alertColor = isDanger ? 'danger-color' : 'warning-color';
@@ -3040,6 +3058,11 @@
         }
 
         if (criticalTarget && criticalTarget.status !== 'SAFE') {
+            riskAnnouncementParts.push(
+                'Future encounter ' + criticalTarget.name + ': ' + criticalTarget.status +
+                ', CPA ' + criticalTarget.cpa.toFixed(2) + ' Nm, TCPA ' + criticalTarget.tcpa.toFixed(1) +
+                ' min after second observation at ' + criticalTarget.secondObservationTime
+            );
             const isDanger = criticalTarget.status === 'DANGER';
             const alertLabel = isDanger ? 'DANGER — urgent assessment required' : 'WARNING — monitor closely';
             const alertColor = isDanger ? 'danger-color' : 'warning-color';
@@ -3058,6 +3081,11 @@
             maneuverCard.style.display = 'none';
             maneuverContent.innerHTML = '';
         }
+        const announcementKey = [
+            currentContactAlert ? 'current:' + currentContactAlert.tgtNum + ':' + currentContactAlert.status : '',
+            criticalTarget && criticalTarget.status !== 'SAFE' ? 'future:' + criticalTarget.tgtNum + ':' + criticalTarget.status : ''
+        ].filter(Boolean).join('|');
+        updateCpaRiskAnnouncement(riskAnnouncementParts.join('. '), announcementKey);
 
         drawOAWPlot(targets, ownCourse, ownSpeed);
     }
