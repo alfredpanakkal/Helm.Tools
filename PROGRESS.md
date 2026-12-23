@@ -1,10 +1,10 @@
 # Helm Tools — Progress
 
-**Plan:** `PLAN.md` (conversation-provided; checked against `index.html` at `45af9d4`)  
-**Repository:** `alfredpanakkal/Helm.Tools`  
-**Default branch:** `main`  
-**Integration branch:** `build/integration` (created from `main`)  
-**Current phase branch:** `phase/0-baseline`  
+**Plan:** `PLAN.md` (conversation-provided; checked against `index.html` at `45af9d4`)
+**Repository:** `alfredpanakkal/Helm.Tools`
+**Default branch:** `main`
+**Integration branch:** `build/integration` (created from `main`)
+**Current phase branch:** `phase/0-baseline`
 **Last updated:** 2026-12-23
 
 ## Execution rules
@@ -23,7 +23,7 @@
 
 | Plan step | Status | Evidence / remaining work |
 |---|---|---|
-| Step 0 — Baseline | Partial | `BASELINE.md` and this log are committed on the phase branch. CI was added and triggered, but its first run failed: `git diff --check` could not resolve the base SHA because `actions/checkout` fetched only depth 1. Root cause confirmed from job logs; workflow updated to fetch full history. Awaiting rerun. |
+| Step 0 — Baseline | Partial | `BASELINE.md` and this log are committed on the phase branch. CI was added and triggered. Run 1 failed because the base SHA was absent from the shallow checkout; `fetch-depth: 0` fixed that. Run 2 then found trailing spaces used for Markdown hard breaks in the two docs. Those trailing spaces have been removed; awaiting rerun. |
 | Step 1 — CPA/TCPA bad input | Not started | Strict required-field and exact HHMM validation; malformed values must produce no CPA; midnight crossing must remain valid. |
 | Step 2 — ETA and Waypoint time zones | Not started | Editable local timezone, blank arrival timezone, quarter-hour increments, timezone shown with ETAs/shared text. |
 | Step 3 — ETA and Waypoint bad/old results | Not started | Clear stale results; flag invalid fields/legs; suppress incomplete route totals; normalise 60-minute rounding. |
@@ -54,4 +54,5 @@ No existing CI workflow can run on PRs into `build/integration`. A lightweight P
 - 2026-12-23: Created `build/integration` from `main`.
 - 2026-12-23: Created `phase/0-baseline` from `build/integration`.
 - 2026-12-23: Recorded repository, source and live baseline. No application code changed.
-- 2026-12-23: PR #5 CI first run failed at `git diff --check` with `fatal: bad object <base-sha>`; logs confirmed default checkout depth 1 omitted the base commit. Added `fetch-depth: 0` as the root-cause fix. Awaiting rerun.
+- 2026-12-23: PR #5 CI run 1 failed because the default shallow checkout omitted the PR base SHA; job logs confirmed `fatal: bad object`. Added `fetch-depth: 0`.
+- 2026-12-23: PR #5 CI run 2 reached `git diff --check` and failed on Markdown hard-break trailing spaces in `BASELINE.md` and `PROGRESS.md`. Removed the trailing spaces; awaiting rerun.
