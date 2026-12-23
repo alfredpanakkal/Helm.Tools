@@ -1,8 +1,8 @@
 # Helm.Tools — Progress
 
 **Last updated:** 2026-12-23
-**Working branch:** phase/7-step-a-corrective-fixes
-**Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
+**Working branch:** phase/8-cpa-priority-review-fix
+**Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)\n**Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
 
 ## Current status
 
@@ -15,17 +15,17 @@
 | 4. Other calculators | Done | Speed, Interpolation, Anchorage and Wind required-field/range validation. |
 | 5. Clear/Delete | Done | Confirmation before clearing, empty initial calculator fields and Undo for removed waypoints/targets. |
 | 6. Mobile usability | Partial | All visible buttons pass the 48px browser threshold using a 49px CSS minimum; Starboard is fully visible at 360px. Real-phone keypad, minus/decimal, Clear, Undo and Share checks remain owner-device tests. |
-| Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
+| Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |\n| Whole-codebase review follow-up | Done in code; PR open | Found and fixed mixed-unit critical-target selection (`TCPA minutes` compared with `CPA nautical miles`). PR #13 adds a two-target regression case; CPA/TCPA calculation formulas and thresholds are unchanged. Static CI run #90 passed. |
 | Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
 | Desktop browser verification | Done | GitHub Actions run #85 passed all 3 Playwright tests, including all 7 calculators at 360/390/768/1440px in Light and Bridge Dark (56 screen combinations), CPA rollover/rejection and ETA row-limit cases. |
 | Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
-| Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |
-| Phase PR reviews / merging | Not started | PRs #5–#12 remain open and unmerged. PRs #5–#11 target build/integration and are stacked in phase order. PR #12 is stacked on phase 6. |
+| Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |\n| Additional CPA review finding | Fixed in PR #13 | Mixed-unit critical-target selection fixed; regression test added; static CI passed. |
+| Phase PR reviews / merging | Not started | PRs #5–#13 remain open and unmerged. PRs #5–#11 target build/integration. PR #12 is stacked on phase 6; PR #13 is stacked on PR #12. |
 | Final PR / production release | Not started | main and build/integration remain at baseline 45af9d4. No production deployment or production Worker change has occurred. |
 
 ## Verified test evidence
 
-GitHub Actions run #85 on the current PR head 3853f387755cb32b9437173c8792528480c59f39 completed successfully:
+GitHub Actions run #89 on PR #12 head `284a3cb513c739f9cb12eff2f3ee7e5d37e75aab` completed successfully:
 
 - Static repository checks: **48 passed, 0 failed**.
 - Preview browser checks: **3 passed, 0 failed**.
@@ -33,11 +33,11 @@ GitHub Actions run #85 on the current PR head 3853f387755cb32b9437173c8792528480
 - Browser test 2: 2358→0004 accepted; 0836→0830 rejected with no CPA result.
 - Browser test 3: ETA intervals producing more than 200 rows rejected with no partial rows; exactly 200 rows accepted.
 
-Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51338471800
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503
 
-The CI workflow caches Playwright browser binaries and runs browser checks only on the Step A PR, avoiding duplicate push/PR browser runs. The phase-6 base workflow was updated in PR #11 to include phase/** pull-request targets.
+The CI workflow caches Playwright browser binaries and runs browser checks only on the Step A PR, avoiding duplicate push/PR browser runs. The phase-6 base workflow was updated in PR #11 to include phase/** pull-request targets. PR #13 run #90 passed the static repository checks; its browser job was skipped because the browser suite is intentionally limited to the Step A PR. The PR #13 change is covered by a new CPA regression test.
 
-## Baseline and tooling
+## Cloudflare Git build trigger — confirmed blocker\n\nRead-only inspection of the current `helm-tools` build configuration and the latest build log confirmed:\n- The Worker build configuration has `previews_enabled: false`.\n- Its `production_settings.deploy_command` is `npx wrangler preview`.\n- The trigger is attached to `phase/7-step-a-corrective-fixes`.\n- The repository has no Wrangler config with the required `previews` block.\n- Cloudflare reports: `Your Wrangler configuration is missing a previews block`.\n\nAll PRs #5–#12 have a failed Cloudflare Workers Builds check while their GitHub static checks passed. No production Worker, route, domain, or settings were changed during this investigation. Fixing this requires a deliberate hosting/build configuration change; keep it blocked until the owner approves the exact configuration change.\n\n## Baseline and tooling
 
 - The application remains a single-file static app with seven calculators and no runtime dependencies.
 - package.json contains only the pinned dev-only Playwright dependency (1.66.1).
