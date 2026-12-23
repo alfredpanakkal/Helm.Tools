@@ -109,25 +109,27 @@ test('CPA rejects observation gaps over 60 minutes while preserving midnight rol
   assert.match(ctx.elements.targetNotice.textContent, /no more than 60 minutes/i);
 });
 
-test('critical target selection compares CPA distances, not TCPA minutes against nautical miles', () => {
+test('CPA maneuver recommendation prioritizes danger over warning without mixing units', () => {
   const ctx = makeCPAContext({
     targetCount: 2,
     ownSpeed: '0',
+    tgtName1: 'Warning target',
     tgtTime1_1: '0900',
     tgtBearing1_1: '90',
     tgtRange1_1: '10',
-    tgtTime2_1: '0930',
+    tgtTime2_1: '0945',
     tgtBearing2_1: '0',
-    tgtRange2_1: '0.5',
-    tgtName2: 'Closer target',
+    tgtRange2_1: '0.2',
+    tgtName2: 'Danger target',
     tgtTime1_2: '0900',
     tgtBearing1_2: '90',
     tgtRange1_2: '10',
-    tgtTime2_2: '0945',
+    tgtTime2_2: '0930',
     tgtBearing2_2: '0',
-    tgtRange2_2: '0.2'
+    tgtRange2_2: '0.5'
   });
   ctx.calculateCPA();
   assert.equal(ctx.rows.length, 2);
-  assert.match(ctx.elements.maneuverContent.innerHTML, /Closer target/);
+  assert.match(ctx.elements.maneuverContent.innerHTML, /Danger target/);
+  assert.match(ctx.elements.maneuverContent.innerHTML, /ACTION REQUIRED/);
 });
