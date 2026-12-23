@@ -78,6 +78,6 @@ PRs #5–#13 are merged into build/integration using merge commits. No independe
 
 ## Merge decision
 
-**Integration status:** PRs #5–#13 are merged into `build/integration`. The final PR #13 merge commit is `f3d3b4002504def965a594a84a6484e7e172f275`. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. The integration branch is 175 commits ahead / 0 behind main.
+**Integration status:** PRs #5–#13 are merged into `build/integration`. The final PR #13 merge commit is `f3d3b4002504def965a594a84a6484e7e172f275`. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. The integration branch is ahead of main with no commits behind.
 
 **Main/production status:** Final integration-to-main PR is the next step. Do not merge to main or deploy until independent fresh-context review and real-device verification pass. The last observed production rollback baseline is deployment `aee4573a-958a-4457-9ea5-133a40d5e156`, Worker version `91ff71af-e4e0-4b05-897e-10b337878058` (2026-12-17 06:53:03 UTC); verify again before release.

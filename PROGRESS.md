@@ -12,7 +12,7 @@
 
 | Phase / gate | Status | Evidence / remaining work |
 |---|---|---|
-| 0. Baseline | Done | Read PLAN.md, PROGRESS.md, README, git history, branches and open PRs; AGENTS.md and CLAUDE.md are absent. Integration baseline run #51360107064 passed 51 regression tests. Latest PR #13 run #51418545797 passed 65 regression tests and 5 browser tests. Cloudflare Preview build succeeded for the verified head. No app build, lint or type-check scripts are configured; the static app has no production build step. |
+| 0. Baseline | Done | Read PLAN.md, PROGRESS.md, README, git history, branches and open PRs; AGENTS.md and CLAUDE.md are absent. Integration baseline run #51360107064 passed 51 regression tests. Latest PR #13 run #51419007451 passed 65 regression tests and 5 browser tests. Cloudflare Preview build succeeded for the verified head. No app build, lint or type-check scripts are configured; the static app has no production build step. |
 | 1. CPA/TCPA | Done | Strict HHMM and required-field validation; 60-minute maximum gap after midnight rollover. 2358→0004 remains valid; 0836→0830 is rejected with no result. |
 | 2. Time zones | Done | Device-derived editable local offset, blank arrival offset, quarter-hour support and explicit UTC labels. |
 | 3. ETA / Waypoint | Done | Date/input validation, incomplete-route suppression, duration rounding and 200-row ETA cap. |
@@ -27,7 +27,7 @@
 | Independent review | Open | An @copilot independent review request is posted on PR #13; no independent review response has arrived. This assistant's review is not independent. |
 | Additional CPA review findings | Fixed in PR #13 | Mixed-unit risk ranking corrected. Zero-range target observations are now accepted as valid close-contact data; negative ranges remain rejected. Test-first regression confirmed the old behaviour failed before the fix. |
 | Phase PR reviews / merging | Done | PRs #5–#13 are merged into build/integration. PR #13 used a merge commit; no force-push or history rewrite. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. |
-| Final PR / production release | In progress | build/integration is at f3d3b4002504def965a594a84a6484e7e172f275, 175 commits ahead / 0 behind main. main remains at 45af9d4944fdae264bdec4b612bbf4f5d966c283. Final PR to main is the next step; no production deployment or Worker change has occurred. |
+| Final PR / production release | In progress | build/integration includes PR #13 merge commit f3d3b4002504def965a594a84a6484e7e172f275 and the verified progress/review documentation updates. It is ahead of main with no commits behind. main remains at 45af9d4944fdae264bdec4b612bbf4f5d966c283. Final PR to main is the next step; no production deployment or Worker change has occurred. |
 
 ## Verified test evidence
 
