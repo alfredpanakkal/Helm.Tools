@@ -21,7 +21,7 @@
 | R-010 | Minor | README.md hosting instructions | README instructed deployment via Cloudflare Pages, while production is served by the helm-tools Worker with static assets. | Replaced Pages instructions with the current Worker hosting description. | **Fixed** |
 | R-011 | Minor | Repository root | No PLAN.md was present. | Added PLAN.md from the owner-approved plan and amendment. | **Fixed** |
 | R-012 | Minor | Temporary preview Worker response headers | The proxy forwarded raw.githubusercontent.com's restrictive CSP, preventing inline app scripts from running in browser tests. | Replaced upstream CSP with a preview-specific policy while retaining no-index and content-type protections. | **Fixed — Playwright tests execute app JavaScript** |
-| R-013 | Major | index.html:2849 (before fix) | Critical-target selection compared TCPA minutes with the current minimum CPA in nautical miles, so a closer target with a longer TCPA could be omitted from the maneuver recommendation. | Select the smallest positive-future CPA using CPA distance only; added a two-target regression case. Per-target CPA/TCPA formulas and thresholds are unchanged. | **Fixed in PR #13 — static CI passed** |
+| R-013 | Major | index.html:2849 (before fix) | Critical-target selection compared TCPA minutes with the current minimum CPA in nautical miles, so a closer target with a longer TCPA could be omitted from the maneuver recommendation. | Rank future targets by risk status (DANGER > WARNING > SAFE), then select the smaller CPA within the same status; added a two-target regression case. Per-target CPA/TCPA formulas and thresholds are unchanged. | **Fixed in PR #13 — static CI passed** |
 
 ## Whole-codebase review
 
