@@ -23,7 +23,7 @@
 
 | Plan step | Status | Evidence / remaining work |
 |---|---|---|
-| Step 0 — Baseline | Partial | Source and live baseline recorded in `BASELINE.md`. No dependency manifest, tests, lint, type-check, build script or CI workflow exists. Need PR/CI verification and confirm the baseline artifact is committed. |
+| Step 0 — Baseline | Partial | `BASELINE.md` and this log are committed on the phase branch. CI was added and triggered, but its first run failed: `git diff --check` could not resolve the base SHA because `actions/checkout` fetched only depth 1. Root cause confirmed from job logs; workflow updated to fetch full history. Awaiting rerun. |
 | Step 1 — CPA/TCPA bad input | Not started | Strict required-field and exact HHMM validation; malformed values must produce no CPA; midnight crossing must remain valid. |
 | Step 2 — ETA and Waypoint time zones | Not started | Editable local timezone, blank arrival timezone, quarter-hour increments, timezone shown with ETAs/shared text. |
 | Step 3 — ETA and Waypoint bad/old results | Not started | Clear stale results; flag invalid fields/legs; suppress incomplete route totals; normalise 60-minute rounding. |
@@ -54,3 +54,4 @@ No existing CI workflow can run on PRs into `build/integration`. A lightweight P
 - 2026-12-23: Created `build/integration` from `main`.
 - 2026-12-23: Created `phase/0-baseline` from `build/integration`.
 - 2026-12-23: Recorded repository, source and live baseline. No application code changed.
+- 2026-12-23: PR #5 CI first run failed at `git diff --check` with `fatal: bad object <base-sha>`; logs confirmed default checkout depth 1 omitted the base commit. Added `fetch-depth: 0` as the root-cause fix. Awaiting rerun.
