@@ -23,7 +23,7 @@
 | Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
 | Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |
 | Additional CPA review finding | Fixed in PR #13 | Mixed-unit critical-target selection fixed; regression test added; static CI passed. |
-| Phase PR reviews / merging | In progress | PRs #5–#12 are merged into build/integration in order using merge commits. PR #13 is the remaining integration PR. Its latest branch-push CI passed; its PR-triggered browser check is stale/failing, and GitHub currently reports the branch as not mergeable because it has diverged from build/integration. |
+| Phase PR reviews / merging | In progress | PRs #5–#12 are merged into build/integration in order using merge commits. PR #13 is the remaining integration PR. Its code revision passed branch-push CI; its PR-triggered browser check is stale/failing, and GitHub currently reports the branch as not mergeable because it has diverged from build/integration. |
 | Final PR / production release | Not started | build/integration is at 937a138bdfe558ec25a041c877287774b31ae1a2. main remains at baseline 45af9d4. No production deployment or production Worker change has occurred. |
 
 ## Verified test evidence
@@ -93,7 +93,7 @@ The existing Git build trigger's npx wrangler preview command now succeeds with 
 6. Open the final integration-to-main PR after the independent review and device gates pass.
 7. Record the current production Worker version and deployment ID for rollback; release only after final verification.
 
-**Integration hold:** PR #13 is not mergeable according to GitHub; compare reports 47 commits ahead and 22 behind the integration branch. The PR-triggered browser run also failed against a stale Preview URL. Resolve both before merging.
+**Integration hold:** PR #13 is not mergeable according to GitHub; the head and integration histories have diverged. The PR-triggered browser run also failed against a stale Preview URL. Resolve both before merging.
 
 **Release stop:** Do not merge to main or deploy while independent review and real-device gates remain open. Production has not been changed.
 
