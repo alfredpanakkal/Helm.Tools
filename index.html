@@ -1328,6 +1328,7 @@
         <div class="card">
             <div class="output-label">Required Speed</div>
             <div class="output-field highlight" id="speedResult">0.00 <span class="unit-suffix">knots</span></div>
+            <p id="speedNotice" class="inline-status" role="status" aria-live="polite"></p>
         </div>
     </div>
 
@@ -1470,6 +1471,7 @@
                     <div>
                         <label>Interpolated value</label>
                         <div class="output-field" id="interpResultTime">1.000000</div>
+                <p id="interpNotice" class="inline-status" role="status" aria-live="polite"></p>
                     </div>
                 </div>
             </div>
@@ -1507,6 +1509,7 @@
                     </div>
                 </div>
             </div>
+            <p id="anchorageNotice" class="inline-status" role="status" aria-live="polite"></p>
         </div>
 
         <div class="warning-text">1 shackle = 27.5 meters | 1 cable = 185.2 meters</div>
@@ -1600,6 +1603,7 @@
             </div>
 
             <!-- Expandable Beaufort Details -->
+            <p id="windNotice" class="inline-status" role="status" aria-live="polite"></p>
             <div id="windDetails" style="display:block;">
                 <div class="divider"></div>
 
@@ -2005,21 +2009,44 @@
     // SPEED CALCULATOR
     // ============================================
     function calculateSpeed() {
-        const distance = parseFloat(document.getElementById('speedDistance').value) || 0;
-        const days = parseFloat(document.getElementById('speedDays').value) || 0;
-        const hours = parseFloat(document.getElementById('speedHours').value) || 0;
-        const minutes = parseFloat(document.getElementById('speedMinutes').value) || 0;
+        const result = document.getElementById('speedResult');
+        const notice = document.getElementById('speedNotice');
+        result.innerHTML = '—';
+        notice.textContent = '';
 
-        const totalHours = (days * 24) + hours + (minutes / 60);
+        const raw = {
+            distance: document.getElementById('speedDistance').value.trim(),
+            days: document.getElementById('speedDays').value.trim(),
+            hours: document.getElementById('speedHours').value.trim(),
+            minutes: document.getElementById('speedMinutes').value.trim()
+        };
+        const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, Number(value)]));
 
-        if (totalHours > 0 && distance > 0) {
-            const speed = distance / totalHours;
-            document.getElementById('speedResult').innerHTML = speed.toFixed(2) + ' <span class="unit-suffix">knots</span>';
-        } else {
-            document.getElementById('speedResult').innerHTML = '0.00 <span class="unit-suffix">knots</span>';
+        if (raw.distance === '' || !Number.isFinite(values.distance) || values.distance <= 0) {
+            notice.textContent = 'Enter a distance greater than zero.';
+            return;
         }
-    }
+        if (raw.days === '' || !Number.isInteger(values.days) || values.days < 0) {
+            notice.textContent = 'Enter a valid number of days (zero or greater).';
+            return;
+        }
+        if (raw.hours === '' || !Number.isInteger(values.hours) || values.hours < 0 || values.hours > 23) {
+            notice.textContent = 'Enter hours from 0 to 23.';
+            return;
+        }
+        if (raw.minutes === '' || !Number.isInteger(values.minutes) || values.minutes < 0 || values.minutes > 59) {
+            notice.textContent = 'Enter minutes from 0 to 59.';
+            return;
+        }
 
+        const totalHours = (values.days * 24) + values.hours + (values.minutes / 60);
+        if (totalHours <= 0) {
+            notice.textContent = 'Enter a total time greater than zero.';
+            return;
+        }
+        const speed = values.distance / totalHours;
+        result.innerHTML = speed.toFixed(2) + ' <span class="unit-suffix">knots</span>';
+    }
     // ============================================
     // INTERPOLATION CALCULATOR
     // ============================================
@@ -2168,9 +2195,70 @@
     }
 
     function calculateInterpolation() {
-        const precision = parseInt(document.getElementById('precisionSlider').value);
+        const result = document.getElementById('interpResult');
+        const resultTime = document.getElementById('interpResultTime');
+        const notice = document.getElementById('interpNotice');
+        result.textContent = '---';
+        resultTime.textContent = '---';
+        notice.textContent = '';
+
+        const precision = parseInt(document.getElementById('precisionSlider').value, 10);
         const refType = document.getElementById('refType').value;
         const valType = document.getElementById('valueType').value;
+        let validationError = '';
+
+        const validateNumber = (id, label, max = null) => {
+            const raw = document.getElementById(id).value.trim();
+            const value = Number(raw);
+            if (raw === '' || !Number.isFinite(value) || value < 0 || (max !== null && value > max)) {
+                validationError = `Enter a valid ${label}${max !== null ? ` from 0 to ${max}` : ''}.`;
+                return false;
+            }
+            return true;
+        };
+        const validateTimeGroup = (ids, label) => {
+            const limits = [null, 23, 59, 59];
+            const labels = ['days', 'hours', 'minutes', 'seconds'];
+            for (let i = 0; i < ids.length; i++) {
+                const raw = document.getElementById(ids[i]).value.trim();
+                const value = Number(raw);
+                if (raw === '' || !Number.isInteger(value) || value < 0 || (limits[i] !== null && value > limits[i])) {
+                    validationError = `Enter valid ${labels[i]} for ${label}.`;
+                    return false;
+                }
+            }
+            return true;
+        };
+
+        const refGroups = [
+            ['refInitDays', 'refInitHours', 'refInitMins', 'refInitSecs'],
+            ['refFinalDays', 'refFinalHours', 'refFinalMins', 'refFinalSecs'],
+            ['refValDays', 'refValHours', 'refValMins', 'refValSecs']
+        ];
+        const valGroups = [
+            ['valInitDays', 'valInitHours', 'valInitMins', 'valInitSecs'],
+            ['valFinalDays', 'valFinalHours', 'valFinalMins', 'valFinalSecs']
+        ];
+
+        if (refType === 'time') {
+            for (const [i, group] of refGroups.entries()) {
+                if (!validateTimeGroup(group, ['initial reference', 'final reference', 'reference point'][i])) return;
+            }
+        } else {
+            const max = refType === 'angle' ? 360 : null;
+            const fields = [['refInitial', 'initial reference'], ['refFinal', 'final reference'], ['refValue', 'reference point']];
+            for (const [id, label] of fields) if (!validateNumber(id, label, max)) return;
+        }
+
+        if (valType === 'time') {
+            for (const [i, group] of valGroups.entries()) {
+                if (!validateTimeGroup(group, ['initial value', 'final value'][i])) return;
+            }
+        } else {
+            const max = valType === 'angle' ? 360 : null;
+            const fields = [['valInitial', 'initial value'], ['valFinal', 'final value']];
+            for (const [id, label] of fields) if (!validateNumber(id, label, max)) return;
+        }
 
         const refInitial = getRefInitial();
         const refFinal = getRefFinal();
@@ -2178,27 +2266,21 @@
         const valFinal = getValFinal();
         const refValue = getRefValue();
 
-        if (isNaN(refInitial) || isNaN(refFinal) || isNaN(valInitial) || isNaN(valFinal) || isNaN(refValue)) {
-            document.getElementById('interpResult').textContent = '---';
-            document.getElementById('interpResultTime').textContent = '---';
+        if (![refInitial, refFinal, valInitial, valFinal, refValue].every(Number.isFinite)) {
+            notice.textContent = 'Enter all required interpolation values.';
             return;
         }
-
         if (Math.abs(refFinal - refInitial) < 0.000001) {
-            document.getElementById('interpResult').textContent = '---';
-            document.getElementById('interpResultTime').textContent = '---';
+            notice.textContent = 'Initial and final reference values must be different.';
             return;
         }
 
-        // Linear interpolation formula
         const ratio = (refValue - refInitial) / (refFinal - refInitial);
-        const result = valInitial + ratio * (valFinal - valInitial);
-
-        const formatted = formatResult(result, valType, precision);
-        document.getElementById('interpResult').textContent = formatted;
-        document.getElementById('interpResultTime').textContent = formatted;
+        const interpolated = valInitial + ratio * (valFinal - valInitial);
+        const formatted = formatResult(interpolated, valType, precision);
+        result.textContent = formatted;
+        resultTime.textContent = formatted;
     }
-
     // ============================================
     // WAYPOINT ETA CALCULATOR
     // ============================================
@@ -2380,20 +2462,32 @@
     const CABLE_LENGTH_METERS = 185.2;    // 1 cable = 0.1 NM = 185.2 meters
 
     function calculateAnchorage() {
-        const shipLength = parseFloat(document.getElementById('shipLength').value) || 0;
-        const shackles = parseFloat(document.getElementById('shackles').value) || 0;
+        const shipLengthRaw = document.getElementById('shipLength').value.trim();
+        const shacklesRaw = document.getElementById('shackles').value.trim();
+        const shipLength = Number(shipLengthRaw);
+        const shackles = Number(shacklesRaw);
+        const notice = document.getElementById('anchorageNotice');
 
-        // Swinging Circle = Length of Ship + (Number of Shackles × 27.5m)
+        document.getElementById('swingMeters').textContent = '—';
+        document.getElementById('swingCables').textContent = '—';
+        notice.textContent = '';
+
+        if (shipLengthRaw === '' || !Number.isFinite(shipLength) || shipLength <= 0) {
+            notice.textContent = 'Enter a ship length greater than zero.';
+            return;
+        }
+        if (shacklesRaw === '' || !Number.isInteger(shackles) || shackles < 0) {
+            notice.textContent = 'Enter a whole number of shackles (zero or greater).';
+            return;
+        }
+
         const chainLengthMeters = shackles * SHACKLE_LENGTH_METERS;
         const swingMeters = shipLength + chainLengthMeters;
-
-        // Convert to cables (1 cable = 185.2 meters = 0.1 NM)
         const swingCables = swingMeters / CABLE_LENGTH_METERS;
 
         document.getElementById('swingMeters').textContent = swingMeters.toFixed(1);
         document.getElementById('swingCables').textContent = swingCables.toFixed(2);
     }
-
     let targetCount = 0;
     const MAX_TARGETS = 10;
 
