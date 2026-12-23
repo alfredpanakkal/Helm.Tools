@@ -28,5 +28,5 @@ test('user-entered waypoint and target names are escaped in all HTML sinks', () 
     assert.ok(html.includes(expected), `${field} must be escaped before HTML interpolation`);
   }
   assert.match(html, /<strong>\$\{escapeHtml\(name\)\}<\/strong>/);
-  assert.match(html, /\$\{escapeHtml\(criticalTarget\.name\)\}/);
+  assert.ok(html.includes('escapeHtml(criticalTarget.name)'), 'critical target names must be escaped before insertion into the risk card');
 });

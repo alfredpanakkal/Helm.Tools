@@ -273,6 +273,30 @@
             margin-bottom: 20px;
         }
 
+        .target-validation-message {
+            display: none;
+            margin-top: 8px;
+            color: var(--warning-color);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .input-group.target-invalid .target-validation-message {
+            display: block;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
         .input-group:last-child {
             margin-bottom: 0;
         }
@@ -1707,6 +1731,8 @@
             </div>
             <button class="btn-primary btn-add" type="button" onclick="addTarget()"><span class="icon"><svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg></span> Add Target</button>
             <p id="targetNotice" class="inline-status" role="status" aria-live="polite"></p>
+            <div id="targetValidationLive" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+            <div id="cpaRiskLive" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
         </div>
 
         <!-- Results Table -->
@@ -1717,6 +1743,7 @@
                         <th>Target</th>
                         <th>CPA (Nm)</th>
                         <th>TCPA</th>
+                        <th>Range (2nd obs)</th>
                         <th>Course / speed</th>
                         <th>Aspect</th>
                         <th>Status</th>
@@ -1729,7 +1756,7 @@
 
         <!-- Maneuvering Recommendation -->
         <div class="card" id="maneuverCard" style="display:none;">
-            <div class="label-accent">Maneuvering Recommendation</div>
+            <div class="label-accent">Critical Target Risk Summary</div>
             <div id="maneuverContent" style="margin-top:8px;"></div>
         </div>
 
@@ -2615,6 +2642,7 @@
                     <input type="number" id="tgtRange2_${tgtNum}" value="${escapeHtml(r2)}" step="0.1" min="0" oninput="calculateCPA()">
                 </div>
             </div>
+            <div class="target-validation-message" id="target-error-${tgtNum}"></div>
         `;
         list.appendChild(div);
         bindFieldLabels(div);
@@ -2656,6 +2684,67 @@
         return hours * 60 + mins; // Return minutes since midnight
     }
 
+    function isHigherPriorityTarget(candidate, current) {
+        if (!current) return true;
+
+        const severity = { SAFE: 0, WARNING: 1, DANGER: 2 };
+        const candidateSeverity = severity[candidate.status] ?? -1;
+        const currentSeverity = severity[current.status] ?? -1;
+        if (candidateSeverity !== currentSeverity) return candidateSeverity > currentSeverity;
+        if (candidate.cpa !== current.cpa) return candidate.cpa < current.cpa;
+        if (candidate.tcpa !== current.tcpa) return candidate.tcpa < current.tcpa;
+        return Number(candidate.tgtNum) < Number(current.tgtNum);
+    }
+
+    function isHigherPriorityCurrentContact(candidate, current) {
+        if (!current) return true;
+
+        const severity = { SAFE: 0, WARNING: 1, DANGER: 2 };
+        const candidateSeverity = severity[candidate.status] ?? -1;
+        const currentSeverity = severity[current.status] ?? -1;
+        if (candidateSeverity !== currentSeverity) return candidateSeverity > currentSeverity;
+        if (candidate.range2 !== current.range2) return candidate.range2 < current.range2;
+        return Number(candidate.tgtNum) < Number(current.tgtNum);
+    }
+
+    function setTargetRowValidation(div, tgtNum, message, invalidFieldIds = []) {
+        const errorId = 'target-error-' + tgtNum;
+        const validationMessage = div.querySelector('.target-validation-message');
+        if (validationMessage) {
+            validationMessage.id = errorId;
+            validationMessage.textContent = message;
+        }
+        div.classList.toggle('target-invalid', Boolean(message));
+
+        const fieldIds = [
+            'tgtTime1_' + tgtNum, 'tgtBearing1_' + tgtNum, 'tgtRange1_' + tgtNum,
+            'tgtTime2_' + tgtNum, 'tgtBearing2_' + tgtNum, 'tgtRange2_' + tgtNum
+        ];
+        fieldIds.forEach((fieldId) => {
+            const input = document.getElementById(fieldId);
+            if (!input) return;
+            if (invalidFieldIds.includes(fieldId)) {
+                input.setAttribute('aria-invalid', 'true');
+                input.setAttribute('aria-describedby', errorId);
+            } else {
+                input.removeAttribute('aria-invalid');
+                if (input.getAttribute('aria-describedby') === errorId) {
+                    input.removeAttribute('aria-describedby');
+                }
+            }
+        });
+    }
+
+    function updateCpaRiskAnnouncement(message, announcementKey) {
+        const liveRegion = document.getElementById('cpaRiskLive');
+        if (!liveRegion) return;
+        const previousKey = liveRegion.getAttribute('data-announcement-key') || '';
+        if (announcementKey !== previousKey) {
+            liveRegion.textContent = message || (previousKey ? 'CPA risk alerts cleared.' : '');
+            liveRegion.setAttribute('data-announcement-key', announcementKey);
+        }
+    }
+
     function calculateCPA() {
         const ownCourseRaw = document.getElementById('ownCourse').value.trim();
         const ownSpeedRaw = document.getElementById('ownSpeed').value.trim();
@@ -2666,27 +2755,19 @@
         tbody.innerHTML = '';
 
         const notice = document.getElementById('targetNotice');
+        const liveRegion = document.getElementById('targetValidationLive');
         notice.textContent = '';
+        if (liveRegion) liveRegion.textContent = '';
         const maneuverCard = document.getElementById('maneuverCard');
         const maneuverContent = document.getElementById('maneuverContent');
 
         const targets = [];
         const list = document.getElementById('targetList');
         const targetDivs = list.querySelectorAll('.input-group');
+        const validTargetDivs = [];
+        const targetErrors = [];
 
-        if (ownCourseRaw === '' || ownSpeedRaw === '' ||
-            !Number.isFinite(ownCourse) || ownCourse < 0 || ownCourse > 360 ||
-            !Number.isFinite(ownSpeed) || ownSpeed < 0) {
-            notice.textContent = 'Own ship: enter a valid course (0–360°) and speed (0 or greater).';
-            maneuverCard.style.display = 'none';
-            maneuverContent.innerHTML = '';
-            drawOAWPlot([], Number.isFinite(ownCourse) ? ownCourse : 0, Number.isFinite(ownSpeed) ? ownSpeed : 0);
-            return;
-        }
-
-        let validationError = '';
         targetDivs.forEach((div) => {
-            if (validationError) return;
             const tgtNum = div.id.replace('tgt-', '');
             const requiredFields = [
                 { id: 'tgtTime1_' + tgtNum, label: 'first observation time', type: 'time' },
@@ -2697,201 +2778,315 @@
                 { id: 'tgtRange2_' + tgtNum, label: 'second observation range', type: 'range' }
             ];
 
+            let rowError = '';
+            let invalidFieldIds = [];
             for (const field of requiredFields) {
                 const input = document.getElementById(field.id);
                 const raw = input ? input.value.trim() : '';
                 if (raw === '') {
-                    validationError = `T${tgtNum}: enter the ${field.label}.`;
+                    rowError = 'T' + tgtNum + ': enter the ' + field.label + '.';
+                    invalidFieldIds = [field.id];
                     break;
                 }
                 if (field.type === 'time') {
                     if (parseTime(raw) === null) {
-                        validationError = `T${tgtNum}: enter the ${field.label} as four valid HHMM digits.`;
+                        rowError = 'T' + tgtNum + ': enter the ' + field.label + ' as four valid HHMM digits.';
+                        invalidFieldIds = [field.id];
                         break;
                     }
                 } else {
                     const value = Number(raw);
                     const valid = Number.isFinite(value) &&
-                        (field.type === 'bearing' ? value >= 0 && value <= 360 : value > 0);
+                        (field.type === 'bearing' ? value >= 0 && value <= 360 : value >= 0);
                     if (!valid) {
-                        validationError = field.type === 'bearing'
-                            ? `T${tgtNum}: enter a valid ${field.label} (0–360°).`
-                            : `T${tgtNum}: enter a valid ${field.label} greater than zero.`;
+                        rowError = field.type === 'bearing'
+                            ? 'T' + tgtNum + ': enter a valid ' + field.label + ' (0–360°).'
+                            : 'T' + tgtNum + ': enter a valid ' + field.label + ' (zero or greater).';
+                        invalidFieldIds = [field.id];
                         break;
                     }
                 }
             }
 
-            if (!validationError) {
-                const time1 = parseTime(document.getElementById('tgtTime1_' + tgtNum).value.trim());
-                const time2 = parseTime(document.getElementById('tgtTime2_' + tgtNum).value.trim());
+            if (!rowError) {
+                const time1Id = 'tgtTime1_' + tgtNum;
+                const time2Id = 'tgtTime2_' + tgtNum;
+                const time1 = parseTime(document.getElementById(time1Id).value.trim());
+                const time2 = parseTime(document.getElementById(time2Id).value.trim());
                 let interval = time2 - time1;
                 if (interval < 0) interval += 24 * 60;
-                if (interval <= 0) validationError = `T${tgtNum}: observation times must be different.`;
-                else if (interval > 60) validationError = `T${tgtNum}: observation times must be no more than 60 minutes apart.`;
+                if (interval <= 0) {
+                    rowError = 'T' + tgtNum + ': observation times must be different.';
+                    invalidFieldIds = [time1Id, time2Id];
+                } else if (interval > 60) {
+                    rowError = 'T' + tgtNum + ': observation times must be no more than 60 minutes apart.';
+                    invalidFieldIds = [time1Id, time2Id];
+                }
             }
-        });
 
-        if (validationError) {
-            notice.textContent = validationError;
+            setTargetRowValidation(div, tgtNum, rowError, invalidFieldIds);
+            if (rowError) targetErrors.push(rowError);
+            else validTargetDivs.push(div);
+        });
+        if (liveRegion && targetErrors.length) liveRegion.textContent = targetErrors.join(' ');
+
+        const ownShipError = ownCourseRaw === '' || ownSpeedRaw === '' ||
+            !Number.isFinite(ownCourse) || ownCourse < 0 || ownCourse > 360 ||
+            !Number.isFinite(ownSpeed) || ownSpeed < 0
+            ? 'Own ship: enter a valid course (0–360°) and speed (0 or greater).'
+            : '';
+        const targetErrorSummary = targetErrors.length
+            ? 'Assessment excludes ' + targetErrors.length + ' incomplete, invalid, or uncalculable target(s). See the affected target rows for details.'
+            : '';
+
+        if (ownShipError) {
+            updateCpaRiskAnnouncement('', '');
+            notice.textContent = [ownShipError, targetErrorSummary].filter(Boolean).join(' ');
+            if (liveRegion) liveRegion.textContent = [ownShipError].concat(targetErrors).filter(Boolean).join(' ');
+            maneuverCard.style.display = 'none';
+            maneuverContent.innerHTML = '';
+            drawOAWPlot([], Number.isFinite(ownCourse) ? ownCourse : 0, Number.isFinite(ownSpeed) ? ownSpeed : 0);
+            return;
+        }
+
+        if (validTargetDivs.length === 0) {
+            updateCpaRiskAnnouncement('', '');
+            notice.textContent = targetErrorSummary;
             maneuverCard.style.display = 'none';
             maneuverContent.innerHTML = '';
             drawOAWPlot([], ownCourse, ownSpeed);
             return;
         }
 
-        let minCPA = Infinity;
         let criticalTarget = null;
+        let currentContactAlert = null;
 
-        targetDivs.forEach((div) => {
+        validTargetDivs.forEach((div) => {
             const tgtNum = div.id.replace('tgt-', '');
             const name = document.getElementById('tgtName' + tgtNum).value || 'T' + tgtNum;
+            const fieldIds = [
+                'tgtTime1_' + tgtNum, 'tgtBearing1_' + tgtNum, 'tgtRange1_' + tgtNum,
+                'tgtTime2_' + tgtNum, 'tgtBearing2_' + tgtNum, 'tgtRange2_' + tgtNum
+            ];
+            const failCalculation = (message) => {
+                setTargetRowValidation(div, tgtNum, message, fieldIds);
+                targetErrors.push(message);
+            };
 
-            // Parse observations
             const time1Str = document.getElementById('tgtTime1_' + tgtNum).value;
-            const bearing1 = parseFloat(document.getElementById('tgtBearing1_' + tgtNum).value) || 0;
-            const range1 = parseFloat(document.getElementById('tgtRange1_' + tgtNum).value) || 0;
+            const bearing1 = Number(document.getElementById('tgtBearing1_' + tgtNum).value);
+            const range1 = Number(document.getElementById('tgtRange1_' + tgtNum).value);
             const time2Str = document.getElementById('tgtTime2_' + tgtNum).value;
-            const bearing2 = parseFloat(document.getElementById('tgtBearing2_' + tgtNum).value) || 0;
-            const range2 = parseFloat(document.getElementById('tgtRange2_' + tgtNum).value) || 0;
-
-            if (range1 <= 0 || range2 <= 0) return;
+            const bearing2 = Number(document.getElementById('tgtBearing2_' + tgtNum).value);
+            const range2 = Number(document.getElementById('tgtRange2_' + tgtNum).value);
 
             const time1 = parseTime(time1Str);
             const time2 = parseTime(time2Str);
             let interval = time2 - time1;
-            if (interval < 0) interval += 24 * 60; // Observation pair may cross midnight.
-            if (interval <= 0) return;
+            if (interval < 0) interval += 24 * 60;
+            if (interval <= 0) {
+                failCalculation('T' + tgtNum + ': observation interval could not be calculated.');
+                return;
+            }
             const intervalHours = interval / 60;
 
-            // Convert bearings/ranges to Cartesian coordinates (Nm)
-            // O = 1st observation position
             const b1Rad = bearing1 * Math.PI / 180;
-            const ox = range1 * Math.sin(b1Rad);  // East
-            const oy = range1 * Math.cos(b1Rad);  // North
-
-            // A = 2nd observation position
+            const ox = range1 * Math.sin(b1Rad);
+            const oy = range1 * Math.cos(b1Rad);
             const b2Rad = bearing2 * Math.PI / 180;
             const ax = range2 * Math.sin(b2Rad);
             const ay = range2 * Math.cos(b2Rad);
 
-            // Relative motion vector (from O to A)
             const relDx = ax - ox;
             const relDy = ay - oy;
             const relDist = Math.sqrt(relDx * relDx + relDy * relDy);
-            const relSpeed = relDist / intervalHours; // Relative speed (kts)
-            if (!Number.isFinite(relSpeed) || relSpeed < 1e-9) return;
+            const relSpeed = relDist / intervalHours;
 
-            // Relative Motion Line (RML): line from O through A extended past center
-            // Parametric form: P = O + t * (A - O)
-            // Find closest point on line to center (0,0)
+            const ownDist = ownSpeed * intervalHours;
+            const ownRevRad = (ownCourse + 180) * Math.PI / 180;
+            const wx = ox + ownDist * Math.sin(ownRevRad);
+            const wy = oy + ownDist * Math.cos(ownRevRad);
 
-            // Line direction vector
-            const dx = ax - ox;
-            const dy = ay - oy;
-            const lineLenSq = dx * dx + dy * dy;
+            if (![ox, oy, ax, ay, relDist, relSpeed, ownDist, wx, wy].every(Number.isFinite)) {
+                failCalculation('T' + tgtNum + ': relative-motion calculation is not finite; this target is excluded.');
+                return;
+            }
 
-            // Projection of O onto line direction (to find closest point to origin)
-            // Closest point on infinite line: t = -(O · d) / (d · d)
-            const t = -(ox * dx + oy * dy) / lineLenSq;
+            if (relSpeed < 1e-9) {
+                const status = range2 < 1.0 ? 'DANGER' : range2 < 2.0 ? 'WARNING' : 'SAFE';
+                const statusColor = status === 'DANGER' ? 'negative' : status === 'WARNING' ? 'warning' : 'positive';
+                const noMotionTarget = {
+                    name, cpa: null, tcpa: null, range2, status, statusColor,
+                    ox, oy, ax, ay, wx, wy, cpaX: ax, cpaY: ay,
+                    relSpeed, tgtTrueCourse: null, tgtTrueSpeed: null, aspectSide: '—',
+                    bearing1, range1, bearing2, range2, draw: 'steady', interval,
+                    noRelativeMotion: true
+                };
+                targets.push(noMotionTarget);
 
-            // CPA point on RML
-            const cpaX = ox + t * dx;
-            const cpaY = oy + t * dy;
+                if (status !== 'SAFE') {
+                    const candidate = { name, status, range2, tgtNum, reason: 'no-relative-motion', tcpa: null, secondObservationTime: time2Str };
+                    if (isHigherPriorityCurrentContact(candidate, currentContactAlert)) currentContactAlert = candidate;
+                }
+
+                const row = document.createElement('tr');
+                row.innerHTML =
+                    '<td data-label="Target"><strong>' + escapeHtml(name) + '</strong></td>' +
+                    '<td data-label="CPA">Indeterminate</td>' +
+                    '<td data-label="TCPA">Indeterminate</td>' +
+                    '<td data-label="Range (2nd obs)">' + range2.toFixed(2) + ' Nm</td>' +
+                    '<td data-label="Course / speed">—</td>' +
+                    '<td data-label="Aspect">—</td>' +
+                    '<td data-label="Status"><span style="color:var(--' +
+                    (statusColor === 'negative' ? 'danger-color' : statusColor === 'warning' ? 'warning-color' : 'success-color') +
+                    '); font-weight:700;">' + status + '</span></td>';
+                tbody.appendChild(row);
+                return;
+            }
+
+            const lineLenSq = relDx * relDx + relDy * relDy;
+            if (!Number.isFinite(lineLenSq) || lineLenSq <= 0) {
+                failCalculation('T' + tgtNum + ': relative-motion calculation is not finite; this target is excluded.');
+                return;
+            }
+
+            const t = -(ox * relDx + oy * relDy) / lineLenSq;
+            const cpaX = ox + t * relDx;
+            const cpaY = oy + t * relDy;
             const cpa = Math.sqrt(cpaX * cpaX + cpaY * cpaY);
-
-            // TCPA calculation
-            // Distance from O to CPA along RML
-            const distOtoCPA = Math.sqrt((cpaX - ox) * (cpaX - ox) + (cpaY - oy) * (cpaY - oy));
-            const tcpaHours = t * intervalHours; // Signed: negative means CPA is already past.
-            const tcpaMins = tcpaHours * 60;
-
-            // CPA bearing (from own ship to CPA point)
+            const rawTcpaMins = (t - 1) * intervalHours * 60;
+            const tcpaMins = Math.abs(rawTcpaMins) < 1e-6 ? 0 : rawTcpaMins;
             const cpaBearing = normalizeAngle(Math.atan2(cpaX, cpaY) * 180 / Math.PI);
 
-            // Determine if target is drawing forward or aft
+            const tgtTrueDx = ax - wx;
+            const tgtTrueDy = ay - wy;
+            const tgtTrueDist = Math.sqrt(tgtTrueDx * tgtTrueDx + tgtTrueDy * tgtTrueDy);
+            const tgtTrueSpeed = tgtTrueDist / intervalHours;
+            const tgtTrueCourse = normalizeAngle(Math.atan2(tgtTrueDx, tgtTrueDy) * 180 / Math.PI);
+            const aspect = normalizeAngle(tgtTrueCourse - cpaBearing + 180);
+            const aspectSide = aspect > 180 ? 'R' + (360 - aspect).toFixed(0) : 'G' + aspect.toFixed(0);
+
+            if (![t, cpaX, cpaY, cpa, rawTcpaMins, cpaBearing, tgtTrueDist, tgtTrueSpeed, tgtTrueCourse, aspect].every(Number.isFinite)) {
+                failCalculation('T' + tgtNum + ': relative-motion calculation is not finite; this target is excluded.');
+                return;
+            }
+
             const bearingChange = normalizeAngle(bearing2 - bearing1);
             let draw = 'steady';
             if (bearingChange > 5 && bearingChange < 180) draw = 'fwd';
             else if (bearingChange > 180 && bearingChange < 355) draw = 'aft';
 
-            // Determine status
-            let status = 'SAFE';
-            let statusColor = 'positive';
-            if (cpa < 1.0 && tcpaMins > 0 && tcpaMins < 30) {
-                status = 'DANGER';
-                statusColor = 'negative';
-            } else if (cpa < 2.0 && tcpaMins > 0 && tcpaMins < 60) {
-                status = 'WARNING';
-                statusColor = 'warning';
+            const proximityStatus = range2 < 1.0 ? 'DANGER' : range2 < 2.0 ? 'WARNING' : 'SAFE';
+            let futureStatus = 'SAFE';
+            if (tcpaMins > 0) {
+                if (cpa < 1.0 && tcpaMins < 30) futureStatus = 'DANGER';
+                else if (cpa < 2.0 && tcpaMins < 60) futureStatus = 'WARNING';
+            }
+            const severityRank = { SAFE: 0, WARNING: 1, DANGER: 2 };
+            const status = severityRank[proximityStatus] >= severityRank[futureStatus] ? proximityStatus : futureStatus;
+            const statusColor = status === 'DANGER' ? 'negative' : status === 'WARNING' ? 'warning' : 'positive';
+
+            if (proximityStatus !== 'SAFE') {
+                const candidate = {
+                    name, status: proximityStatus, range2, tgtNum, tcpa: tcpaMins,
+                    secondObservationTime: time2Str,
+                    reason: tcpaMins > 0 ? 'close-range' : tcpaMins === 0 ? 'at-cpa' : 'past-cpa'
+                };
+                if (isHigherPriorityCurrentContact(candidate, currentContactAlert)) currentContactAlert = candidate;
             }
 
-            // Calculate target's true course and speed using OAW triangle
-            // Own ship vector: from W to O (reverse of course, distance = ownSpeed * interval)
-            const ownDist = ownSpeed * intervalHours;
-            const ownRevRad = (ownCourse + 180) * Math.PI / 180;
-            const wx = ox + ownDist * Math.sin(ownRevRad); // W position
-            const wy = oy + ownDist * Math.cos(ownRevRad);
-
-            // Target true vector: from W to A
-            const tgtTrueDx = ax - wx;
-            const tgtTrueDy = ay - wy;
-            const tgtTrueDist = Math.sqrt(tgtTrueDx * tgtTrueDx + tgtTrueDy * tgtTrueDy);
-            const tgtTrueSpeed = tgtTrueDist / intervalHours;
-            let tgtTrueCourse = Math.atan2(tgtTrueDx, tgtTrueDy) * 180 / Math.PI;
-            tgtTrueCourse = normalizeAngle(tgtTrueCourse);
-
-            // Aspect (angle between target's heading and bearing to own ship)
-            const aspect = normalizeAngle(tgtTrueCourse - cpaBearing + 180);
-            const aspectSide = aspect > 180 ? 'R' + (360 - aspect).toFixed(0) : 'G' + aspect.toFixed(0);
-
-            // Track critical target
-            if (tcpaMins > 0 && tcpaMins < minCPA && cpa < minCPA) {
-                minCPA = cpa;
-                criticalTarget = { name, cpa, tcpa: tcpaMins, status, tgtNum };
+            if (tcpaMins > 0 && futureStatus !== 'SAFE') {
+                const candidate = { name, cpa, tcpa: tcpaMins, status: futureStatus, tgtNum, secondObservationTime: time2Str };
+                if (isHigherPriorityTarget(candidate, criticalTarget)) criticalTarget = candidate;
             }
 
             targets.push({
-                name, cpa, tcpa: tcpaMins, cpaBearing, status, statusColor,
+                name, cpa, tcpa: tcpaMins, range2, cpaBearing, status, statusColor,
                 ox, oy, ax, ay, wx, wy, cpaX, cpaY,
                 relSpeed, tgtTrueCourse, tgtTrueSpeed, aspectSide,
                 bearing1, range1, bearing2, range2, draw, interval
             });
 
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td data-label="Target"><strong>${escapeHtml(name)}</strong></td>
-                <td data-label="CPA">${cpa.toFixed(2)} Nm</td>
-                <td data-label="TCPA">${tcpaMins > 0 ? tcpaMins.toFixed(1) + ' min' : '---'}</td>
-                <td data-label="Course / speed">${tgtTrueCourse.toFixed(0)}° / ${tgtTrueSpeed.toFixed(1)} kts</td>
-                <td data-label="Aspect">${aspectSide}</td>
-                <td data-label="Status"><span style="color:var(--${statusColor === 'negative' ? 'danger-color' : statusColor === 'warning' ? 'warning-color' : 'success-color'}); font-weight:700;">${status}</span></td>
-            `;
-            tbody.appendChild(tr);
+            const tcpaLabel = tcpaMins > 0
+                ? tcpaMins.toFixed(1) + ' min after 2nd observation'
+                : tcpaMins < 0
+                    ? 'CPA passed ' + Math.abs(tcpaMins).toFixed(1) + ' min before 2nd observation'
+                    : 'At 2nd observation';
+            const row = document.createElement('tr');
+            row.innerHTML =
+                '<td data-label="Target"><strong>' + escapeHtml(name) + '</strong></td>' +
+                '<td data-label="CPA">' + cpa.toFixed(2) + ' Nm</td>' +
+                '<td data-label="TCPA">' + tcpaLabel + '</td>' +
+                '<td data-label="Range (2nd obs)">' + range2.toFixed(2) + ' Nm</td>' +
+                '<td data-label="Course / speed">' + tgtTrueCourse.toFixed(0) + '° / ' + tgtTrueSpeed.toFixed(1) + ' kts</td>' +
+                '<td data-label="Aspect">' + aspectSide + '</td>' +
+                '<td data-label="Status"><span style="color:var(--' +
+                (statusColor === 'negative' ? 'danger-color' : statusColor === 'warning' ? 'warning-color' : 'success-color') +
+                '); font-weight:700;">' + status + '</span></td>';
+            tbody.appendChild(row);
         });
 
-        // Show maneuvering recommendation
-        if (criticalTarget && criticalTarget.status !== 'SAFE') {
-            maneuverCard.style.display = 'block';
-            let rec = `<strong>Critical Target:</strong> ${escapeHtml(criticalTarget.name)}<br>`;
-            rec += `CPA: ${criticalTarget.cpa.toFixed(2)} Nm in ${criticalTarget.tcpa.toFixed(1)} min<br><br>`;
+        if (targetErrors.length) {
+            const excludedLabel = targetErrors.length === 1 ? 'target' : 'targets';
+            notice.textContent = 'Assessment excludes ' + targetErrors.length + ' incomplete, invalid, or uncalculable ' + excludedLabel + '. See the affected target rows for details.';
+        }
+        if (liveRegion) liveRegion.textContent = targetErrors.join(' ');
 
-            if (criticalTarget.cpa < 1.0) {
-                rec += `<strong style="color:var(--danger-color);">ACTION REQUIRED (COLREGs Rule 16):</strong><br>`;
-                rec += `• Alter course to starboard<br>`;
-                rec += `• Or reduce speed to increase CPA<br>`;
-                rec += `• Monitor target for course changes`;
+        const riskSections = [];
+        const riskAnnouncementParts = [];
+        if (currentContactAlert) {
+            riskAnnouncementParts.push(
+                'Current close contact ' + currentContactAlert.name + ': ' + currentContactAlert.status +
+                ', current range ' + currentContactAlert.range2.toFixed(2) + ' Nm at ' + currentContactAlert.secondObservationTime
+            );
+            const isDanger = currentContactAlert.status === 'DANGER';
+            const alertLabel = isDanger ? 'DANGER — urgent assessment required' : 'WARNING — monitor closely';
+            const alertColor = isDanger ? 'danger-color' : 'warning-color';
+            let rec = '<strong>Current close contact:</strong> ' + escapeHtml(currentContactAlert.name) + '<br>';
+            rec += 'Current range at second observation: ' + currentContactAlert.range2.toFixed(2) + ' Nm<br>';
+            rec += '<strong style="color:var(--' + alertColor + ');">' + alertLabel + '</strong><br>';
+            if (currentContactAlert.reason === 'no-relative-motion') {
+                rec += 'No measurable relative motion; TCPA is indeterminate.';
+            } else if (currentContactAlert.reason === 'close-range') {
+                rec += 'Observed separation is within the proximity alert threshold. Future CPA ranking is assessed separately.';
+            } else if (currentContactAlert.reason === 'at-cpa') {
+                rec += 'CPA occurs at the second observation at ' + currentContactAlert.secondObservationTime + '. This contact is excluded from future-encounter ranking.';
             } else {
-                rec += `<strong style="color:var(--warning-color);">Monitor closely:</strong><br>`;
-                rec += `• Stand by for maneuver<br>`;
-                rec += `• Confirm target data stable`;
+                rec += 'CPA passed ' + Math.abs(currentContactAlert.tcpa).toFixed(1) + ' min before the second observation at ' + currentContactAlert.secondObservationTime + '. This contact is excluded from future-encounter ranking.';
             }
-            maneuverContent.innerHTML = rec;
-        } else {
-            maneuverCard.style.display = 'none';
+            riskSections.push(rec);
         }
 
-        // Draw OAW triangle radar plot
+        if (criticalTarget && criticalTarget.status !== 'SAFE') {
+            riskAnnouncementParts.push(
+                'Future encounter ' + criticalTarget.name + ': ' + criticalTarget.status +
+                ', CPA ' + criticalTarget.cpa.toFixed(2) + ' Nm, TCPA ' + criticalTarget.tcpa.toFixed(1) +
+                ' min after second observation at ' + criticalTarget.secondObservationTime
+            );
+            const isDanger = criticalTarget.status === 'DANGER';
+            const alertLabel = isDanger ? 'DANGER — urgent assessment required' : 'WARNING — monitor closely';
+            const alertColor = isDanger ? 'danger-color' : 'warning-color';
+            let rec = '<strong>Future encounter:</strong> ' + escapeHtml(criticalTarget.name) + '<br>';
+            rec += 'CPA: ' + criticalTarget.cpa.toFixed(2) + ' Nm; TCPA ' + criticalTarget.tcpa.toFixed(1) + ' min after second observation at ' + criticalTarget.secondObservationTime + '.<br>';
+            rec += '<strong style="color:var(--' + alertColor + ');">' + alertLabel + '</strong><br>';
+            rec += 'Reassess target data and the encounter under applicable COLREGs and vessel procedures.<br>';
+            rec += 'This calculation does not determine give-way/stand-on status or prescribe a manoeuvre.';
+            riskSections.push(rec);
+        }
+
+        if (riskSections.length) {
+            maneuverCard.style.display = 'block';
+            maneuverContent.innerHTML = riskSections.join('<hr>');
+        } else {
+            maneuverCard.style.display = 'none';
+            maneuverContent.innerHTML = '';
+        }
+        const announcementKey = [
+            currentContactAlert ? 'current:' + currentContactAlert.tgtNum + ':' + currentContactAlert.status : '',
+            criticalTarget && criticalTarget.status !== 'SAFE' ? 'future:' + criticalTarget.tgtNum + ':' + criticalTarget.status : ''
+        ].filter(Boolean).join('|');
+        updateCpaRiskAnnouncement(riskAnnouncementParts.join('. '), announcementKey);
+
         drawOAWPlot(targets, ownCourse, ownSpeed);
     }
 
@@ -3028,6 +3223,13 @@
             ctx.moveTo(wx, wy);
             ctx.lineTo(ax, ay);
             ctx.stroke();
+
+            if (t.noRelativeMotion) {
+                ctx.fillStyle = color;
+                ctx.font = '9px Segoe UI';
+                ctx.fillText('No relative motion', ax + 8, ay + 12);
+                return;
+            }
 
             // OA = relative motion line (apparent path)
             ctx.strokeStyle = '#e0b66d';
