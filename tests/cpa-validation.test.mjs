@@ -287,6 +287,23 @@ test('CPA retains close contacts with no measurable relative motion', () => {
   assert.equal(ctx.plot.targets[0].noRelativeMotion, true);
 });
 
+test('CPA accepts zero range as a valid immediate close-contact observation', () => {
+  const ctx = makeCPAContext({
+    ownSpeed: '0',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '90',
+    tgtRange1_1: '0',
+    tgtTime2_1: '0915',
+    tgtBearing2_1: '90',
+    tgtRange2_1: '0'
+  });
+  ctx.calculateCPA();
+  assert.equal(ctx.rows.length, 1);
+  assert.match(ctx.rows[0].innerHTML, /0\.00 Nm/);
+  assert.match(ctx.rows[0].innerHTML, /DANGER/);
+  assert.match(ctx.elements.maneuverContent.innerHTML, /Current close contact/);
+});
+
 test('non-finite calculations flag only the affected target and preserve valid contacts', () => {
   const ctx = makeCPAContext({
     targetCount: 2,
