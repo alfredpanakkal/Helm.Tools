@@ -39,7 +39,7 @@
             --accent-light: #9fc7b8;
             --accent-dark: #2f6b4f;
             --border-color: #343d39;
-            --input-border: #4b5851;
+            --input-border: #66766d;
             --input-bg: #18211d;
             --header-bg: #161c1a;
             --header-text: #f2f5f2;
@@ -67,7 +67,7 @@
             --accent-light: #2f6b4f;
             --accent-dark: #24543d;
             --border-color: #e1e1de;
-            --input-border: #c9d0c9;
+            --input-border: #8b958e;
             --input-bg: #ffffff;
             --header-bg: #fafaf7;
             --header-text: #1d211e;
@@ -319,7 +319,7 @@
         }
 
         input:focus, select:focus {
-            border-color: var(--accent-color);
+            border-color: var(--accent-light);
             box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2);
         }
 
@@ -1076,7 +1076,7 @@
                 transition-duration: 0.01ms !important;
             }
         }
-    
+
         @media (max-width: 759px) {
             .table-wrap { overflow: visible; }
             .table-wrap table { width: 100%; min-width: 0; table-layout: fixed; white-space: normal; border-collapse: separate; border-spacing: 0; }
@@ -1089,7 +1089,15 @@
             .table-wrap tbody tr.total-row td { display: block; flex: 1 1 100px; }
             .table-wrap tbody tr.total-row td::before { display: none; }
         }
-    </style>
+
+        /* Minimum touch sizes for bridge use on phones. */
+        button { min-height: 48px; }
+        input:not([type="range"]), select, textarea { min-height: 48px; }
+        .back-btn, .btn-now, .nav-btn { min-width: 48px; }
+        .remove-row-btn { flex-basis: 48px; width: 48px; min-width: 48px; min-height: 48px; }
+        .wind-details-toggle { width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
+        .input-row > div { min-width: 0; }
+</style>
 </head>
 <body>
 
@@ -1758,6 +1766,17 @@
 </div>
 
 <script>
+    function escapeHtml(value) {
+        const replacements = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        };
+        return String(value).replace(/[&<>"']/g, character => replacements[character]);
+    }
+
     function bindFieldLabels(root = document) {
         root.querySelectorAll('label:not([for])').forEach(label => {
             const next = label.nextElementSibling;
@@ -2315,7 +2334,7 @@
                 <span class="dynamic-row-badge">WP${wpNum}</span>
                 <div class="dynamic-name-field">
                     <label for="wpName${wpNum}">Waypoint name</label>
-                    <input type="text" id="wpName${wpNum}" value="${wpName}" placeholder="Waypoint name" oninput="calculateWaypointETA()">
+                    <input type="text" id="wpName${wpNum}" value="${escapeHtml(wpName)}" placeholder="Waypoint name" oninput="calculateWaypointETA()">
                 </div>
                 <button class="remove-row-btn" type="button" aria-label="Remove waypoint WP${wpNum}" onclick="removeWaypoint(${wpNum})">&#10005;</button>
             </div>
@@ -2443,7 +2462,7 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td data-label="Waypoint"><strong>${name}</strong></td>
+                <td data-label="Waypoint"><strong>${escapeHtml(name)}</strong></td>
                 <td data-label="Distance">${dist.toFixed(1)} Nm</td>
                 <td data-label="Speed">${speed.toFixed(1)} kts</td>
                 <td data-label="ETA"><strong>${etaString}</strong></td>
@@ -2536,7 +2555,7 @@
                 <span class="dynamic-row-badge">T${tgtNum}</span>
                 <div class="dynamic-name-field">
                     <label for="tgtName${tgtNum}">Target name</label>
-                    <input type="text" id="tgtName${tgtNum}" value="${tgtName}" placeholder="Target name" oninput="calculateCPA()">
+                    <input type="text" id="tgtName${tgtNum}" value="${escapeHtml(tgtName)}" placeholder="Target name" oninput="calculateCPA()">
                 </div>
                 <button class="remove-row-btn" type="button" aria-label="Remove target T${tgtNum}" onclick="removeTarget(${tgtNum})">&#10005;</button>
             </div>
@@ -2544,7 +2563,7 @@
             <div class="input-row" style="margin-bottom:12px;">
                 <div>
                     <label>Time</label>
-                    <input type="text" id="tgtTime1_${tgtNum}" value="${t1}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
+                    <input type="text" inputmode="numeric" id="tgtTime1_${tgtNum}" value="${t1}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Bearing (°)</label>
@@ -2559,7 +2578,7 @@
             <div class="input-row">
                 <div>
                     <label>Time</label>
-                    <input type="text" id="tgtTime2_${tgtNum}" value="${t2}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
+                    <input type="text" inputmode="numeric" id="tgtTime2_${tgtNum}" value="${t2}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Bearing (°)</label>
@@ -2814,7 +2833,7 @@
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td data-label="Target"><strong>${name}</strong></td>
+                <td data-label="Target"><strong>${escapeHtml(name)}</strong></td>
                 <td data-label="CPA">${cpa.toFixed(2)} Nm</td>
                 <td data-label="TCPA">${tcpaMins > 0 ? tcpaMins.toFixed(1) + ' min' : '---'}</td>
                 <td data-label="Course / speed">${tgtTrueCourse.toFixed(0)}° / ${tgtTrueSpeed.toFixed(1)} kts</td>
@@ -2827,7 +2846,7 @@
         // Show maneuvering recommendation
         if (criticalTarget && criticalTarget.status !== 'SAFE') {
             maneuverCard.style.display = 'block';
-            let rec = `<strong>Critical Target:</strong> ${criticalTarget.name}<br>`;
+            let rec = `<strong>Critical Target:</strong> ${escapeHtml(criticalTarget.name)}<br>`;
             rec += `CPA: ${criticalTarget.cpa.toFixed(2)} Nm in ${criticalTarget.tcpa.toFixed(1)} min<br><br>`;
 
             if (criticalTarget.cpa < 1.0) {
@@ -2876,7 +2895,7 @@
         ctx.translate(cx, cy);
 
         // Draw range rings
-        const rings = maxRange <= 6 ? [1, 2, 3, 4, 5, 6] : 
+        const rings = maxRange <= 6 ? [1, 2, 3, 4, 5, 6] :
                       maxRange <= 12 ? [3, 6, 9, 12] : [6, 12, 18, 24];
 
         ctx.strokeStyle = '#444';

@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - build/integration
+      - 'phase/**'
   push:
     branches:
       - build/integration

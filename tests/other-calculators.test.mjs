@@ -129,3 +129,41 @@ test('Wind accepts course 000 and zero wind speeds', () => {
   assert.equal(elements.windNotice.textContent, '');
   assert.equal(elements.resultWindSpeed.textContent, '0.00 kts');
 });
+
+test('Speed baseline output remains 10.15 knots', () => {
+  const { elements, sandbox } = contextFor({
+    speedDistance: '1340', speedDays: '5', speedHours: '12', speedMinutes: '0',
+    speedResult: '', speedNotice: ''
+  });
+  vm.runInNewContext(extractFunction('calculateSpeed'), sandbox);
+  sandbox.calculateSpeed();
+  assert.match(elements.speedResult.innerHTML, /10\.15/);
+});
+
+test('Interpolation baseline output remains 1.000000', () => {
+  const { elements, sandbox } = contextFor({
+    precisionSlider: '6', refType: 'number', valueType: 'number',
+    refInitial: '1', refFinal: '2', valInitial: '2', valFinal: '4', refValue: '0.5',
+    interpResult: '', interpResultTime: '', interpNotice: ''
+  }, {
+    getRefInitial() { return Number(elements.refInitial.value); },
+    getRefFinal() { return Number(elements.refFinal.value); },
+    getValInitial() { return Number(elements.valInitial.value); },
+    getValFinal() { return Number(elements.valFinal.value); },
+    getRefValue() { return Number(elements.refValue.value); },
+    formatResult(value) { return value.toFixed(6); }
+  });
+  vm.runInNewContext(extractFunction('calculateInterpolation'), sandbox);
+  sandbox.calculateInterpolation();
+  assert.equal(elements.interpResult.textContent, '1.000000');
+});
+
+test('Anchorage baseline with zero shackles remains 234.8m / 1.27 cables', () => {
+  const { elements, sandbox } = contextFor({
+    shipLength: '234.8', shackles: '0', swingMeters: '', swingCables: '', anchorageNotice: ''
+  }, { SHACKLE_LENGTH_METERS: 27.5, CABLE_LENGTH_METERS: 185.2 });
+  vm.runInNewContext(extractFunction('calculateAnchorage'), sandbox);
+  sandbox.calculateAnchorage();
+  assert.equal(elements.swingMeters.textContent, '234.8');
+  assert.equal(elements.swingCables.textContent, '1.27');
+});
