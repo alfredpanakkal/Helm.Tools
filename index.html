@@ -1076,7 +1076,7 @@
                 transition-duration: 0.01ms !important;
             }
         }
-    
+
         @media (max-width: 759px) {
             .table-wrap { overflow: visible; }
             .table-wrap table { width: 100%; min-width: 0; table-layout: fixed; white-space: normal; border-collapse: separate; border-spacing: 0; }
@@ -1089,7 +1089,7 @@
             .table-wrap tbody tr.total-row td { display: block; flex: 1 1 100px; }
             .table-wrap tbody tr.total-row td::before { display: none; }
         }
-    
+
         /* Minimum touch sizes for bridge use on phones. */
         button { min-height: 48px; }
         input:not([type="range"]), select, textarea { min-height: 48px; }
@@ -2884,7 +2884,7 @@
         ctx.translate(cx, cy);
 
         // Draw range rings
-        const rings = maxRange <= 6 ? [1, 2, 3, 4, 5, 6] : 
+        const rings = maxRange <= 6 ? [1, 2, 3, 4, 5, 6] :
                       maxRange <= 12 ? [3, 6, 9, 12] : [6, 12, 18, 24];
 
         ctx.strokeStyle = '#444';
