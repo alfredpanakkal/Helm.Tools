@@ -52,3 +52,14 @@ test('input borders meet 3:1 non-text contrast in both themes', () => {
   assert.ok(contrast(cssVariable(dark, 'text-muted'), cssVariable(dark, 'bg-card')) >= 4.5);
   assert.ok(contrast(cssVariable(light, 'text-muted'), cssVariable(light, 'bg-card')) >= 4.5);
 });
+
+test('HHMM uses a numeric mobile keypad and timezone fields accept signed quarter-hour values', () => {
+  assert.match(html, /inputmode="numeric" id="tgtTime1_\$\{tgtNum\}"/);
+  assert.match(html, /inputmode="numeric" id="tgtTime2_\$\{tgtNum\}"/);
+  for (const id of ['etaLocalTz', 'etaArrivalTz', 'wpLocalTz', 'wpArrivalTz']) {
+    const tag = html.match(new RegExp(`<input\\b(?=[^>]*\\bid="${id}")[^>]*>`));
+    assert.ok(tag, `timezone input ${id} exists`);
+    assert.match(tag[0], /min="-12"/);
+    assert.match(tag[0], /step="0\.25"/);
+  }
+});
