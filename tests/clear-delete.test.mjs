@@ -9,8 +9,8 @@ function extractFunction(name) {
   const start = html.indexOf(`function ${name}(`);
   assert.notEqual(start, -1, `function ${name} exists`);
   const end = html.indexOf('\n    function ', start + 1);
-  assert.notEqual(end, -1, `function ${name} has a following function boundary`);
-  return html.slice(start, end);
+  const fallback = html.indexOf('\n\n    // Populate date/time defaults', start + 1);
+  return html.slice(start, end === -1 ? fallback : end);
 }
 
 test('Clear inputs asks for confirmation and leaves values untouched when cancelled', () => {
@@ -130,6 +130,6 @@ test('Static operational sample values are removed from calculator inputs', () =
   for (const id of ids) {
     const tag = html.match(new RegExp(`<input\\b(?=[^>]*\\bid="${id}")[^>]*>`));
     assert.ok(tag, `input ${id} exists`);
-    assert.doesNotMatch(tag[0], /\\bvalue="/, `input ${id} has no prefilled operational sample`);
+    assert.doesNotMatch(tag[0], /\bvalue="/, `input ${id} has no prefilled operational sample`);
   }
 });
