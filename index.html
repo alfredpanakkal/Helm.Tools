@@ -1897,27 +1897,23 @@
         return `UTC${sign}${hours}:${minutes}`;
     }
 
-    function calculateETA() {
-        const dateInput = document.getElementById('etaCurrentDate').value;
-        if (!dateInput) return;
-
-        const [yyyy, mo, dd, hh, mi] = dateInput.split(/[-T:]/);
-        const baseTimestamp = Date.UTC(yyyy, mo - 1, dd, hh, mi);
-
-        const localTzRaw = document.getElementById('etaLocalTz').value.trim();
-        const arrivalTzRaw = document.getElementById('etaArrivalTz').value.trim();
-        const localTz = Number(localTzRaw);
-        const arrivalTz = Number(arrivalTzRaw);
-        const distance = parseFloat(document.getElementById('etaDistance').value) || 0;
-        const minSpeed = parseFloat(document.getElementById('etaMinSpeed').value) || 0;
-        const maxSpeed = parseFloat(document.getElementById('etaMaxSpeed').value) || 0;
-        const interval = parseFloat(document.getElementById('etaInterval').value) || 1;
-
+funcfunction calculateETA() {
         const tbody = document.getElementById('etaResultsBody');
         tbody.innerHTML = '';
         const notice = document.getElementById('etaNotice');
         notice.textContent = '';
 
+        const dateInput = document.getElementById('etaCurrentDate').value;
+        const baseTimestamp = parseDateTimeInput(dateInput);
+        if (baseTimestamp === null) {
+            notice.textContent = dateInput ? 'Enter a valid current date and time.' : 'Enter current date and time.';
+            return;
+        }
+
+        const localTzRaw = document.getElementById('etaLocalTz').value.trim();
+        const arrivalTzRaw = document.getElementById('etaArrivalTz').value.trim();
+        const localTz = Number(localTzRaw);
+        const arrivalTz = Number(arrivalTzRaw);
         if (!isValidUtcOffset(localTzRaw === '' ? NaN : localTz)) {
             notice.textContent = 'Enter a valid local UTC offset in 15-minute increments.';
             return;
@@ -1927,21 +1923,59 @@
             return;
         }
 
-        if (distance > 0 && minSpeed > 0 && maxSpeed >= minSpeed && interval > 0) {
-            for (let speed = minSpeed; speed <= maxSpeed + 0.001; speed += interval) {
-                const totalHours = distance / speed;
-                const days = Math.floor(totalHours / 24);
-                const remainingHours = totalHours % 24;
-                const hrs = Math.floor(remainingHours);
-                const mins = Math.round((remainingHours - hrs) * 60);
-                const steamingTimeString = `${days} d, ${hrs} h, ${mins} m`;
+        const distanceRaw = document.getElementById('etaDistance').value.trim();
+        const minSpeedRaw = document.getElementById('etaMinSpeed').value.trim();
+        const maxSpeedRaw = document.getElementById('etaMaxSpeed').value.trim();
+        const intervalRaw = document.getElementById('etaInterval').value.trim();
+        const distance = Number(distanceRaw);
+        const minSpeed = Number(minSpeedRaw);
+        const maxSpeed = Number(maxSpeedRaw);
+        const interval = Number(intervalRaw);
 
-                const totalMs = totalHours * 3600000;
-                const tzOffsetMs = (arrivalTz - localTz) * 3600000;
-                const etaTimestamp = baseTimestamp + tzOffsetMs + totalMs;
-                const etaDate = new Date(etaTimestamp);
+        if (distanceRaw === '' || !Number.isFinite(distance) || distance <= 0) {
+            notice.textContent = 'Enter a distance greater than zero.';
+            return;
+        }
+        if (minSpeedRaw === '' || !Number.isFinite(minSpeed) || minSpeed <= 0) {
+            notice.textContent = 'Enter a minimum speed greater than zero.';
+            return;
+        }
+        if (maxSpeedRaw === '' || !Number.isFinite(maxSpeed) || maxSpeed <= 0 || maxSpeed < minSpeed) {
+            notice.textContent = 'Enter a maximum speed equal to or greater than the minimum speed.';
+            return;
+        }
+        if (intervalRaw === '' || !Number.isFinite(interval) || interval <= 0) {
+            notice.textContent = 'Enter a speed interval greater than zero.';
+            return;
+        }
 
-                const e_hh = String(etaDate.getUTCHours()).padStart(2, '0');
+        for (let speed = minSpeed; speed <= maxSpeed + 0.001; speed += interval) {
+            const totalHours = distance / speed;
+            const duration = getRoundedDurationParts(totalHours);
+            const steamingTimeString = `${duration.days} d, ${duration.hrs} h, ${duration.mins} m`;
+
+            const totalMs = totalHours * 3600000;
+            const tzOffsetMs = (arrivalTz - localTz) * 3600000;
+            const etaTimestamp = baseTimestamp + tzOffsetMs + totalMs;
+            const etaDate = new Date(etaTimestamp);
+
+            const e_hh = String(etaDate.getUTCHours()).padStart(2, '0');
+            const e_mm = String(etaDate.getUTCMinutes()).padStart(2, '0');
+            const e_dd = String(etaDate.getUTCDate()).padStart(2, '0');
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const e_mon = months[etaDate.getUTCMonth()];
+            const e_yyyy = etaDate.getUTCFullYear();
+            const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy} ${formatUtcOffset(arrivalTz)}`;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td data-label="Speed">${speed.toFixed(2)} kts</td>
+                <td data-label="ETA">${etaString}</td>
+                <td data-label="Steaming time">${steamingTimeString}</td>
+            `;
+            tbody.appendChild(tr);
+        }
+    };
                 const e_mm = String(etaDate.getUTCMinutes()).padStart(2, '0');
                 const e_dd = String(etaDate.getUTCDate()).padStart(2, '0');
                 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -2229,23 +2263,22 @@
     }
 
     function calculateWaypointETA() {
-        const dateInput = document.getElementById('wpCurrentDate').value;
-        if (!dateInput) return;
-
-        const [yyyy, mo, dd, hh, mi] = dateInput.split(/[-T:]/);
-        let currentTimestamp = Date.UTC(yyyy, mo - 1, dd, hh, mi);
-
-        const localTzRaw = document.getElementById('wpLocalTz').value.trim();
-        const arrivalTzRaw = document.getElementById('wpArrivalTz').value.trim();
-        const localTz = Number(localTzRaw);
-        const arrivalTz = Number(arrivalTzRaw);
-        const tzOffsetMs = (arrivalTz - localTz) * 3600000;
-
         const tbody = document.getElementById('wpResultsBody');
         tbody.innerHTML = '';
         const notice = document.getElementById('waypointNotice');
         notice.textContent = '';
 
+        const dateInput = document.getElementById('wpCurrentDate').value;
+        const baseTimestamp = parseDateTimeInput(dateInput);
+        if (baseTimestamp === null) {
+            notice.textContent = dateInput ? 'Enter a valid current date and time.' : 'Enter current date and time.';
+            return;
+        }
+
+        const localTzRaw = document.getElementById('wpLocalTz').value.trim();
+        const arrivalTzRaw = document.getElementById('wpArrivalTz').value.trim();
+        const localTz = Number(localTzRaw);
+        const arrivalTz = Number(arrivalTzRaw);
         if (!isValidUtcOffset(localTzRaw === '' ? NaN : localTz)) {
             notice.textContent = 'Enter a valid local UTC offset in 15-minute increments.';
             return;
@@ -2254,34 +2287,47 @@
             notice.textContent = 'Enter an arrival time zone in 15-minute increments.';
             return;
         }
+        const tzOffsetMs = (arrivalTz - localTz) * 3600000;
 
         const list = document.getElementById('waypointList');
         const waypoints = list.querySelectorAll('.input-group');
+        let validationError = '';
 
+        waypoints.forEach((wp, index) => {
+            if (validationError) return;
+            const wpNum = wp.id.replace('wp-', '');
+            const distRaw = document.getElementById('wpDist' + wpNum).value.trim();
+            const speedRaw = document.getElementById('wpSpeed' + wpNum).value.trim();
+            const dist = Number(distRaw);
+            const speed = Number(speedRaw);
+            if (distRaw === '' || !Number.isFinite(dist) || dist <= 0) {
+                validationError = `WP${wpNum}: enter a distance greater than zero.`;
+            } else if (speedRaw === '' || !Number.isFinite(speed) || speed <= 0) {
+                validationError = `WP${wpNum}: enter a speed greater than zero.`;
+            }
+        });
+
+        if (validationError) {
+            notice.textContent = validationError;
+            return;
+        }
+
+        let currentTimestamp = baseTimestamp;
         let totalDistance = 0;
         let totalHours = 0;
 
-        waypoints.forEach((wp, index) => {
+        waypoints.forEach((wp) => {
             const wpNum = wp.id.replace('wp-', '');
             const name = document.getElementById('wpName' + wpNum).value || 'WP ' + wpNum;
-            const dist = parseFloat(document.getElementById('wpDist' + wpNum).value) || 0;
-            const speed = parseFloat(document.getElementById('wpSpeed' + wpNum).value) || 0;
-
-            if (dist <= 0 || speed <= 0) return;
+            const dist = Number(document.getElementById('wpDist' + wpNum).value);
+            const speed = Number(document.getElementById('wpSpeed' + wpNum).value);
 
             totalDistance += dist;
-
-            // Calculate steaming time for this leg
             const legHours = dist / speed;
             totalHours += legHours;
+            const legDuration = getRoundedDurationParts(legHours);
+            const steamingTime = `${legDuration.days}d ${legDuration.hrs}h ${legDuration.mins}m`;
 
-            const days = Math.floor(legHours / 24);
-            const remainingHours = legHours % 24;
-            const hrs = Math.floor(remainingHours);
-            const mins = Math.round((remainingHours - hrs) * 60);
-            const steamingTime = `${days}d ${hrs}h ${mins}m`;
-
-            // Calculate ETA for this waypoint
             const legMs = legHours * 3600000;
             const etaTimestamp = currentTimestamp + tzOffsetMs + legMs;
             const etaDate = new Date(etaTimestamp);
@@ -2294,7 +2340,6 @@
             const e_yyyy = etaDate.getUTCFullYear();
             const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy} ${formatUtcOffset(arrivalTz)}`;
 
-            // Update current timestamp for next leg
             currentTimestamp += legMs;
 
             const tr = document.createElement('tr');
@@ -2308,24 +2353,18 @@
             tbody.appendChild(tr);
         });
 
-        // Add total row if there are waypoints
-        if (waypoints.length > 0 && totalDistance > 0) {
-            const totalDays = Math.floor(totalHours / 24);
-            const remHrs = totalHours % 24;
-            const tHrs = Math.floor(remHrs);
-            const tMins = Math.round((remHrs - tHrs) * 60);
-
+        if (waypoints.length > 0) {
+            const totalDuration = getRoundedDurationParts(totalHours);
             const tr = document.createElement('tr');
             tr.className = 'total-row';
             tr.innerHTML = `
                 <td colspan="2"><strong style="color:var(--accent-light);">Total</strong></td>
                 <td><strong style="color:var(--accent-light);">${totalDistance.toFixed(1)} Nm</strong></td>
-                <td colspan="2"><strong style="color:var(--accent-light);">${totalDays}d ${tHrs}h ${tMins}m</strong></td>
+                <td colspan="2"><strong style="color:var(--accent-light);">${totalDuration.days}d ${totalDuration.hrs}h ${totalDuration.mins}m</strong></td>
             `;
             tbody.appendChild(tr);
         }
     }
-
     // Waypoint inputs listener
     document.querySelectorAll('#waypointScreen input').forEach(input => {
         input.addEventListener('input', calculateWaypointETA);
