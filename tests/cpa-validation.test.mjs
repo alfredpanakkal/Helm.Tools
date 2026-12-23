@@ -321,7 +321,7 @@ test('CPA alerts on close current range even when future CPA is beyond the forec
   ctx.calculateCPA();
   assert.equal(ctx.rows.length, 1);
   assert.match(ctx.rows[0].innerHTML, /75\.0 min after 2nd observation/);
-  assert.match(ctx.rows[0].innerHTML, /0\\.50 Nm/);
+  assert.match(ctx.rows[0].innerHTML, /0\.50 Nm/);
   assert.match(ctx.rows[0].innerHTML, /DANGER/);
   assert.match(ctx.elements.maneuverContent.innerHTML, /Current close contact/);
   assert.doesNotMatch(ctx.elements.maneuverContent.innerHTML, /Future encounter/);

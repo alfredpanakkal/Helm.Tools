@@ -259,7 +259,7 @@ test('CPA keeps close at/past-CPA and zero-relative-motion contacts visible', as
     await page.locator('#tgtRange2_1').fill('0.5');
     rowText = await page.locator('#cpaResultsBody tr').nth(0).innerText();
     assert.match(rowText, /75\.0 min after 2nd observation/);
-    assert.match(rowText, /0\\.50 Nm/);
+    assert.match(rowText, /0\.50 Nm/);
     assert.match(rowText, /DANGER/);
     const riskText = await page.locator('#maneuverContent').innerText();
     assert.match(riskText, /Current close contact/);
