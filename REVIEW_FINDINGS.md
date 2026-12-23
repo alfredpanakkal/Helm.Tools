@@ -1,8 +1,8 @@
 # Helm.Tools — Review Findings
 
-**Review date:** 2026-12-23  
-**Reviewed ref:** phase/7-step-a-corrective-fixes  
-**Repository:** alfredpanakkal/Helm.Tools  
+**Review date:** 2026-12-23
+**Reviewed ref:** phase/7-step-a-corrective-fixes
+**Repository:** alfredpanakkal/Helm.Tools
 **Review type:** Whole-codebase self-review. This is not the required independent fresh-context review.
 
 ## Current findings
