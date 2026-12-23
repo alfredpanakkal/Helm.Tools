@@ -30,16 +30,24 @@ function makeCPAContext(overrides = {}) {
     tgtRange2_1: '9',
     ...inputOverrides
   };
-  const elements = Object.fromEntries(Object.entries(values).map(([id, value]) => {
+  const makeInput = (value = '') => {
     const attributes = {};
-    return [id, {
+    return {
       value,
       attributes,
       setAttribute(name, attributeValue) { attributes[name] = attributeValue; },
       removeAttribute(name) { delete attributes[name]; },
       getAttribute(name) { return attributes[name] ?? null; }
-    }];
-  }));
+    };
+  };
+  const elements = Object.fromEntries(Object.entries(values).map(([id, value]) => [id, makeInput(value)]));
+  for (let index = 1; index <= targetCount; index++) {
+    for (const prefix of ['tgtTime1_', 'tgtBearing1_', 'tgtRange1_', 'tgtTime2_', 'tgtBearing2_', 'tgtRange2_']) {
+      const id = prefix + index;
+      if (!elements[id]) elements[id] = makeInput('');
+    }
+    if (!elements['tgtName' + index]) elements['tgtName' + index] = makeInput('Target ' + index);
+  }
   elements.cpaResultsBody = {
     innerHTML: 'stale result',
     appendChild(row) { rows.push(row); }
