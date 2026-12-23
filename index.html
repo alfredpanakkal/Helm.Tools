@@ -3097,8 +3097,44 @@
     }
 
     function calculateWind() {
-        const shipCourse = parseFloat(document.getElementById('shipCourse').value) || 0;
-        const shipSpeed = parseFloat(document.getElementById('shipSpeed').value) || 0;
+        const notice = document.getElementById('windNotice');
+        notice.textContent = '';
+        const outputIds = ['resultWindDir', 'resultWindSpeed', 'resultWindForce', 'beaufortTerm', 'seaCondition', 'effectOnSea', 'effectOnLand'];
+        outputIds.forEach(id => { document.getElementById(id).textContent = '—'; });
+
+        const readRequired = (id, label, min, max = null) => {
+            const raw = document.getElementById(id).value.trim();
+            const value = Number(raw);
+            if (raw === '' || !Number.isFinite(value) || value < min || (max !== null && value > max)) {
+                notice.textContent = `Enter a valid ${label}${max !== null ? ` from ${min} to ${max}` : ` of ${min} or greater`}.`;
+                return null;
+            }
+            return value;
+        };
+
+        const shipCourse = readRequired('shipCourse', 'ship course', 0, 360);
+        if (shipCourse === null) { window._oatData = null; return; }
+        const shipSpeed = readRequired('shipSpeed', 'ship speed', 0);
+        if (shipSpeed === null) { window._oatData = null; return; }
+
+        let appDir = 0, appSpeed = 0, trueDir = 0, trueSpeed = 0;
+        if (windCalcMode === 'relToTrue') {
+            appDir = readRequired('appWindDir', 'apparent wind direction', 0, 360);
+            if (appDir === null) { window._oatData = null; return; }
+            appSpeed = readRequired('appWindSpeed', 'apparent wind speed', 0);
+            if (appSpeed === null) { window._oatData = null; return; }
+            const side = document.getElementById('appWindSide').value;
+            if (side !== 'port' && side !== 'starboard') {
+                notice.textContent = 'Select port or starboard for apparent wind side.';
+                window._oatData = null;
+                return;
+            }
+        } else {
+            trueDir = readRequired('trueWindInputDir', 'true wind direction', 0, 360);
+            if (trueDir === null) { window._oatData = null; return; }
+            trueSpeed = readRequired('trueWindInputSpeed', 'true wind speed', 0);
+            if (trueSpeed === null) { window._oatData = null; return; }
+        }
 
         // Ship movement vector TA (from T to A, i.e., ship's course and speed)
         // In OAT: TA vector points in direction of ship's travel
