@@ -30,7 +30,7 @@ Run the dependency-free regression suite with:
 
     node --test tests/*.test.mjs
 
-The optional Playwright dependency in package.json is used only for CI browser checks against an isolated preview Worker. It is not required by the application at runtime.
+Playwright and Wrangler are pinned development-only dependencies. Playwright runs browser checks; Wrangler creates Cloudflare Worker Previews from the repository's `wrangler.jsonc`. Neither is required by the application at runtime.
 
 ## Hosting
 
@@ -43,7 +43,9 @@ Production is served by the Cloudflare Worker helm-tools on tools.helmology.com 
     ├── favicon.svg                # Helmology mark
     ├── share.svg                  # Open Graph preview
     ├── _headers                   # Static-asset response headers
-    ├── package.json               # Dev-only Playwright dependency
+    ├── .assetsignore              # Allowlist of public static files
+    ├── wrangler.jsonc             # Cloudflare Worker Preview configuration
+    ├── package.json               # Pinned dev-only Playwright and Wrangler dependencies
     ├── browser-tests/             # Preview browser regression tests
     ├── tests/                     # Node built-in regression tests
     ├── PLAN.md                    # Approved implementation/release plan
