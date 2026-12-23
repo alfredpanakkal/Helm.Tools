@@ -2702,6 +2702,7 @@
                 let interval = time2 - time1;
                 if (interval < 0) interval += 24 * 60;
                 if (interval <= 0) validationError = `T${tgtNum}: observation times must be different.`;
+                else if (interval > 60) validationError = `T${tgtNum}: observation times must be no more than 60 minutes apart.`;
             }
         });
 
