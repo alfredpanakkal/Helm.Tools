@@ -1,8 +1,9 @@
 # Helm.Tools — Progress
 
 **Last updated:** 2026-12-24
-**Working branch:** phase/8-cpa-priority-review-fix
-**Integration base:** 937a138bdfe558ec25a041c877287774b31ae1a2
+**Working branch:** build/integration
+**Integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
+**PR #13 merge commit:** f3d3b4002504def965a594a84a6484e7e172f275
 **PR #13 verified head:** efeba209011a4e26f582cc6a763f68928794fcf9
 **Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
 **Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
@@ -19,36 +20,40 @@
 | 5. Clear/Delete | Done | Confirmation before clearing, empty initial calculator fields and Undo for removed waypoints/targets. |
 | 6. Mobile usability | Partial | All visible buttons pass the 48px browser threshold using a 49px CSS minimum; Starboard is fully visible at 360px. Real-phone keypad, minus/decimal, Clear, Undo and Share checks remain owner-device tests. |
 | Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
-| Whole-codebase review follow-up | Done in code; PR open | Fixed mixed-unit critical-target prioritisation and a zero-range validation mismatch. Latest PR-triggered CI run #51418545797 passed 65 static/regression tests and 5 browser tests; Cloudflare Preview build succeeded for the exact head. |
+| Whole-codebase review follow-up | Done in code; PR #13 merged | Fixed mixed-unit critical-target prioritisation and zero-range validation. PR #13 merged into integration as f3d3b4002504def965a594a84a6484e7e172f275. Integration run #51419348526 passed 65 regression tests and 5 browser tests. |
 | Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
-| Desktop browser verification | Done (CI) | PR-triggered run #51418545797 passed all 5 Playwright browser tests against the checked-out revision served locally. Responsive matrix covers seven calculators, four viewport widths and two themes. Cloudflare Preview deployed separately for the exact head; preview UI was not manually inspected in a connected browser session. |
+| Desktop browser verification | Done (CI) | Integration run #51419348526 passed all 5 Playwright browser tests against the checked-out integration revision served locally. Responsive matrix covers seven calculators, four viewport widths and two themes. Cloudflare Preview for the merged PR head succeeded separately; preview UI was not manually inspected in a connected browser session. |
 | Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
 | Independent review | Open | An @copilot independent review request is posted on PR #13; no independent review response has arrived. This assistant's review is not independent. |
 | Additional CPA review findings | Fixed in PR #13 | Mixed-unit risk ranking corrected. Zero-range target observations are now accepted as valid close-contact data; negative ranges remain rejected. Test-first regression confirmed the old behaviour failed before the fix. |
-| Phase PR reviews / merging | In progress | PRs #5–#12 are merged into build/integration. PR #13 includes integration as a merge parent and is 54 commits ahead / 0 behind. The latest code revision passed PR-triggered CI and Cloudflare Preview; a docs-only commit has since updated PROGRESS.md and REVIEW_FINDINGS.md, so its checks and mergeability are being revalidated. No review threads are open. |
-| Final PR / production release | Not started | build/integration is at 937a138bdfe558ec25a041c877287774b31ae1a2. main remains at baseline 45af9d4. No production deployment or production Worker change has occurred. |
+| Phase PR reviews / merging | Done | PRs #5–#13 are merged into build/integration. PR #13 used a merge commit; no force-push or history rewrite. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. |
+| Final PR / production release | In progress | build/integration is at f3d3b4002504def965a594a84a6484e7e172f275, 175 commits ahead / 0 behind main. main remains at 45af9d4944fdae264bdec4b612bbf4f5d966c283. Final PR to main is the next step; no production deployment or Worker change has occurred. |
 
 ## Verified test evidence
 
-Latest PR-triggered GitHub Actions run **#51418545797** completed successfully on head `efeba209011a4e26f582cc6a763f68928794fcf9`:
+Integration GitHub Actions run **#51419348526** completed successfully on merge commit `f3d3b4002504def965a594a84a6484e7e172f275`:
 - Static/regression tests: **65 passed, 0 failed**.
 - Browser regression tests: **5 passed, 0 failed**.
-- Browser tests served the exact checked-out revision locally; they did not navigate to the Cloudflare Preview URL.
+- Browser tests served the checked-out integration revision locally; they did not navigate to the Cloudflare Preview URL.
 - Responsive coverage: seven calculator screens × four viewport widths (360/390/768/1440px) × two themes.
 - CPA coverage includes second-observation TCPA, midnight rollover, reversed-time rejection, independent target validation, DANGER-over-WARNING prioritisation, deterministic ties, zero-range acceptance and negative-range rejection.
 - ETA coverage includes the 200-row boundary and suppression of partial output.
 
-Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51418545797
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51419348526
 
-The test-first zero-range regression was committed separately and failed as expected before the fix (63 passed, 1 failed): https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51418413633
+PR #13's current-head PR-triggered run **#51419007451** also passed 65 regression tests and 5 browser tests:
+https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51419007451
 
-Cloudflare Workers Preview build **succeeded** for the exact same head:
-- Commit: `efeba209011a4e26f582cc6a763f68928794fcf9`.
+The test-first zero-range regression was committed separately and failed as expected before the fix (63 passed, 1 failed):
+https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51418413633
+
+Cloudflare Workers Preview build succeeded for the PR #13 head:
+- Commit: `2b7bbed6729f36a0f283f63a6b8545330b28e090`.
 - Stable branch preview: https://phase-8-cpa-priority-review-fix-helm-tools.alfredpanakkal.workers.dev/
-- Unique deployment URL: https://9480faca-helm-tools.alfredpanakkal.workers.dev/
-- Build: `19347f42-4529-4768-be52-470164adaf0e`.
+- Unique deployment URL: https://5d97c51b-helm-tools.alfredpanakkal.workers.dev/
+- Build: `6a4e92f4-0e62-4111-a2aa-3aab3115fb41`.
 
-Integration baseline run #51360107064 passed 51 regression tests; its browser job was skipped by the older integration workflow. PR #13's current PR-triggered run is the authoritative green check for this revision.
+Integration is 175 commits ahead and 0 behind main. No production deployment has been performed.
 ## Cloudflare Worker Preview configuration — fixed
 
 The build failure was caused by the absence of a Wrangler configuration containing the required previews block. Fixed in the PR branches and merged into build/integration:
@@ -84,19 +89,17 @@ No calculation formulas were changed. The exactly-200 ETA fixture was corrected 
 
 ## Cloudflare Preview deployment
 
-The existing Cloudflare Workers build trigger successfully ran `npx wrangler preview` for the reconciled PR branch and the latest code fix. The current deployment is tied to commit `efeba209011a4e26f582cc6a763f68928794fcf9` and is isolated from production. No Cloudflare account build settings, production Worker, route, custom domain, DNS or secrets were changed.
+The existing Cloudflare Workers build trigger successfully ran `npx wrangler preview` for PR #13's current head `2b7bbed6729f36a0f283f63a6b8545330b28e090`. The preview is isolated from production. The branch preview URL and unique deployment URL are recorded in Verified test evidence. No Cloudflare account build settings, production Worker, route, custom domain, DNS or secrets were changed.
 
 ## Remaining release gates
 
-1. Re-run and pass PR-triggered CI and the Cloudflare Preview build on the latest docs-only PR head.
-2. Confirm PR #13 remains mergeable with `build/integration` as an ancestor and that no review threads are open.
-3. Merge PR #13 into build/integration using the existing merge history; do not squash or force-push.
-4. Re-run integration-wide tests after the merge and record the resulting integration SHA.
-5. Open the final PR from build/integration to main. Obtain an independent fresh-context code/security review; the @copilot request on PR #13 has not received a response, and this assistant's review is not independent.
-6. Owner tests on a real phone: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
-7. Record the current production Worker version and deployment ID for rollback before release.
-8. Only after independent review and device gates pass, merge the final PR, verify production deployment/logs and exercise the main live user flows.
-9. Remove the temporary preview Worker after verification.
+1. Open the final PR from build/integration to main; do not merge it yet.
+2. Obtain an independent fresh-context code/security review from a reviewer who did not author the changes. The @copilot review request on PR #13 has not received a response; this assistant's review is not independent. No dedicated `/code-review` or `/security-review` tool is available in this session.
+3. Owner tests on a real phone: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
+4. Review the complete integration-to-main PR, fix all Critical/Major findings and add regression tests; repeat verification.
+5. Confirm the production rollback baseline before release: deployment `aee4573a-958a-4457-9ea5-133a40d5e156`, Worker version `91ff71af-e4e0-4b05-897e-10b337878058` (last observed 2026-12-17 06:53:03 UTC). Recheck immediately before any release.
+6. Only after independent review and device gates pass, merge the final PR, verify production deployment/logs and exercise the main live user flows.
+7. Remove the temporary preview Worker after verification.
 
 **Release stop:** Do not merge to main or deploy while independent review and real-device gates remain open. Production has not been changed.
 

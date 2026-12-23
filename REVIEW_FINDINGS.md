@@ -1,7 +1,7 @@
 # Helm.Tools — Review Findings
 
 **Review date:** 2026-12-24
-**Reviewed ref:** phase/8-cpa-priority-review-fix (`efeba209011a4e26f582cc6a763f68928794fcf9`)
+**Reviewed ref:** build/integration (`f3d3b4002504def965a594a84a6484e7e172f275`)
 **Repository:** alfredpanakkal/Helm.Tools
 **Review type:** Whole-codebase self-review. This is not the required independent fresh-context review.
 
@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|
 | R-001 | Major | index.html:2363, 2491, 2584, 2863, 2876 | Waypoint/target names were interpolated into HTML sinks without escaping. | Added escapeHtml() and escaped names at each identified sink; security regression tests cover the sinks. | **Fixed** |
 | R-002 | Minor | Temporary preview deployment | No branch preview was initially available. | Created isolated helm-tools-preview-step-a Worker with a version-pinned URL; browser checks pass. No production route or Worker changed. | **Fixed** |
-| R-003 | Major | Review process | No independent fresh-context reviewer or /code-review /security-review tool is available here. | Posted an @copilot review request on PR #13; no independent response has arrived. | **Open — independent review required** |
+| R-003 | Major | Review process | No independent fresh-context reviewer or /code-review /security-review tool is available here. | Posted an @copilot review request on PR #13; no independent response has arrived. Dedicated review commands are not available in this session. | **Open — independent review required** |
 | R-004 | Minor | Repository tooling | No app build, lint or TypeScript configuration exists. | Kept the static app build-free; added only dev-only pinned Playwright for preview browser checks. | **Documented; no app build command applicable** |
 | R-005 | Major | index.html:2731 | A backwards same-day pair such as 0836→0830 could be interpreted as next-day rollover and produce a misleading result. | Apply midnight rollover, then reject gaps over the approved 60-minute maximum. Preserve 2358→0004. | **Fixed — run #89, regression and browser checks passed** |
 | R-006 | Major | index.html:2012–2016 | Tiny positive ETA intervals could create an unbounded row loop and freeze the browser. | Preflight the same stepping rule and reject row 201 before rendering partial results. | **Fixed — run #89, over-limit rejected and exactly 200 accepted** |
@@ -41,21 +41,23 @@
 
 ## Verification evidence
 
-Latest PR-triggered GitHub Actions run **#51418545797** completed successfully on head `efeba209011a4e26f582cc6a763f68928794fcf9`:
+Integration GitHub Actions run **#51419348526** completed successfully on merge commit `f3d3b4002504def965a594a84a6484e7e172f275`:
 - Static/regression tests: **65 passed, 0 failed**.
-- Browser regression tests: **5 passed, 0 failed** against the checked-out revision served locally.
+- Browser regression tests: **5 passed, 0 failed** against the checked-out integration revision served locally.
 - Browser coverage includes all seven calculator screens across four viewport widths and two themes, CPA second-observation TCPA, midnight/reversed-time cases, independent target validation, non-prescriptive risk summaries, zero-range acceptance and negative-range rejection.
 
-Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51418545797
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51419348526
+
+PR #13's current-head PR-triggered run #51419007451 also passed 65 static + 5 browser tests:
+https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51419007451
 
 The test-first zero-range regression failed before the fix (63 passed, 1 failed), proving the old validator excluded the valid zero-range contact:
 https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51418413633
 
-Cloudflare Preview build succeeded for the same reviewed head:
-- Commit: `efeba209011a4e26f582cc6a763f68928794fcf9`.
+Cloudflare Preview build succeeded for PR #13 head `2b7bbed6729f36a0f283f63a6b8545330b28e090`:
 - Stable URL: https://phase-8-cpa-priority-review-fix-helm-tools.alfredpanakkal.workers.dev/
-- Unique URL: https://9480faca-helm-tools.alfredpanakkal.workers.dev/
-- Build: `19347f42-4529-4768-be52-470164adaf0e`.
+- Unique URL: https://5d97c51b-helm-tools.alfredpanakkal.workers.dev/
+- Build: `6a4e92f4-0e62-4111-a2aa-3aab3115fb41`.
 
 No real-phone or iPhone Safari test has been performed. No production deployment or production log check has been performed. Independent fresh-context review remains open; the @copilot request on PR #13 has not received a review response.
 ## Phase PR review inventory
@@ -70,12 +72,12 @@ No real-phone or iPhone Safari test has been performed. No production deployment
 | #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Static + Cloudflare Preview checks passed; merged into integration |
 | #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. | Static + Cloudflare Preview checks passed; merged into integration |
 | #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes, escaping, and preview config. | 51 static + 3 browser tests passed; Cloudflare Preview passed; merged into integration |
-| #13 | CPA critical-target selection and review fixes | Corrected second-observation TCPA, status-led non-prescriptive risk card, per-target validation, deterministic priority ties, zero-range handling and regression fixtures. Branch history reconciled with a two-parent merge commit; no force-push. | Code head `efeba20`: PR-triggered run #51418545797 passed 65 static + 5 browser tests; Cloudflare Preview succeeded. Latest docs-only head is 54 ahead / 0 behind; its CI and mergeability are being revalidated. No review threads are open; independent review response remains outstanding. |
+| #13 | CPA critical-target selection and review fixes | Corrected second-observation TCPA, status-led non-prescriptive risk card, per-target validation, deterministic priority ties, zero-range handling and regression fixtures. Reconciled branch history with a two-parent merge commit; no force-push. | PR-triggered run #51419007451: 65 static + 5 browser tests passed. Cloudflare Preview succeeded for head `2b7bbed`. Merged into build/integration as `f3d3b40`; integration run #51419348526 passed 65 static + 5 browser tests. |
 
-PRs #5–#12 are merged into build/integration using merge commits. PR #13 remains open and targets build/integration. No independent fresh-context code/security review has been recorded; real-device verification is also outstanding.
+PRs #5–#13 are merged into build/integration using merge commits. No independent fresh-context code/security review has been recorded; real-device verification is also outstanding.
 
 ## Merge decision
 
-**Integration status:** PRs #5–#12 are merged. PR #13 includes `build/integration` as a parent and is 54 commits ahead / 0 behind. The code head passed PR-triggered checks (65 regression + 5 browser tests) and its exact-head Cloudflare Preview build succeeded. A docs-only update to PROGRESS.md and REVIEW_FINDINGS.md is now the PR head; re-run its CI and recheck GitHub mergeability before merging. No review threads are open.
+**Integration status:** PRs #5–#13 are merged into `build/integration`. The final PR #13 merge commit is `f3d3b4002504def965a594a84a6484e7e172f275`. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. The integration branch is 175 commits ahead / 0 behind main.
 
-**Main/production status:** Not cleared. Independent fresh-context review and real-device verification remain outstanding. Do not merge to main or deploy until these gates pass and no incorrect or misleading navigation result is open.
+**Main/production status:** Final integration-to-main PR is the next step. Do not merge to main or deploy until independent fresh-context review and real-device verification pass. The last observed production rollback baseline is deployment `aee4573a-958a-4457-9ea5-133a40d5e156`, Worker version `91ff71af-e4e0-4b05-897e-10b337878058` (2026-12-17 06:53:03 UTC); verify again before release.
