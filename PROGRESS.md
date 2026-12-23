@@ -19,7 +19,7 @@
 | Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
 | Whole-codebase review follow-up | Done in code; PR open | Found and fixed mixed-unit critical-target selection (`TCPA minutes` compared with `CPA nautical miles`). PR #13 prioritizes DANGER over WARNING over SAFE, then smaller CPA within a status; CPA/TCPA calculation formulas and thresholds are unchanged. Static CI run #96 passed. |
 | Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
-| Desktop browser verification | Done | GitHub Actions run #85 passed all 3 Playwright tests, including all 7 calculators at 360/390/768/1440px in Light and Bridge Dark (56 screen combinations), CPA rollover/rejection and ETA row-limit cases. |
+| Desktop browser verification | Done | GitHub Actions run #89 passed all 3 Playwright tests, including all 7 calculators at 360/390/768/1440px in Light and Bridge Dark (56 screen combinations), CPA rollover/rejection and ETA row-limit cases. |
 | Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
 | Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |
 | Additional CPA review finding | Fixed in PR #13 | Mixed-unit critical-target selection fixed; regression test added; static CI passed. |
@@ -38,7 +38,7 @@ GitHub Actions run #89 on PR #12 head `284a3cb513c739f9cb12eff2f3ee7e5d37e75aab`
 
 Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503
 
-The CI workflow caches Playwright browser binaries and runs browser checks only on the Step A PR, avoiding duplicate push/PR browser runs. The phase-6 base workflow was updated in PR #11 to include phase/** pull-request targets. PR #13 run #96 passed the static repository checks; its browser job was skipped because the browser suite is intentionally limited to the Step A PR. The PR #13 change is covered by a new CPA regression test.
+The CI workflow caches Playwright browser binaries and runs browser checks only on the Step A PR, avoiding duplicate push/PR browser runs. The phase-6 base workflow was updated in PR #11 to include phase/** pull-request targets. PR #13 run #96 passed all 49 regression tests (0 failed); its browser job was skipped because the browser suite is intentionally limited to the Step A PR. Run #97 passed the documentation/static checks on the latest documentation commit. The PR #13 app change is covered by a new CPA regression test.
 
 ## Cloudflare Git build trigger — confirmed blocker
 
