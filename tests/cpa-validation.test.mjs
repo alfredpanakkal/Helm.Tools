@@ -158,6 +158,21 @@ test('CPA measures TCPA from the second observation and excludes CPA already pas
   assert.match(passed.rows[0].innerHTML, /TCPA.*---/);
   assert.match(passed.rows[0].innerHTML, /SAFE/);
   assert.equal(passed.elements.maneuverCard.style.display, 'none');
+
+  const atSecondObservation = makeCPAContext({
+    ownSpeed: '0',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '180',
+    tgtRange1_1: '10',
+    tgtTime2_1: '0915',
+    tgtBearing2_1: '135',
+    tgtRange2_1: '7.0710678118654755'
+  });
+  atSecondObservation.calculateCPA();
+  assert.equal(atSecondObservation.rows.length, 1);
+  assert.match(atSecondObservation.rows[0].innerHTML, /TCPA.*---/);
+  assert.match(atSecondObservation.rows[0].innerHTML, /SAFE/);
+  assert.equal(atSecondObservation.elements.maneuverCard.style.display, 'none');
 });
 
 test('CPA prioritizes DANGER over WARNING using future encounter data', () => {
@@ -186,6 +201,32 @@ test('CPA prioritizes DANGER over WARNING using future encounter data', () => {
   assert.match(ctx.elements.maneuverContent.innerHTML, /Danger target/);
   assert.match(ctx.elements.maneuverContent.innerHTML, /DANGER — urgent assessment required/);
   assert.doesNotMatch(ctx.elements.maneuverContent.innerHTML, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
+});
+
+test('CPA prefers smaller CPA within the same risk status before earlier TCPA', () => {
+  const ctx = makeCPAContext({
+    targetCount: 2,
+    ownSpeed: '0',
+    tgtName1: 'Larger CPA, earlier TCPA',
+    tgtTime1_1: '0900',
+    tgtBearing1_1: '85.4260787401',
+    tgtRange1_1: '10.0319489632',
+    tgtTime2_1: '0910',
+    tgtBearing2_1: '80.9097230792',
+    tgtRange2_1: '5.0635955605',
+    tgtName2: 'Smaller CPA, later TCPA',
+    tgtTime1_2: '0900',
+    tgtBearing1_2: '87.1375947739',
+    tgtRange1_2: '10.0124921973',
+    tgtTime2_2: '0920',
+    tgtBearing2_2: '84.2894068625',
+    tgtRange2_2: '5.0249378106'
+  });
+  ctx.calculateCPA();
+  assert.equal(ctx.rows.length, 2);
+  assert.match(ctx.rows[0].innerHTML, /DANGER/);
+  assert.match(ctx.rows[1].innerHTML, /DANGER/);
+  assert.match(ctx.elements.maneuverContent.innerHTML, /Smaller CPA, later TCPA/);
 });
 
 test('CPA keeps valid target results when another target is incomplete and flags that row', () => {
