@@ -1030,6 +1030,18 @@
             .about-btn, .theme-toggle-btn { min-height: 44px; padding: 7px 10px; }
         button { min-height: 48px; }
         button[class] { min-height: 48px; }
+
+        @media (max-width: 380px) {
+            #inputApparentCard .input-row { flex-direction: column; gap: 12px; }
+            #inputApparentCard .time-row select[aria-label="Apparent wind side"] {
+                flex: 0 0 112px;
+                width: 112px !important;
+                min-width: 112px;
+                padding-left: 8px;
+                padding-right: 26px;
+                font-size: 14px;
+            }
+        }
             .home-screen { padding: 20px 12px 24px; }
             .home-intro { margin-bottom: 16px; }
             .home-title { font-size: 20px; }

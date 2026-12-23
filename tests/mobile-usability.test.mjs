@@ -68,3 +68,9 @@ test('every button receives a 48px minimum height, including class-based control
   assert.match(style, /button\s*\{[^}]*min-height:\s*48px/s);
   assert.match(style, /button\[class\]\s*\{[^}]*min-height:\s*48px/s);
 });
+
+test('Starboard/Port selector has sufficient room at 360px', () => {
+  assert.match(style, /@media\s*\(max-width:\s*380px\)/);
+  assert.match(style, /#inputApparentCard\s+\.input-row\s*\{[^}]*flex-direction:\s*column/s);
+  assert.match(style, /#inputApparentCard\s+\.time-row\s+select\[aria-label="Apparent wind side"\]\s*\{[^}]*width:\s*112px\s*!important/s);
+});
