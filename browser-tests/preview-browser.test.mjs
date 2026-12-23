@@ -185,7 +185,8 @@ test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids 
     assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1 incomplete or invalid target/i);
     assert.ok(await page.locator('#tgt-2 .target-validation-message').isVisible());
 
-    await page.locator('#tgtName2').fill('Danger target');
+    const dangerName = 'Danger <img src=x onerror=alert(1)>';
+    await page.locator('#tgtName2').fill(dangerName);
     await page.locator('#tgtTime1_2').fill('0900');
     await page.locator('#tgtBearing1_2').fill('87.1376');
     await page.locator('#tgtRange1_2').fill('10.0125');
@@ -197,7 +198,9 @@ test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids 
     assert.match(await page.locator('#cpaResultsBody tr').nth(1).innerText(), /15\.0 min/);
     assert.match(await page.locator('#cpaResultsBody tr').nth(1).innerText(), /DANGER/);
     cardText = await page.locator('#maneuverContent').innerText();
-    assert.match(cardText, /Danger target/);
+    assert.ok(cardText.includes(dangerName), 'critical target name must render as literal text');
+    assert.equal(await page.locator('#cpaResultsBody img').count(), 0, 'target name must not create HTML elements');
+    assert.equal(await page.locator('#maneuverContent img').count(), 0, 'target name must remain escaped in the risk card');
     assert.match(cardText, /DANGER — urgent assessment required/);
     assert.doesNotMatch(cardText, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
     await page.close();

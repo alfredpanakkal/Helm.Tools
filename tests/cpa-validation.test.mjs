@@ -77,23 +77,6 @@ function makeCPAContext(overrides = {}) {
   return { calculateCPA: sandbox.calculateCPA, isHigherPriorityTarget: sandbox.isHigherPriorityTarget, elements, rows, targetDivs };
 }
 
-function futureTarget(name, interval, rangeOffset = 0.5) {
-  const firstRange = Math.hypot(10, rangeOffset);
-  const firstBearing = Math.atan2(10, rangeOffset) * 180 / Math.PI;
-  const secondRange = Math.hypot(5, rangeOffset);
-  const secondBearing = Math.atan2(5, rangeOffset) * 180 / Math.PI;
-  return {
-    ownSpeed: '0',
-    ['tgtName' + name.id]: name.value,
-    ['tgtTime1_' + name.id]: '0900',
-    ['tgtBearing1_' + name.id]: String(firstBearing),
-    ['tgtRange1_' + name.id]: String(firstRange),
-    ['tgtTime2_' + name.id]: '0' + String(900 + interval).padStart(4, '0').slice(-4),
-    ['tgtBearing2_' + name.id]: String(secondBearing),
-    ['tgtRange2_' + name.id]: String(secondRange)
-  };
-}
-
 test('parseTime accepts only exact valid four-digit HHMM', () => {
   const sandbox = {};
   vm.runInNewContext(extractFunction('parseTime'), sandbox);
