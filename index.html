@@ -2846,7 +2846,7 @@
             const aspectSide = aspect > 180 ? 'R' + (360 - aspect).toFixed(0) : 'G' + aspect.toFixed(0);
 
             // Track critical target
-            if (tcpaMins > 0 && tcpaMins < minCPA && cpa < minCPA) {
+            if (tcpaMins > 0 && cpa < minCPA) {
                 minCPA = cpa;
                 criticalTarget = { name, cpa, tcpa: tcpaMins, status, tgtNum };
             }
