@@ -73,6 +73,12 @@ function makeCPAContext(overrides = {}) {
   elements.targetList = { querySelectorAll: () => targetDivs };
   elements.targetNotice = { textContent: '' };
   elements.targetValidationLive = { textContent: '' };
+  elements.cpaRiskLive = {
+    textContent: '',
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
+    getAttribute(name) { return this.attributes[name] ?? null; }
+  };
   elements.maneuverCard = { style: { display: 'none' } };
   elements.maneuverContent = { innerHTML: '' };
 
@@ -90,6 +96,7 @@ function makeCPAContext(overrides = {}) {
     extractFunction('isHigherPriorityTarget') + '\n' +
     extractFunction('isHigherPriorityCurrentContact') + '\n' +
     extractFunction('setTargetRowValidation') + '\n' +
+    extractFunction('updateCpaRiskAnnouncement') + '\n' +
     extractFunction('calculateCPA'),
     sandbox
   );
@@ -325,6 +332,27 @@ test('CPA alerts on close current range even when future CPA is beyond the forec
   assert.match(ctx.rows[0].innerHTML, /DANGER/);
   assert.match(ctx.elements.maneuverContent.innerHTML, /Current close contact/);
   assert.doesNotMatch(ctx.elements.maneuverContent.innerHTML, /Future encounter/);
+});
+
+
+test('CPA risk live region announces contact or severity changes and clears resolved alerts', () => {
+  const liveRegion = {
+    textContent: '',
+    attributes: {},
+    setAttribute(name, value) { this.attributes[name] = value; },
+    getAttribute(name) { return this.attributes[name] ?? null; }
+  };
+  const sandbox = { document: { getElementById: () => liveRegion } };
+  vm.runInNewContext(extractFunction('updateCpaRiskAnnouncement'), sandbox);
+
+  sandbox.updateCpaRiskAnnouncement('Current contact T1 DANGER', 'current:1:DANGER');
+  assert.equal(liveRegion.textContent, 'Current contact T1 DANGER');
+  sandbox.updateCpaRiskAnnouncement('Current contact T1 DANGER, range changed', 'current:1:DANGER');
+  assert.equal(liveRegion.textContent, 'Current contact T1 DANGER');
+  sandbox.updateCpaRiskAnnouncement('Current contact T1 WARNING', 'current:1:WARNING');
+  assert.equal(liveRegion.textContent, 'Current contact T1 WARNING');
+  sandbox.updateCpaRiskAnnouncement('', '');
+  assert.equal(liveRegion.textContent, 'CPA risk alerts cleared.');
 });
 
 test('CPA prioritizes DANGER over WARNING using future encounter data', () => {

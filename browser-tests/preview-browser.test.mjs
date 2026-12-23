@@ -264,6 +264,45 @@ test('CPA keeps close at/past-CPA and zero-relative-motion contacts visible', as
     const riskText = await page.locator('#maneuverContent').innerText();
     assert.match(riskText, /Current close contact/);
     assert.doesNotMatch(riskText, /Future encounter/);
+    assert.match(await page.locator('#cpaRiskLive').textContent(), /Current close contact At CPA close contact: DANGER/);
+
+    await page.locator('#cpaScreen button.btn-add').click();
+    await page.locator('#tgtName2').fill('Future warning target');
+    await page.locator('#tgtTime1_2').fill('0900');
+    await page.locator('#tgtBearing1_2').fill('81.4692');
+    await page.locator('#tgtRange1_2').fill('10.1119');
+    await page.locator('#tgtTime2_2').fill('0945');
+    await page.locator('#tgtBearing2_2').fill('73.3008');
+    await page.locator('#tgtRange2_2').fill('5.2202');
+
+    let combinedRiskText = await page.locator('#maneuverContent').innerText();
+    assert.match(combinedRiskText, /Current close contact: At CPA close contact/);
+    assert.match(combinedRiskText, /Future encounter: Future warning target/);
+    assert.match(combinedRiskText, /DANGER/);
+    assert.match(combinedRiskText, /WARNING/);
+    let announcement = await page.locator('#cpaRiskLive').textContent();
+    assert.match(announcement, /At CPA close contact: DANGER/);
+    assert.match(announcement, /Future warning target: WARNING/);
+
+    await page.locator('#cpaScreen button.btn-add').click();
+    await page.locator('#tgtName3').fill('Past close contact');
+    await page.locator('#tgtTime1_3').fill('0900');
+    await page.locator('#tgtBearing1_3').fill('90');
+    await page.locator('#tgtRange1_3').fill('10');
+    await page.locator('#tgtTime2_3').fill('0915');
+    await page.locator('#tgtBearing2_3').fill('270');
+    await page.locator('#tgtRange2_3').fill('0.1');
+
+    const pastRowText = await page.locator('#cpaResultsBody tr').nth(2).innerText();
+    assert.match(pastRowText, /CPA passed 0.1 min before 2nd observation/);
+    assert.match(pastRowText, /0.10 Nm/);
+    assert.match(pastRowText, /DANGER/);
+    combinedRiskText = await page.locator('#maneuverContent').innerText();
+    assert.match(combinedRiskText, /Current close contact: Past close contact/);
+    assert.match(combinedRiskText, /Future encounter: Future warning target/);
+    announcement = await page.locator('#cpaRiskLive').textContent();
+    assert.match(announcement, /Past close contact: DANGER/);
+    assert.match(announcement, /Future warning target: WARNING/);
     await page.close();
   } finally {
     await browser.close();
