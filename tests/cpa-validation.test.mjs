@@ -52,7 +52,7 @@ function makeCPAContext(overrides = {}) {
     normalizeAngle(angle) { return ((angle % 360) + 360) % 360; },
     drawOAWPlot() {}
   };
-  vm.runInNewContext(extractFunction('parseTime') + '\n' + extractFunction('calculateCPA'), sandbox);
+  vm.runInNewContext(extractFunction('parseTime') + '\n' + extractFunction('escapeHtml') + '\n' + extractFunction('calculateCPA'), sandbox);
   return { calculateCPA: sandbox.calculateCPA, elements, rows };
 }
 
