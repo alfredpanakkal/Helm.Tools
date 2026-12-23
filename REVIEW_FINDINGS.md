@@ -1,8 +1,8 @@
 # Helm Tools — Review Findings
 
-**Review date:** 2026-12-23  
-**Reviewed ref:** `phase/6-mobile-usability`  
-**Repository:** `alfredpanakkal/Helm.Tools`  
+**Review date:** 2026-12-23
+**Reviewed ref:** `phase/6-mobile-usability`
+**Repository:** `alfredpanakkal/Helm.Tools`
 **Scope:** Entire static `index.html`, new regression tests, CI workflow and all seven calculator flows.
 
 ## Findings
