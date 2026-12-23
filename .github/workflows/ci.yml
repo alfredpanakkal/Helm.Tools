@@ -40,7 +40,7 @@ jobs:
   preview-browser:
     name: Preview browser checks
     needs: static-checks
-    if: (github.event_name == 'pull_request' && contains(fromJSON('["phase/7-step-a-corrective-fixes","phase/8-cpa-priority-review-fix"]'), github.head_ref)) || (github.event_name == 'push' && github.ref_name == 'phase/8-cpa-priority-review-fix')
+    if: ${{ github.event_name == 'pull_request' && contains(fromJSON('["phase/7-step-a-corrective-fixes","phase/8-cpa-priority-review-fix"]'), github.head_ref) || (github.event_name == 'push' && github.ref_name == 'phase/8-cpa-priority-review-fix') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
