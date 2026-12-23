@@ -1992,6 +1992,17 @@
             return;
         }
 
+        // Count using the same stepping rule as the renderer, but stop at 201
+        // so tiny intervals cannot lock the browser before validation completes.
+        let estimatedRows = 0;
+        for (let speed = minSpeed; speed <= maxSpeed + 0.001; speed += interval) {
+            estimatedRows++;
+            if (estimatedRows > 200) {
+                notice.textContent = 'Choose a speed range and interval that produces no more than 200 rows.';
+                return;
+            }
+        }
+
         for (let speed = minSpeed; speed <= maxSpeed + 0.001; speed += interval) {
             const totalHours = distance / speed;
             const duration = getRoundedDurationParts(totalHours);

@@ -136,3 +136,16 @@ test('Waypoint ETA normalises rounded 60 minutes in leg and total durations', ()
   assert.match(ctx.rows[0].innerHTML, /0d 12h 0m/);
   assert.match(ctx.rows[1].innerHTML, /0d 12h 0m/);
 });
+
+test('ETA rejects intervals producing over 200 rows and accepts exactly 200', () => {
+  const tooMany = makeEta({ etaMinSpeed: '10', etaMaxSpeed: '10.2', etaInterval: '0.000001' });
+  tooMany.calculateETA();
+  assert.equal(tooMany.rows.length, 0);
+  assert.equal(tooMany.elements.etaResultsBody.innerHTML, '');
+  assert.match(tooMany.elements.etaNotice.textContent, /no more than 200 rows/i);
+
+  const atLimit = makeEta({ etaMinSpeed: '10', etaMaxSpeed: '10.199', etaInterval: '0.001' });
+  atLimit.calculateETA();
+  assert.equal(atLimit.rows.length, 200);
+  assert.equal(atLimit.elements.etaNotice.textContent, '');
+});
