@@ -2212,6 +2212,7 @@
             const value = Number(raw);
             if (raw === '' || !Number.isFinite(value) || value < 0 || (max !== null && value > max)) {
                 validationError = `Enter a valid ${label}${max !== null ? ` from 0 to ${max}` : ''}.`;
+                notice.textContent = validationError;
                 return false;
             }
             return true;
@@ -2224,6 +2225,7 @@
                 const value = Number(raw);
                 if (raw === '' || !Number.isInteger(value) || value < 0 || (limits[i] !== null && value > limits[i])) {
                     validationError = `Enter valid ${labels[i]} for ${label}.`;
+                    notice.textContent = validationError;
                     return false;
                 }
             }
@@ -3101,6 +3103,9 @@
         notice.textContent = '';
         const outputIds = ['resultWindDir', 'resultWindSpeed', 'resultWindForce', 'beaufortTerm', 'seaCondition', 'effectOnSea', 'effectOnLand'];
         outputIds.forEach(id => { document.getElementById(id).textContent = '—'; });
+        const canvas = document.getElementById('windCanvas');
+        const canvasContext = canvas?.getContext?.('2d');
+        if (canvasContext) canvasContext.clearRect(0, 0, canvas.width, canvas.height);
 
         const readRequired = (id, label, min, max = null) => {
             const raw = document.getElementById(id).value.trim();
