@@ -26,3 +26,29 @@ test('viewport metadata remains device-width and all requested media breakpoints
   assert.match(style, /@media\s*\(min-width:\s*760px\)/);
   assert.match(style, /@media\s*\(min-width:\s*1024px\)/);
 });
+
+function cssVariable(block, name) {
+  const match = block.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+  assert.ok(match, `CSS variable --${name} exists`);
+  return match[1];
+}
+
+function luminance(hex) {
+  const rgb = hex.match(/[0-9a-f]{2}/gi).map(part => parseInt(part, 16) / 255);
+  const linear = rgb.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function contrast(foreground, background) {
+  const a = luminance(foreground), b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test('input borders meet 3:1 non-text contrast in both themes', () => {
+  const dark = style.match(/:root\\s*\\{([\\s\\S]*?)\\}/)?.[1] || '';
+  const light = style.match(/\\[data-theme="light"\\]\\s*\\{([\\s\\S]*?)\\}/)?.[1] || '';
+  assert.ok(contrast(cssVariable(dark, 'input-border'), cssVariable(dark, 'input-bg')) >= 3);
+  assert.ok(contrast(cssVariable(light, 'input-border'), cssVariable(light, 'input-bg')) >= 3);
+  assert.ok(contrast(cssVariable(dark, 'text-muted'), cssVariable(dark, 'bg-card')) >= 4.5);
+  assert.ok(contrast(cssVariable(light, 'text-muted'), cssVariable(light, 'bg-card')) >= 4.5);
+});
