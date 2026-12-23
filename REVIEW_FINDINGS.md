@@ -17,7 +17,7 @@
 | R-006 | Major | index.html:2012–2016 | Tiny positive ETA intervals could create an unbounded row loop and freeze the browser. | Preflight the same stepping rule and reject row 201 before rendering partial results. | **Fixed — run #89, over-limit rejected and exactly 200 accepted** |
 | R-007 | Minor | index.html:1101–1111 | Buttons could measure fractionally below 48px in Chromium; Starboard was clipped at 360px. | Set 49px CSS minimum for all buttons and 112px selector width with a stacked row at <=380px. | **Fixed — run #89 browser matrix passed** |
 | R-008 | Minor | index.html:2370, 2374, 2592–2615 | Optional waypoint/target row-construction values were inserted into HTML value attributes without escaping. Current UI does not pass user input to these optional parameters, but the sinks were unsafe for future callers. | Escape all optional waypoint and target values with escapeHtml(); expand tests/security.test.mjs. | **Fixed — run #89 static regression suite passed** |
-| R-009 | Major | Cloudflare Workers Git build trigger / missing Wrangler config | The phase-7 build trigger runs npx wrangler preview but the repository has no Wrangler configuration with the required previews block. Builds fail and are not deployed. | Add an approved Wrangler static-assets/preview config or update the account build trigger. | **Open — owner approval required because this changes hosting/deployment configuration** |
+| R-009 | Major | Cloudflare Workers Git build trigger / missing Wrangler config | The phase-7 build trigger ran npx wrangler preview without a Wrangler configuration containing the required previews block. | Added wrangler.jsonc with static assets and an empty previews block, .assetsignore with a public-file allowlist, and pinned Wrangler 4.177.0. Verified successful branch Preview builds for PRs #5–#13; no account-level or production settings changed. | **Fixed — PR #12 and PR #13 Cloudflare builds successful** |
 | R-010 | Minor | README.md hosting instructions | README instructed deployment via Cloudflare Pages, while production is served by the helm-tools Worker with static assets. | Replaced Pages instructions with the current Worker hosting description. | **Fixed** |
 | R-011 | Minor | Repository root | No PLAN.md was present. | Added PLAN.md from the owner-approved plan and amendment. | **Fixed** |
 | R-012 | Minor | Temporary preview Worker response headers | The proxy forwarded raw.githubusercontent.com's restrictive CSP, preventing inline app scripts from running in browser tests. | Replaced upstream CSP with a preview-specific policy while retaining no-index and content-type protections. | **Fixed — Playwright tests execute app JavaScript** |
@@ -30,7 +30,7 @@
 - Compared formula-bearing code across the phase branches. CPA relative-motion math, ETA distance/speed and timezone timestamp math, speed, interpolation, anchorage and wind calculations remain unchanged. The planned duration-rounding correction rounds total minutes before splitting into days/hours/minutes.
 - Reviewed CPA/TCPA HHMM parsing, rollover and 60-minute guard; ETA preflight and 200-row cap; timezone offset parsing; date validation; clear/undo behaviour; mobile breakpoints; keyboard navigation; CI and browser tests.
 - No secrets, authentication, database or remote calculation service were introduced.
-- The application remains runtime-dependency-free. Playwright is a dev-only CI dependency.
+- The application remains runtime-dependency-free. Playwright and Wrangler are pinned development-only dependencies.
 - No known incorrect or misleading navigation result remains open based on the regression and browser evidence.
 
 ## Verification evidence
@@ -46,24 +46,24 @@ Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503
 
 PR #13 run #96 passed the static repository checks on `ce46bf11c9dcb50f5f03f1e4fd9c2da442369e47`; its preview-browser job was skipped by the workflow's Step A-only condition. PR #13 changes CPA maneuver risk ordering, its regression test, and the corresponding progress/review documentation. The application change is limited to recommendation selection; calculation formulas remain unchanged.
 
-No real-phone or iPhone Safari test has been performed. No production deployment or production log check has been performed. Cloudflare Git build trigger logs still show the missing previews block error described in R-009.
+No real-phone or iPhone Safari test has been performed. No production deployment or production log check has been performed. Cloudflare branch Preview builds now succeed; production remains untouched.
 
 ## Phase PR review inventory
 
 | PR | Phase | Self-review status | CI |
 |---|---|---|---|
-| #5 | Baseline and CI | Reviewed scope and branch setup; no calculator formula changes. | Static checks passed; Cloudflare build failed |
-| #6 | CPA/TCPA | Reviewed validation and relative-motion formula preservation. | Static checks passed; Cloudflare build failed |
-| #7 | Time zones | Reviewed offset validation and UTC conversion. | Static checks passed; Cloudflare build failed |
-| #8 | ETA / Waypoint | Reviewed distance/speed and timestamp formulas; duration rounding correction is intentional. | Static checks passed; Cloudflare build failed |
-| #9 | Other calculators | Reviewed validation additions; core calculation equations preserved. | Static checks passed; Cloudflare build failed |
-| #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Static checks passed; Cloudflare build failed |
-| #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. CI trigger was extended to stacked phase PRs. | Static checks passed; Cloudflare build failed |
-| #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes and regression/browser tests. | Run #89 passed; Cloudflare build failed |
-| #13 | CPA critical-target selection | Fixed mixed-unit comparison in maneuver recommendation selection; added multi-target regression test. | Run #96: 49 regression tests passed; preview browser skipped; Cloudflare check not triggered. Run #97 documentation/static checks passed. |
+| #5 | Baseline and CI | Reviewed scope and branch setup; no calculator formula changes. | Static + Cloudflare Preview checks passed; merged into integration |
+| #6 | CPA/TCPA | Reviewed validation and relative-motion formula preservation. | Static + Cloudflare Preview checks passed; merged into integration |
+| #7 | Time zones | Reviewed offset validation and UTC conversion. | Static + Cloudflare Preview checks passed; merged into integration |
+| #8 | ETA / Waypoint | Reviewed distance/speed and timestamp formulas; duration rounding correction is intentional. | Static + Cloudflare Preview checks passed; merged into integration |
+| #9 | Other calculators | Reviewed validation additions; core calculation equations preserved. | Static + Cloudflare Preview checks passed; merged into integration |
+| #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Static + Cloudflare Preview checks passed; merged into integration |
+| #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. | Static + Cloudflare Preview checks passed; merged into integration |
+| #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes, escaping, and preview config. | 51 static + 3 browser tests passed; Cloudflare Preview passed; merged into integration |
+| #13 | CPA critical-target selection | Fixed mixed-unit comparison in maneuver recommendation selection; added multi-target regression test. | 52 static + 3 browser tests passed against phase-8 Preview; Cloudflare Preview build passed; ready for integration merge |
 
-PRs #5–#13 remain open and unmerged. The phase branches are stacked; use merge commits to preserve ancestry when approved. No human or independent AI review has been recorded on the phase PRs yet. PR #13 is stacked on PR #12's branch.
+PRs #5–#12 are merged into build/integration using merge commits. PR #13 remains open and targets build/integration. No independent fresh-context code/security review has been recorded; real-device verification is also outstanding.
 
 ## Merge decision
 
-**Not cleared for merge.** No known Critical or Major application-code finding remains open after PR #13, but R-003 independent review and R-009 Cloudflare Git build trigger remain open. Real-device verification is also outstanding. Do not merge or deploy until the required review/approval gates are satisfied and no wrong or misleading navigation result is open.
+**Integration status:** PRs #5–#12 are merged. PR #13's 52 static/regression tests, 3 browser tests and Cloudflare Preview build all pass; it is ready for integration merge. **Main/production status:** Not cleared. R-003 independent review and real-device verification remain outstanding. Do not merge to main or deploy until these gates pass and no incorrect or misleading navigation result is open.
