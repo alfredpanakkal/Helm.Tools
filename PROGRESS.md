@@ -120,3 +120,12 @@ Documentation whitespace is checked by the PR CI workflow.
 - The @copilot issue comment (8006052290) still has no review response. A GitHub API reviewer request using the `copilot` login did not add a requested reviewer; `requested_reviewers` remains empty. No independent review has been completed.
 - No browser extension context or attached Android/ADB device is available. Real-device verification remains unperformed.
 - **Decision:** keep PR #14 open. Do not merge or deploy. Remaining stop conditions are independent fresh-context review and owner real-device testing.
+
+
+### CI confirmation for the 2026-12-24 documentation recheck
+
+The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72eb` passed both triggers:
+- PR run #51421537559: 65 regression tests passed; 5 browser tests passed.
+- Push run #51421523364: 65 regression tests passed; 5 browser tests passed.
+- Both runs used the current integration application source, unchanged from verified code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7`.
+- The PR remains unmerged. Independent review and owner real-device verification remain outstanding.
