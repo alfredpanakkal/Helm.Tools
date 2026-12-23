@@ -41,7 +41,7 @@ GitHub Actions run #89 completed successfully on PR #12 head `284a3cb513c739f9cb
 - CPA test confirms 2358→0004 is accepted and 0836→0830 is rejected without a result.
 - ETA test confirms over 200 rows are rejected without partial output and exactly 200 rows are accepted.
 
-Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503\n\nPR #13 run #90 also passed the static repository checks on `2ae4e7dd9436aa2963fd625d9b71e84443c3d737`; its preview-browser job was skipped by the workflow's Step A-only condition. PR #13 changes only critical-target selection and its regression test.
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51339348503\n\nPR #13 run #91 also passed the static repository checks on `2ae4e7dd9436aa2963fd625d9b71e84443c3d737`; its preview-browser job was skipped by the workflow's Step A-only condition. PR #13 changes only critical-target selection and its regression test.
 
 No real-phone or iPhone Safari test has been performed. No production deployment or production log check has been performed. Cloudflare Git build trigger logs still show the missing previews block error described in R-009.
 
@@ -49,13 +49,13 @@ No real-phone or iPhone Safari test has been performed. No production deployment
 
 | PR | Phase | Self-review status | CI |
 |---|---|---|---|
-| #5 | Baseline and CI | Reviewed scope and branch setup; no calculator formula changes. | Passed |
-| #6 | CPA/TCPA | Reviewed validation and relative-motion formula preservation. | Passed |
-| #7 | Time zones | Reviewed offset validation and UTC conversion. | Passed |
-| #8 | ETA / Waypoint | Reviewed distance/speed and timestamp formulas; duration rounding correction is intentional. | Passed |
-| #9 | Other calculators | Reviewed validation additions; core calculation equations preserved. | Passed |
-| #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Passed |
-| #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. CI trigger was extended to stacked phase PRs. | Passed |
+| #5 | Baseline and CI | Reviewed scope and branch setup; no calculator formula changes. | Static checks passed; Cloudflare build failed |
+| #6 | CPA/TCPA | Reviewed validation and relative-motion formula preservation. | Static checks passed; Cloudflare build failed |
+| #7 | Time zones | Reviewed offset validation and UTC conversion. | Static checks passed; Cloudflare build failed |
+| #8 | ETA / Waypoint | Reviewed distance/speed and timestamp formulas; duration rounding correction is intentional. | Static checks passed; Cloudflare build failed |
+| #9 | Other calculators | Reviewed validation additions; core calculation equations preserved. | Static checks passed; Cloudflare build failed |
+| #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Static checks passed; Cloudflare build failed |
+| #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. CI trigger was extended to stacked phase PRs. | Static checks passed; Cloudflare build failed |
 | #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes and regression/browser tests. | Run #89 passed; Cloudflare build failed |\n| #13 | CPA critical-target selection | Fixed mixed-unit comparison in maneuver recommendation selection; added multi-target regression test. | Run #90 static checks passed; preview browser skipped; Cloudflare check not triggered |
 
 PRs #5–#13 remain open and unmerged. The phase branches are stacked; use merge commits to preserve ancestry when approved. No human or independent AI review has been recorded on the phase PRs yet. PR #13 is stacked on PR #12's branch.
