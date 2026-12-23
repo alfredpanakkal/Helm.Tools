@@ -1,67 +1,97 @@
-# Helm Tools — Progress
+# Helm.Tools — Progress
 
-**Plan:** `PLAN.md` (conversation-provided; checked against `index.html` at `45af9d4`)
-**Repository:** `alfredpanakkal/Helm.Tools`
-**Default branch:** `main`
-**Integration branch:** `build/integration` (created from `main`)
-**Current phase branch:** `phase/6-mobile-usability`
 **Last updated:** 2026-12-23
+**Working branch:** phase/7-step-a-corrective-fixes
+**Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
 
-## Execution rules
+## Current status
 
-- Preserve the existing static, single-file architecture.
-- Do not change formulas.
-- Keep both existing themes; no redesign or new features.
-- Make the smallest changes needed to satisfy the plan.
-- Execute phases autonomously under the latest user instruction; record decisions and blockers here.
-- Never claim a command, test, build, preview or deployment passed unless its output was observed.
-- Stop before destructive actions, production database/security changes, spending, hosting/domain/environment changes, or use of unprovided credentials.
-
-**Ruling — approval gate:** The supplied `PLAN.md` says to stop for approval after every step. The latest execution request explicitly authorises completing all remaining phases without asking for continuation. I will follow the latest request and continue autonomously, while retaining the plan's scope and verification requirements. Cost if wrong: the user may have expected the earlier per-step approval gate; no irreversible or production-side action is implied by this ruling.
-
-## Phase status
-
-| Plan step | Status | Evidence / remaining work |
+| Phase / gate | Status | Evidence / remaining work |
 |---|---|---|
-| Step 0 — Baseline | Partial | `BASELINE.md`, this log and PR CI are committed on `phase/0-baseline`. CI run #3 passed the app entry, README and diff whitespace checks. The merge gate remains blocked because no Cloudflare Pages project or PR preview deployment is available; production HTTP 200 is not a substitute. |
-| Step 1 — CPA/TCPA bad input | Done | Added exact four-digit HHMM parsing; required own-ship course/speed and all target observation fields; bearing/range/time validation; invalid input clears results and shows the target/field error; midnight crossing remains valid. TDD evidence: PR #6 run 6 failed 6 tests (1 passed) against old code; run 7 exposed an over-escaped regex; run 8 passed all 7 tests and all static checks. Formula math unchanged. PR: https://github.com/alfredpanakkal/Helm.Tools/pull/6 (open; stacked on PR #5). |
-| Step 2 — ETA and Waypoint time zones | Done | Local UTC offset is populated from the device and remains editable; arrival offset starts blank; both inputs use 15-minute steps and validate quarter-hour increments; results include explicit UTC offsets, which are also included in table-based sharing. Verified +5:45, -3:30 and +00:00 formatting, ETA example 23 Dec 16:21 local UTC+06 to arrival UTC+10 at 1340 Nm / 10.5 kt = 03:58 29 Dec 2026 UTC+10:00, and waypoint ETA output. TDD RED run #16: 6 timezone tests failed because the timezone helpers were absent; final run #18 passed all 13 tests and static checks. PR: https://github.com/alfredpanakkal/Helm.Tools/pull/7 (open; stacked on PRs #5 and #6). |
-| Step 3 — ETA and Waypoint bad/old results | Done | Both calculators now clear result tables before validation, reject empty/invalid dates, and show field-specific errors. ETA no longer substitutes a blank speed interval with 1. Waypoint validation checks every leg before calculating; any incomplete/invalid leg suppresses all route ETAs and totals to avoid time-shifting later legs. Shared duration formatting rounds total minutes first, carrying 60 minutes into hours and hours into days. TDD RED run #20: 6 failures, 13 passes against previous implementation; final run #22 passed all 19 tests and static checks. PR: https://github.com/alfredpanakkal/Helm.Tools/pull/8 (open; stacked on PRs #7, #6 and #5). |
-| Step 4 — Other calculator validation | Done | Speed validates required distance/time, nonnegative days, 0–23 hours and 0–59 minutes; all-zero time is rejected. Interpolation validates required numeric/time components, nonnegative values, angle bounds and distinct reference endpoints. Anchorage requires positive ship length and nonnegative whole shackles; zero shackles remains valid. Wind validates only active-mode inputs, course/direction bounds and required speeds; zero course and zero wind/ship speeds remain valid. Invalid wind clears output and stale vector plot. TDD RED run #26: 5 failures, 21 passes; final run #28 passed all 26 tests and static checks. PR: https://github.com/alfredpanakkal/Helm.Tools/pull/9 (open; stacked on PRs #8, #7, #6 and #5). |
-| Step 5 — Clear and Delete | Done | Clear now asks for confirmation and empties editable inputs instead of setting numeric fields to zero; readonly format and precision slider are preserved. Removed static sample values from all seven calculators and replaced them with placeholders; ETA/Waypoint current date and local timezone remain device-derived, arrival zone stays blank. Waypoint and target screens start without sample rows; added one-step Undo for removals and retained any validation warning alongside the undo action. TDD RED run #30 exposed missing confirmation/undo/default cleanup; run #31 exposed a test selector mismatch; final CI run #32 passed all 38 tests and static checks. PR: https://github.com/alfredpanakkal/Helm.Tools/pull/10 (open; stacked on PRs #9, #8, #7, #6 and #5). |
-| Step 6 — Mobile use | Partial | Static checks confirm 48px minimum button/input height, 48px remove/wind controls, shrinkable input columns, device-width viewport metadata, existing 360/760/1024 CSS breakpoints, numeric HHMM keypad and signed quarter-hour timezone fields. Strengthened input-border contrast to 3.44:1 dark and 3.09:1 light; muted labels measure 4.92:1 dark and 5.95:1 light against card backgrounds. CI run #54 passed all 44 tests, full inline-script syntax parsing and static checks. **Not verified:** actual browser layout, horizontal overflow, touch hitboxes, keyboard rendering and full contrast at 360/390/768/1440 in both themes; no PR preview is available, and production still serves the pre-change deployment. No speculative layout changes made. PR: https://github.com/alfredpanakkal/Helm.Tools/pull/11 (open; stacked on PRs #10, #9, #8, #7, #6 and #5). |
-| Final review | Partial | Reviewed the complete single-file app and all inline HTML sinks. Found and fixed user-controlled waypoint/target name injection with `escapeHtml`; added regression tests. Added full inline-script syntax parsing and valid-output baseline checks. `REVIEW_FINDINGS.md` records fixed and blocked items. A fresh-context reviewer and `/code-review`/`/security-review` commands are unavailable in this environment. Final PR to `main`, merge and production verification are blocked until a PR preview can be provided or explicitly authorised. |
+| 0. Baseline | Partial | Repository history, branches, open PRs, README and project records inspected. PLAN.md created from the owner-approved conversation plan. No AGENTS.md or CLAUDE.md exists. Local clone could not run because this runtime could not resolve github.com. No app build, lint or type-check command is configured. |
+| 1. CPA/TCPA | Done | Strict HHMM and required-field validation; 60-minute maximum gap after midnight rollover. 2358→0004 remains valid; 0836→0830 is rejected with no result. |
+| 2. Time zones | Done | Device-derived editable local offset, blank arrival offset, quarter-hour support and explicit UTC labels. |
+| 3. ETA / Waypoint | Done | Date/input validation, incomplete-route suppression, duration rounding and 200-row ETA cap. |
+| 4. Other calculators | Done | Speed, Interpolation, Anchorage and Wind required-field/range validation. |
+| 5. Clear/Delete | Done | Confirmation before clearing, empty initial calculator fields and Undo for removed waypoints/targets. |
+| 6. Mobile usability | Partial | All visible buttons pass the 48px browser threshold using a 49px CSS minimum; Starboard is fully visible at 360px. Real-phone keypad, minus/decimal, Clear, Undo and Share checks remain owner-device tests. |
+| Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
+| Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
+| Desktop browser verification | Done | GitHub Actions run #85 passed all 3 Playwright tests, including all 7 calculators at 360/390/768/1440px in Light and Bridge Dark (56 screen combinations), CPA rollover/rejection and ETA row-limit cases. |
+| Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
+| Independent review | Open | An @copilot review request was posted on PR #12; no independent review response has arrived. This assistant's review is not independent. |
+| Phase PR reviews / merging | Not started | PRs #5–#12 remain open and unmerged. PRs #5–#11 target build/integration and are stacked in phase order. PR #12 is stacked on phase 6. |
+| Final PR / production release | Not started | main and build/integration remain at baseline 45af9d4. No production deployment or production Worker change has occurred. |
 
-## Step 0 — repository inspection
+## Verified test evidence
 
-- GitHub repository is public; default branch is `main`.
-- Main HEAD at inspection: `45af9d4944fdae264bdec4b612bbf4f5d966c283`, matching the plan's stated baseline.
-- Open PRs: none.
-- Existing branches: `chore/project-foundation`, `design/taste-skill-helmology-ui`, `fix/cloudflare-headers-format`, `fix/html-head-newline-rendering`, `main`. No `build/integration` branch existed; created from `main`.
-- Existing branches were left untouched; their histories were inspected. The design branch is already represented by merged PR #2 and later main commits; the two fix branches are ancestors of main.
-- `README.md` read. It confirms one static `index.html`, no framework, no runtime dependencies, no install/build step, and direct Cloudflare Pages deployment from repository root.
-- `AGENTS.md`, `CLAUDE.md`, `package.json`, and existing `PROGRESS.md` are absent on main.
-- No `.github/workflows` directory exists on main, so no PR CI is configured.
-- Git clone was attempted but failed because the execution runtime could not resolve `github.com`. Repository inspection continued through the GitHub connector. Local commands cannot currently be run against a checkout; this is an execution limitation, not a test pass.
-- Production was fetched live with Firecrawl: HTTP 200; all seven calculators present. See `BASELINE.md` for observed outputs.
+GitHub Actions run #85 on the current PR head 3853f387755cb32b9437173c8792528480c59f39 completed successfully:
 
-## CI baseline and limitation
+- Static repository checks: **48 passed, 0 failed**.
+- Preview browser checks: **3 passed, 0 failed**.
+- Browser test 1: all seven calculator screens at four viewport widths and two themes; no horizontal overflow, no visible button below 48px, and Starboard fully visible at 360px.
+- Browser test 2: 2358→0004 accepted; 0836→0830 rejected with no CPA result.
+- Browser test 3: ETA intervals producing more than 200 rows rejected with no partial rows; exactly 200 rows accepted.
 
-PR CI is now configured for pull requests and pushes to `build/integration`. The initial CI run failed twice for diagnosed reasons (shallow checkout omitted the base SHA; then Markdown hard-break trailing spaces); run #3 passed all three static checks. No Cloudflare Pages projects are listed in the connected account. The account has a `helm-tools` Worker, whose latest deployment is dated 2026-12-17; no preview deployment for this PR exists. Production is reachable, but preview verification remains blocked. No hosting configuration was changed.
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51338471800
 
-## Change log
+The CI workflow caches Playwright browser binaries and runs browser checks only on the Step A PR, avoiding duplicate push/PR browser runs. The phase-6 base workflow was updated in PR #11 to include phase/** pull-request targets.
 
-- 2026-12-23: Created `build/integration` from `main`.
-- 2026-12-23: Created `phase/0-baseline` from `build/integration`.
-- 2026-12-23: Recorded repository, source and live baseline. No application code changed.
-- 2026-12-23: PR #5 CI run 1 failed because the default shallow checkout omitted the PR base SHA; job logs confirmed `fatal: bad object`. Added `fetch-depth: 0`.
-- 2026-12-23: PR #5 CI run 2 reached `git diff --check` and failed on Markdown hard-break trailing spaces in `BASELINE.md` and `PROGRESS.md`. Removed the trailing spaces.
-- 2026-12-23: PR #5 CI run 3 passed: app entry point, README and diff whitespace checks.
-- 2026-12-23: Read-only Cloudflare inspection found no Pages projects and a `helm-tools` Worker whose last deployment was 2026-12-17. No PR preview deployment is available to verify; production HTTP 200 is not a substitute. Phase 0 PR remains open pending the preview gate.
-- 2026-12-23: Opened stacked PR #6 for Step 1. Regression tests were observed failing against the original implementation (run #6: 6 failures, 1 pass). First implementation CI run (#7) caught an over-escaped HHMM regex; corrected it. Final CI run #8 passed all 7 tests plus static repository checks. Step 1 implementation complete; PR not merged because the preview gate remains unavailable.
-- 2026-12-23: Opened stacked PR #7 for Step 2. Timezone tests were run RED against the original code (run #16: 6 failures, 7 passes); after implementing device-derived local offsets, blank arrival zone, quarter-hour validation and UTC-labelled ETAs, run #18 passed all 13 tests and static checks. Step 2 implementation complete; PR not merged because the preview gate remains unavailable.
-- 2026-12-23: Opened stacked PR #8 for Step 3. RED run #20 produced 6 failures and 13 passes against the previous ETA/Waypoint code. Added stale-result clearing, strict date and numeric validation, incomplete-leg suppression, and rounded-duration carry. Final CI run #22 passed all 19 tests and static checks. Step 3 implementation complete; PR not merged because the preview gate remains unavailable.
-- 2026-12-23: Opened stacked PR #9 for Step 4. RED run #26 had 5 failures and 21 passes against the previous implementation. Added required-field/range validation and result clearing to Speed, Interpolation, Anchorage and Wind while preserving meaningful zero values. Fixed test-harness status element omissions and ensured the wind diagram clears on invalid input. Final CI run #28 passed all 26 tests and static checks. Step 4 implementation complete; PR not merged because the preview gate remains unavailable.
-- 2026-12-23: Opened stacked PR #10 for Step 5. RED run #30 showed missing confirmation, sample initialiser rows and undo handlers; run #31 identified a test stub mismatch. Implemented confirmed clearing, empty operational inputs, no sample waypoint/target rows, and one-step undo. Final CI run #32 passed all 38 tests and static checks. Step 5 implementation complete; PR not merged because the preview gate remains unavailable.
-- 2026-12-23: Opened stacked PR #11 for Step 6. Static tests initially failed for 44px touch controls and missing input-row shrink rules. Added 48px minimum hit areas, strengthened input borders to 3:1 or better in both themes, and requested numeric keypad for HHMM. Final CI run #54 passed all 44 tests and static checks. Actual viewport/browser checks remain blocked by missing preview deployment; this phase is Partial, not Done.
-- 2026-12-23: Whole-codebase self-review identified unsafe HTML interpolation of user-entered waypoint/target names in dynamic rows and maneuver recommendations. Added `escapeHtml` at all name sinks and regression tests. Added an inline-script syntax test and valid-output baseline checks for Speed, Interpolation and Anchorage. Latest PR #11 CI run #49 passed all 44 tests plus static checks. No production deploy or `main` change was made.
+## Baseline and tooling
+
+- The application remains a single-file static app with seven calculators and no runtime dependencies.
+- package.json contains only the pinned dev-only Playwright dependency (1.66.1).
+- Node regression tests use the built-in test runner: node --test tests/*.test.mjs.
+- Playwright browser tests use node --test browser-tests/*.test.mjs against the isolated preview Worker.
+- No configured lint, TypeScript check or production build exists. These were not reported as passed.
+- The initial repository had no package manifest; no production dependency was added.
+- A local git clone and local dependency install could not be run because this execution environment could not resolve github.com. GitHub API and GitHub Actions supplied repository and test evidence.
+
+## Step A implementation
+
+Owner-approved thresholds:
+- CPA/TCPA maximum observation gap: 60 minutes after midnight rollover.
+- ETA maximum generated rows: 200.
+
+Four corrective commits:
+1. CPA/TCPA rejects a post-rollover gap over 60 minutes.
+2. ETA preflights the existing speed-stepping rule and rejects row 201 before rendering.
+3. Buttons use a 49px CSS minimum to keep the rendered box at or above 48px despite fractional-pixel rounding.
+4. The apparent-wind row stacks at <=380px and the Starboard/Port selector receives 112px.
+
+No calculation formulas were changed. The exactly-200 ETA fixture was corrected after CI showed the earlier fixture generated 201 rows under the existing maxSpeed + 0.001 loop tolerance; the calculation loop itself was not changed.
+
+## Preview Worker
+
+- Name: helm-tools-preview-step-a
+- Version: eadbddf9-f103-4b10-836d-6760057a0a18
+- URL: https://eadbddf9-helm-tools-preview-step-a.alfredpanakkal.workers.dev/
+- Pinned application source: 653a87295a3c58863859ca7db191aeb1b10d26fb
+- No custom domain, DNS record, production route or production Worker setting was changed.
+- The temporary proxy overrides the restrictive raw.githubusercontent.com CSP with a preview-specific policy and sets X-Robots-Tag: noindex, nofollow.
+- Remove this Worker after owner device checks and release verification.
+
+## Cloudflare Git build trigger — open blocker
+
+The existing Cloudflare Git build trigger for the phase-7 branch uses deploy command npx wrangler preview, has an empty build command and no Wrangler configuration in the repository. Cloudflare build logs report:
+
+Your Wrangler configuration is missing a previews block to run this command.
+
+Cloudflare reports Failed / Not deployed; no production deployment occurred. The separate temporary Worker and Playwright preview provide the verified preview path.
+
+Fixing the Git build trigger requires a Wrangler static-assets/preview configuration or an account-level trigger change. That changes hosting/deployment configuration and is not applied without owner approval.
+
+## Remaining release gates
+
+1. Owner tests on a real phone: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
+2. Obtain an independent fresh-context code/security review.
+3. Resolve the Cloudflare Git build trigger blocker with owner approval, or explicitly accept the separate temporary Worker as the release preview path.
+4. Review PRs #5–#11 individually and merge sequentially into build/integration, preserving stacked ancestry with merge commits; retarget PR #12 after phase 6 is integrated.
+5. Open and review the final integration-to-main PR.
+6. Record the current production Worker version and deployment ID for rollback.
+7. Merge the final PR, verify the existing production deployment/logs, and recheck CPA, ETA and Waypoint ETA live.
+8. Remove the temporary preview Worker after verification.
+
+**Release stop:** Do not merge or deploy while any incorrect or misleading navigation result is open. Do not change the Cloudflare Git trigger or add Wrangler deployment configuration without owner approval.
+
+Documentation whitespace was rechecked after run #86: no trailing whitespace remains in PROGRESS.md, REVIEW_FINDINGS.md, README.md, PLAN.md or the CI workflow.

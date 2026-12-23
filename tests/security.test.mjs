@@ -23,8 +23,10 @@ test('HTML escaping prevents calculator names from becoming markup', () => {
 });
 
 test('user-entered waypoint and target names are escaped in all HTML sinks', () => {
-  assert.match(html, /value="\$\{escapeHtml\(wpName\)\}"/);
-  assert.match(html, /value="\$\{escapeHtml\(tgtName\)\}"/);
+  for (const field of ['wpName', 'wpDist', 'wpSpeed', 'tgtName', 't1', 'b1', 'r1', 't2', 'b2', 'r2']) {
+    const expected = 'value="${escapeHtml(' + field + ')}"';
+    assert.ok(html.includes(expected), `${field} must be escaped before HTML interpolation`);
+  }
   assert.match(html, /<strong>\$\{escapeHtml\(name\)\}<\/strong>/);
   assert.match(html, /\$\{escapeHtml\(criticalTarget\.name\)\}/);
 });

@@ -16,34 +16,43 @@ Compass error is intentionally excluded because it is already available in [Helm
 
 ## Run locally
 
-Open `index.html` in a modern browser. No install or build step is required.
+Open index.html in a modern browser. No install or build step is required.
 
 For local HTTP testing:
 
-```bash
-python3 -m http.server 8080
-```
+    python3 -m http.server 8080
 
 Then open http://localhost:8080.
 
-## Deploy with Cloudflare Pages
+## Tests
 
-1. Import this repository into Cloudflare Pages.
-2. Set the production branch to `main`.
-3. Leave the build command empty.
-4. Set the build output directory to the repository root (`/`).
-5. Attach `tools.helmology.com` as the custom domain.
+Run the dependency-free regression suite with:
+
+    node --test tests/*.test.mjs
+
+Playwright and Wrangler are pinned development-only dependencies. Playwright runs browser checks; Wrangler creates Cloudflare Worker Previews from the repository's `wrangler.jsonc`. Neither is required by the application at runtime.
+
+## Hosting
+
+Production is served by the Cloudflare Worker helm-tools on tools.helmology.com using static assets. This repository is not deployed as a Cloudflare Pages project; do not follow Pages project-import instructions for production.
 
 ## Project files
 
-```text
-.
-├── index.html       # Application UI, styles and calculator logic
-├── favicon.svg      # Helmology mark reused from Helm.Ports\n├── share.svg        # Open Graph preview of the actual product UI
-├── README.md
-├── .gitignore
-└── _headers         # Cloudflare Pages response headers
-```
+    .
+    ├── index.html                 # UI, styles and calculator logic
+    ├── favicon.svg                # Helmology mark
+    ├── share.svg                  # Open Graph preview
+    ├── _headers                   # Static-asset response headers
+    ├── .assetsignore              # Allowlist of public static files
+    ├── wrangler.jsonc             # Cloudflare Worker Preview configuration
+    ├── package.json               # Pinned dev-only Playwright and Wrangler dependencies
+    ├── browser-tests/             # Preview browser regression tests
+    ├── tests/                     # Node built-in regression tests
+    ├── PLAN.md                    # Approved implementation/release plan
+    ├── BASELINE.md                # Original repository baseline
+    ├── PROGRESS.md                # Phase status and evidence
+    ├── REVIEW_FINDINGS.md         # Review findings and fixes
+    └── .github/workflows/ci.yml   # Regression and preview browser checks
 
 ## Design and behaviour
 

@@ -1,12 +1,14 @@
 name: Helm Tools checks
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - build/integration
       - 'phase/**'
   push:
     branches:
+      - main
       - build/integration
 
 permissions:
@@ -33,3 +35,30 @@ jobs:
         run: test -s README.md
       - name: Check patch whitespace
         run: git diff --check "${{ github.event.pull_request.base.sha || github.event.before }}" "${{ github.sha }}"
+
+  preview-browser:
+    name: Preview browser checks
+    needs: static-checks
+    if: github.event_name == 'pull_request' && github.head_ref == 'phase/7-step-a-corrective-fixes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PREVIEW_URL: https://phase-7-step-a-corrective-fixes-helm-tools.alfredpanakkal.workers.dev/
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned browser-test dependency
+        run: npm install --no-package-lock --ignore-scripts
+      - name: Cache Playwright browser binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package.json') }}
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Run preview browser tests
+        run: node --test browser-tests/*.test.mjs

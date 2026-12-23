@@ -98,3 +98,11 @@ test('CPA accepts observations crossing midnight', () => {
   assert.equal(ctx.rows.length, 1);
   assert.equal(ctx.elements.targetNotice.textContent, '');
 });
+
+test('CPA rejects observation gaps over 60 minutes while preserving midnight rollover', () => {
+  const ctx = makeCPAContext({ tgtTime1_1: '0836', tgtTime2_1: '0830' });
+  ctx.calculateCPA();
+  assert.equal(ctx.rows.length, 0);
+  assert.equal(ctx.elements.cpaResultsBody.innerHTML, '');
+  assert.match(ctx.elements.targetNotice.textContent, /no more than 60 minutes/i);
+});

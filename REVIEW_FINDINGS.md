@@ -1,37 +1,65 @@
-# Helm Tools — Review Findings
+# Helm.Tools — Review Findings
 
 **Review date:** 2026-12-23
-**Reviewed ref:** `phase/6-mobile-usability`
-**Repository:** `alfredpanakkal/Helm.Tools`
-**Scope:** Entire static `index.html`, new regression tests, CI workflow and all seven calculator flows.
+**Reviewed ref:** phase/7-step-a-corrective-fixes
+**Repository:** alfredpanakkal/Helm.Tools
+**Review type:** Whole-codebase self-review. This is not the required independent fresh-context review.
 
 ## Findings
 
 | ID | Severity | File / line | Problem | Fix | Status |
 |---|---|---|---|---|---|
-| R-001 | Major | `index.html` lines 2337, 2465, 2558, 2836, 2849 | User-entered waypoint and target names were interpolated into `innerHTML` for dynamic input attributes, result rows and maneuver recommendations. A crafted name could be interpreted as markup/script. | Added `escapeHtml()` and escaped names at every identified HTML sink. Added `tests/security.test.mjs` covering markup payloads and all name sinks. | **Fixed** |
-| R-002 | Minor | Deployment / browser verification | No Cloudflare Pages project or PR preview deployment is exposed in the connected Cloudflare account. The account exposes a `helm-tools` Worker with a production deployment dated 2026-12-17. Production HTTP 200 does not verify this branch. | No hosting or environment settings changed. Need an existing preview URL or explicit approval to establish a preview deployment. | **Open — blocked** |
-| R-003 | Minor | Review process | No fresh-context subagent, `/code-review`, or `/security-review` tool is available in this environment. This review is a self-review, not an independent review. | Request an independent reviewer before merge. | **Open — blocked** |
-| R-004 | Minor | Repository tooling | The static repository has no package manifest, lint/type-check/build scripts, or existing build system. These checks cannot be reported as passing. | Added dependency-free Node regression tests and full inline-script syntax parsing in CI. No framework or build tooling added. | **Documented — not applicable** |
+| R-001 | Major | index.html:2363, 2491, 2584, 2863, 2876 | Waypoint/target names were interpolated into HTML sinks without escaping. | Added escapeHtml() and escaped names at each identified sink; security regression tests cover the sinks. | **Fixed** |
+| R-002 | Minor | Temporary preview deployment | No branch preview was initially available. | Created isolated helm-tools-preview-step-a Worker with a version-pinned URL; browser checks pass. No production route or Worker changed. | **Fixed** |
+| R-003 | Major | Review process | No independent fresh-context reviewer or /code-review /security-review tool is available here. | Posted an @copilot review request on PR #12; no independent response has arrived. | **Open — independent review required** |
+| R-004 | Minor | Repository tooling | No app build, lint or TypeScript configuration exists. | Kept the static app build-free; added only dev-only pinned Playwright for preview browser checks. | **Documented; no app build command applicable** |
+| R-005 | Major | index.html:2731 | A backwards same-day pair such as 0836→0830 could be interpreted as next-day rollover and produce a misleading result. | Apply midnight rollover, then reject gaps over the approved 60-minute maximum. Preserve 2358→0004. | **Fixed — run #85, regression and browser checks passed** |
+| R-006 | Major | index.html:2012–2016 | Tiny positive ETA intervals could create an unbounded row loop and freeze the browser. | Preflight the same stepping rule and reject row 201 before rendering partial results. | **Fixed — run #85, over-limit rejected and exactly 200 accepted** |
+| R-007 | Minor | index.html:1101–1111 | Buttons could measure fractionally below 48px in Chromium; Starboard was clipped at 360px. | Set 49px CSS minimum for all buttons and 112px selector width with a stacked row at <=380px. | **Fixed — run #85 browser matrix passed** |
+| R-008 | Minor | index.html:2370, 2374, 2592–2615 | Optional waypoint/target row-construction values were inserted into HTML value attributes without escaping. Current UI does not pass user input to these optional parameters, but the sinks were unsafe for future callers. | Escape all optional waypoint and target values with escapeHtml(); expand tests/security.test.mjs. | **Fixed — run #85 static regression suite passed** |
+| R-009 | Major | Cloudflare Workers Git build trigger / missing Wrangler config | The phase-7 build trigger runs npx wrangler preview but the repository has no Wrangler configuration with the required previews block. Builds fail and are not deployed. | Add an approved Wrangler static-assets/preview config or update the account build trigger. | **Open — owner approval required because this changes hosting/deployment configuration** |
+| R-010 | Minor | README.md hosting instructions | README instructed deployment via Cloudflare Pages, while production is served by the helm-tools Worker with static assets. | Replaced Pages instructions with the current Worker hosting description. | **Fixed** |
+| R-011 | Minor | Repository root | No PLAN.md was present. | Added PLAN.md from the owner-approved plan and amendment. | **Fixed** |
+| R-012 | Minor | Temporary preview Worker response headers | The proxy forwarded raw.githubusercontent.com's restrictive CSP, preventing inline app scripts from running in browser tests. | Replaced upstream CSP with a preview-specific policy while retaining no-index and content-type protections. | **Fixed — Playwright tests execute app JavaScript** |
 
-## Whole-codebase checks
+## Whole-codebase review
 
-- Reviewed all seven calculator functions and their input/result handling.
-- Reviewed every `innerHTML` assignment. User-controlled names are escaped; remaining assignments contain static markup, numeric/formatted calculation output, or internally generated status text.
-- Reviewed time-zone conversion, HHMM parsing, date rollover and rounded duration handling.
-- Reviewed clear/undo flows and dynamic waypoint/target insertion/removal.
-- Reviewed touch target sizing, input boundary contrast tokens and responsive CSS breakpoints.
-- No formula changes were intentionally made.
-- No secrets, authentication flows, database integrations or external dependencies are present in this static app.
+- Reviewed the complete single-file application, all seven calculator flows, dynamic row creation/removal, validation paths, result rendering and all identified innerHTML sinks.
+- Verified user-entered waypoint/target names and optional row-construction values are escaped before HTML interpolation. Remaining HTML assignments use static markup, internal status strings or numeric/formatted calculation output.
+- Compared formula-bearing code across the phase branches. CPA relative-motion math, ETA distance/speed and timezone timestamp math, speed, interpolation, anchorage and wind calculations remain unchanged. The planned duration-rounding correction rounds total minutes before splitting into days/hours/minutes.
+- Reviewed CPA/TCPA HHMM parsing, rollover and 60-minute guard; ETA preflight and 200-row cap; timezone offset parsing; date validation; clear/undo behaviour; mobile breakpoints; keyboard navigation; CI and browser tests.
+- No secrets, authentication, database or remote calculation service were introduced.
+- The application remains runtime-dependency-free. Playwright is a dev-only CI dependency.
+- No known incorrect or misleading navigation result remains open based on the regression and browser evidence.
 
 ## Verification evidence
 
-- Latest PR CI run: **#54 — passed**.
-- Node regression tests: **44 passed, 0 failed**.
-- Full inline application JavaScript parsed with `vm.Script`.
-- Static entry-point, README and `git diff --check` steps passed.
-- No local clone, browser preview, Playwright run, production deployment or production log check was available/performed.
+GitHub Actions run #85 completed successfully on the current PR head:
+- Static repository checks: 48 passed, 0 failed.
+- Preview browser checks: 3 passed, 0 failed.
+- Responsive test covers seven calculator screens × four viewport widths × two themes.
+- CPA test confirms 2358→0004 is accepted and 0836→0830 is rejected without a result.
+- ETA test confirms over 200 rows are rejected without partial output and exactly 200 rows are accepted.
+
+Run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51338471800
+
+No real-phone or iPhone Safari test has been performed. No production deployment or production log check has been performed. Cloudflare Git build trigger logs still show the missing previews block error described in R-009.
+
+## Phase PR review inventory
+
+| PR | Phase | Self-review status | CI |
+|---|---|---|---|
+| #5 | Baseline and CI | Reviewed scope and branch setup; no calculator formula changes. | Passed |
+| #6 | CPA/TCPA | Reviewed validation and relative-motion formula preservation. | Passed |
+| #7 | Time zones | Reviewed offset validation and UTC conversion. | Passed |
+| #8 | ETA / Waypoint | Reviewed distance/speed and timestamp formulas; duration rounding correction is intentional. | Passed |
+| #9 | Other calculators | Reviewed validation additions; core calculation equations preserved. | Passed |
+| #10 | Clear/Delete | Reviewed confirmation, reset and Undo paths. | Passed |
+| #11 | Mobile usability | Reviewed responsive CSS, button sizing, keyboard navigation and security escaping. CI trigger was extended to stacked phase PRs. | Passed |
+| #12 | Step A | Reviewed 60-minute CPA guard, 200-row ETA cap, mobile fixes and regression/browser tests. | Run #85 passed |
+
+All phase PRs remain open and unmerged. The phase branches are stacked; use merge commits to preserve ancestry when approved. No human or independent AI review has been recorded on the phase PRs yet.
 
 ## Merge decision
 
-**Not cleared for merge yet.** R-001 is fixed. R-002 and R-003 remain open. Browser verification at 360, 390, 768 and 1440px in both themes is still required, followed by an independent review. Do not treat the production page as a preview of this branch.
+**Not cleared for merge.** No Critical or Major application-code finding remains open, but R-003 independent review and R-009 Cloudflare Git build trigger remain open. Real-device verification is also outstanding. Do not merge or deploy until the required review/approval gates are satisfied and no wrong or misleading navigation result is open.

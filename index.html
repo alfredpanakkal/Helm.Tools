@@ -1091,12 +1091,27 @@
         }
 
         /* Minimum touch sizes for bridge use on phones. */
-        button { min-height: 48px; }
+        button { min-height: 49px; }
         input:not([type="range"]), select, textarea { min-height: 48px; }
         .back-btn, .btn-now, .nav-btn { min-width: 48px; }
         .remove-row-btn { flex-basis: 48px; width: 48px; min-width: 48px; min-height: 48px; }
         .wind-details-toggle { width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
         .input-row > div { min-width: 0; }
+        /* Apply the touch-height requirement to all buttons, including desktop controls. */
+        button, button[class] { min-height: 49px; }
+
+        @media (max-width: 380px) {
+            #inputApparentCard .input-row { flex-direction: column; gap: 12px; }
+            #inputApparentCard .time-row select[aria-label="Apparent wind side"] {
+                flex: 0 0 112px;
+                width: 112px !important;
+                min-width: 112px;
+                padding-left: 8px;
+                padding-right: 26px;
+                font-size: 14px;
+            }
+        }
+
 </style>
 </head>
 <body>
@@ -1992,6 +2007,17 @@
             return;
         }
 
+        // Count using the same stepping rule as the renderer, but stop at 201
+        // so tiny intervals cannot lock the browser before validation completes.
+        let estimatedRows = 0;
+        for (let speed = minSpeed; speed <= maxSpeed + 0.001; speed += interval) {
+            estimatedRows++;
+            if (estimatedRows > 200) {
+                notice.textContent = 'Choose a speed range and interval that produces no more than 200 rows.';
+                return;
+            }
+        }
+
         for (let speed = minSpeed; speed <= maxSpeed + 0.001; speed += interval) {
             const totalHours = distance / speed;
             const duration = getRoundedDurationParts(totalHours);
@@ -2341,11 +2367,11 @@
             <div class="input-row">
                 <div>
                     <label for="wpDist${wpNum}">Distance (Nm)</label>
-                    <input type="number" id="wpDist${wpNum}" value="${wpDist}" step="0.1" min="0" oninput="calculateWaypointETA()">
+                    <input type="number" id="wpDist${wpNum}" value="${escapeHtml(wpDist)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
                 <div>
                     <label for="wpSpeed${wpNum}">Speed (kts)</label>
-                    <input type="number" id="wpSpeed${wpNum}" value="${wpSpeed}" step="0.1" min="0" oninput="calculateWaypointETA()">
+                    <input type="number" id="wpSpeed${wpNum}" value="${escapeHtml(wpSpeed)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
             </div>
         `;
@@ -2563,30 +2589,30 @@
             <div class="input-row" style="margin-bottom:12px;">
                 <div>
                     <label>Time</label>
-                    <input type="text" inputmode="numeric" id="tgtTime1_${tgtNum}" value="${t1}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
+                    <input type="text" inputmode="numeric" id="tgtTime1_${tgtNum}" value="${escapeHtml(t1)}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Bearing (°)</label>
-                    <input type="number" id="tgtBearing1_${tgtNum}" value="${b1}" step="0.1" min="0" max="360" oninput="calculateCPA()">
+                    <input type="number" id="tgtBearing1_${tgtNum}" value="${escapeHtml(b1)}" step="0.1" min="0" max="360" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Range (Nm)</label>
-                    <input type="number" id="tgtRange1_${tgtNum}" value="${r1}" step="0.1" min="0" oninput="calculateCPA()">
+                    <input type="number" id="tgtRange1_${tgtNum}" value="${escapeHtml(r1)}" step="0.1" min="0" oninput="calculateCPA()">
                 </div>
             </div>
             <div class="label-accent" style="font-size: 13px; margin-bottom:6px;">2nd Observation (A)</div>
             <div class="input-row">
                 <div>
                     <label>Time</label>
-                    <input type="text" inputmode="numeric" id="tgtTime2_${tgtNum}" value="${t2}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
+                    <input type="text" inputmode="numeric" id="tgtTime2_${tgtNum}" value="${escapeHtml(t2)}" placeholder="HHMM" style="font-family:monospace;" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Bearing (°)</label>
-                    <input type="number" id="tgtBearing2_${tgtNum}" value="${b2}" step="0.1" min="0" max="360" oninput="calculateCPA()">
+                    <input type="number" id="tgtBearing2_${tgtNum}" value="${escapeHtml(b2)}" step="0.1" min="0" max="360" oninput="calculateCPA()">
                 </div>
                 <div>
                     <label>Range (Nm)</label>
-                    <input type="number" id="tgtRange2_${tgtNum}" value="${r2}" step="0.1" min="0" oninput="calculateCPA()">
+                    <input type="number" id="tgtRange2_${tgtNum}" value="${escapeHtml(r2)}" step="0.1" min="0" oninput="calculateCPA()">
                 </div>
             </div>
         `;
@@ -2702,6 +2728,7 @@
                 let interval = time2 - time1;
                 if (interval < 0) interval += 24 * 60;
                 if (interval <= 0) validationError = `T${tgtNum}: observation times must be different.`;
+                else if (interval > 60) validationError = `T${tgtNum}: observation times must be no more than 60 minutes apart.`;
             }
         });
 
