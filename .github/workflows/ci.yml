@@ -10,6 +10,7 @@ on:
     branches:
       - main
       - build/integration
+      - phase/8-cpa-priority-review-fix
 
 permissions:
   contents: read
@@ -39,11 +40,11 @@ jobs:
   preview-browser:
     name: Preview browser checks
     needs: static-checks
-    if: github.event_name == 'pull_request' && contains(fromJSON('["phase/7-step-a-corrective-fixes","phase/8-cpa-priority-review-fix"]'), github.head_ref)
+    if: (github.event_name == 'pull_request' && contains(fromJSON('["phase/7-step-a-corrective-fixes","phase/8-cpa-priority-review-fix"]'), github.head_ref)) || (github.event_name == 'push' && github.ref_name == 'phase/8-cpa-priority-review-fix')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      PREVIEW_URL: ${{ github.head_ref == 'phase/8-cpa-priority-review-fix' && 'https://phase-8-cpa-priority-review-fix-helm-tools.alfredpanakkal.workers.dev/' || 'https://phase-7-step-a-corrective-fixes-helm-tools.alfredpanakkal.workers.dev/' }}
+      PREVIEW_URL: ${{ (github.head_ref == 'phase/8-cpa-priority-review-fix' || github.ref_name == 'phase/8-cpa-priority-review-fix') && 'https://phase-8-cpa-priority-review-fix-helm-tools.alfredpanakkal.workers.dev/' || 'https://phase-7-step-a-corrective-fixes-helm-tools.alfredpanakkal.workers.dev/' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
