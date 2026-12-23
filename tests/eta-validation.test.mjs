@@ -41,7 +41,7 @@ function makeEta(overrides = {}) {
     extractFunction('getRoundedDurationParts') + '\n' +
     extractFunction('isValidUtcOffset') + '\n' +
     extractFunction('formatUtcOffset') + '\n' +
-    extractFunction('calculateETA'),
+    extractFunction('escapeHtml') + '\n' + extractFunction('calculateETA'),
     sandbox
   );
   return { calculateETA: sandbox.calculateETA, elements, rows };
@@ -81,7 +81,7 @@ function makeWaypoint(overrides = {}, legs = [
     extractFunction('getRoundedDurationParts') + '\n' +
     extractFunction('isValidUtcOffset') + '\n' +
     extractFunction('formatUtcOffset') + '\n' +
-    extractFunction('calculateWaypointETA'),
+    extractFunction('escapeHtml') + '\n' + extractFunction('calculateWaypointETA'),
     sandbox
   );
   return { calculateWaypointETA: sandbox.calculateWaypointETA, elements, rows };
