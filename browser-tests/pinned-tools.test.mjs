@@ -59,7 +59,6 @@ test('pinned cards open their original calculator and menus are keyboard dismiss
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 360, height: 900 } });
-    await page.addInitScript(() => localStorage.removeItem('helm-tools-pinned'));
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
 
     const source = page.locator('#toolCatalogue .tool-entry[data-tool-id="cpa"]');
