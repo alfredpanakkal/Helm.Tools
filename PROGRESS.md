@@ -443,3 +443,45 @@ Created repository-level guidance because neither file existed at the baseline:
 - `CLAUDE.md` — Claude Code entry point that requires reading `AGENTS.md` and adds concise execution-specific rules without duplicating or overriding repository-wide policy.
 
 Both files are intentionally aligned with the existing static architecture and the current ETA-only follow-up plan. They explicitly state that lint, type-check, and app production build are not configured, distinguish local browser checks from deployed preview verification, and prohibit unapproved production configuration changes. Added to the existing documentation PR #23; no application code or deployment settings changed.
+
+
+## 2026-12-25 autonomous takeover — Step 0 baseline
+
+### Authority and scope check
+- Authoritative plan: PLAN.md and its referenced ETA polish plan at docs/superpowers/plans/2026-12-24-eta-calculators-polish.md.
+- The repository plan authorizes only the ETA by Speed Interval and Waypoint ETA polish phases. It explicitly excludes a broad application redesign and unrelated calculator changes.
+- Open PR #25 (feat/ports-inspired-homepage) is a separate homepage/theme redesign. Its About icon and sun/moon icon requirements were discussed in chat but are not included in the authoritative plan files. Per the owner's plan-authority rule, those items are not treated as implementation scope in this takeover. The mismatch is recorded here; no PR #25 changes are merged or discarded.
+- README.md identifies the static single-file app, seven calculators, Node built-in test suite, Playwright browser tests, and Cloudflare Worker hosting.
+- AGENTS.md and CLAUDE.md are present on build/integration (they were absent from main at the initial check) and should be followed for integration work.
+
+### Branch and PR baseline
+- main latest inspected commit: 71a6411e1f8da0e6ca954f0e36294757c8932aba.
+- build/integration exists and was reused. GitHub compare reports it is 9 commits ahead and 2 commits behind main (diverged). Do not force-update or rewrite the integration branch. Bring it up to date through a normal merge PR after checking the two incoming commits and mergeability.
+- PR #25 is the only open PR returned by the repository open-PR search. It is not part of the authoritative ETA polish plan.
+- No PR was merged and no production deployment/configuration was changed during this baseline inspection.
+
+### Verification baseline and environment
+- Repository README documents node --test tests/*.test.mjs and Playwright browser checks.
+- The current execution container is not a Git checkout; local npm install, Node tests, Playwright, lint, type-check and production build cannot be run here. Do not report them as passed.
+- The repository is a static HTML/CSS/JavaScript application. No lint, TypeScript/type-check, or application production-build scripts are configured; these checks are not applicable unless repository configuration changes.
+- Latest documented integration verification in the existing progress history: CI run #51626810922 passed 78 regression tests and 10 browser tests on the earlier integration revision. This is historical evidence, not a fresh run for the current branch head.
+- A fresh CI run for the exact current integration head still needs to be triggered/confirmed after branch synchronization.
+
+### Phase status at takeover
+| Plan item | Status | Evidence / remaining work |
+|---|---|---|
+| Phase 0 — Baseline and branch setup | Partial | Repository docs, plan, branch names, open PRs and README inspected. Integration diverges from main by 9 ahead / 2 behind; fresh exact-head CI not yet confirmed; local execution unavailable. |
+| Phase 1 — ETA input craft | Not started | Add failing tests first; then scoped ETA input presentation changes. |
+| Phase 2 — Waypoint ETA input and dynamic-leg craft | Not started | Add failing tests first; then scoped waypoint presentation changes. |
+| Phase 3 — Results presentation | Not started | Test-first result hierarchy, empty states and update feedback. |
+| Phase 4 — Shared controls and theme consistency | Not started | Test-first 12H/24H and shared-control theme states; preserve timezone and persistence. |
+| Phase 5 — Responsive verification and handoff | Not started | Full six-width, two-theme matrix, exact calculation-output equivalence, full review and release gates. |
+| Independent fresh-context review | Open | No independent review evidence is available in this session. |
+| Physical-device verification | Open | Requires owner/device testing; do not claim completed. |
+| Production release | Blocked | No production changes permitted until all plan gates pass. |
+
+### Decisions
+- Preserve the existing build/integration branch and its unmerged work; do not force-push, reset, or rebase.
+- Before implementation, inspect the two commits present on main but absent from integration and synchronize through a normal PR/merge.
+- Execute only the authoritative ETA polish workstream unless the owner updates the repository plan to include PR #25 homepage/theme changes.
+- No source code or dependency changes were made as part of this baseline record.
