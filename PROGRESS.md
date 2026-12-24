@@ -250,9 +250,9 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 ## Phase 5 follow-up — preserve ETA display preference on Clear (2026-12-24)
 
-**PR:** [#19 — Preserve ETA time-format preference when clearing](https://github.com/alfredpanakkal/Helm.Tools/pull/19)  
-**Branch:** `phase/12-clear-preserve-time-format`  
-**Base:** `build/integration`
+- **PR:** [#19 — Preserve ETA time-format preference when clearing](https://github.com/alfredpanakkal/Helm.Tools/pull/19)
+- **Branch:** `phase/12-clear-preserve-time-format`
+- **Base:** `build/integration`
 
 ### Steps and verification
 
