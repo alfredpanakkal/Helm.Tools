@@ -296,7 +296,7 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Final CI: [run #51619665532](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51619665532) — 76 static/regression tests passed; 10 Playwright tests passed against the checked-out revision; 10 Playwright tests passed against the deployed Cloudflare preview. Static and browser jobs succeeded.
 - Cloudflare preview URL resolved by CI: `https://54db4d42-helm-tools.alfredpanakkal.workers.dev`. The remote browser suite exercised all seven calculators at the six configured widths (360, 390, 412, 430, 768, 1440) in Light and Bridge Dark, plus the Clear/12H regression.
 - The production deployment remained unchanged: deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, version `b25279eb-6962-4afa-b488-e18e0a9b5c13`.
-- Integration is ahead of main by 15 commits and 0 behind. The final integration-to-main PR is the next release step; do not merge it until independent review and owner device checks are complete.
+- Integration is ahead of main by 17 commits and 0 behind (including the final progress/review updates). The final integration-to-main PR is the next release step; do not merge it until independent review and owner device checks are complete.
 
 ### Remaining release gates
 
