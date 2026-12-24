@@ -4,7 +4,7 @@ import fs from 'node:fs';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const start = html.indexOf('<div class="scrollable-content calc-screen" id="etaScreen">');
-const end = html.indexOf('<!-- ============================================\\n         WAYPOINT ETA CALCULATOR', start);
+const end = html.indexOf('<!-- ============================================\n         WAYPOINT ETA CALCULATOR', start);
 assert.ok(start >= 0 && end > start, 'ETA screen boundaries exist');
 const etaMarkup = html.slice(start, end);
 
@@ -21,12 +21,12 @@ test('ETA numeric inputs expose compact, visible unit suffixes', () => {
 });
 
 test('ETA inputs have calculator-scoped keyboard focus treatment', () => {
-  assert.match(html, /#etaScreen \\.eta-section input:focus-visible\\s*\\{[^}]*outline:\\s*2px/);
-  assert.match(html, /#etaScreen \\.eta-section input:focus-visible\\s*\\{[^}]*outline-offset:\\s*2px/);
+  assert.match(html, /#etaScreen \.eta-section input:focus-visible\s*\{[^}]*outline:\s*2px/);
+  assert.match(html, /#etaScreen \.eta-section input:focus-visible\s*\{[^}]*outline-offset:\s*2px/);
 });
 
 test('ETA unit suffixes remain readable without shrinking the input', () => {
-  assert.match(html, /#etaScreen \\.eta-unit-field\\s*\\{[^}]*display:\\s*flex/);
-  assert.match(html, /#etaScreen \\.eta-unit\\s*\\{[^}]*flex:\\s*0\\s+0\\s+auto/);
-  assert.match(html, /#etaScreen \\.eta-unit-field input\\s*\\{[^}]*min-width:\\s*0/);
+  assert.match(html, /#etaScreen \.eta-unit-field\s*\{[^}]*display:\s*flex/);
+  assert.match(html, /#etaScreen \.eta-unit\s*\{[^}]*flex:\s*0\s+0\s+auto/);
+  assert.match(html, /#etaScreen \.eta-unit-field input\s*\{[^}]*min-width:\s*0/);
 });
