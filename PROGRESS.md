@@ -391,7 +391,16 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
   - Final PR #20 CI [#51626445640](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626445640): 78 regression tests passed, 10 Playwright tests passed; all jobs succeeded.
 - Cloudflare preview for current integration head `ba83bad` was reported **Deployed**: https://3da411fa-helm-tools.alfredpanakkal.workers.dev/.
 - PR #20 remains the only open PR, from `build/integration` to `main`. It remains unmerged pending R-018, R-019 and R-020.
-- Current compare: `build/integration` is 28 commits ahead of `main`, 0 behind. `main` remains `9587be207231afd9d5258285947fda5c6109fb7e`.
+- At PR #21 merge, `build/integration` was 28 commits ahead of `main`, 0 behind. After the two subsequent progress/review documentation commits, the latest checked compare is 30 ahead, 0 behind. `main` remains `9587be207231afd9d5258285947fda5c6109fb7e`.
 - R-022 is fixed and verified on both PR and push events. Phase 0 is now Done.
 - Phase 6 remains Partial because physical Android/iOS checks are unavailable. Production browser/log verification and independent review remain open.
 - No production Worker, route, domain, secret, hosting or environment setting was changed. Production remains deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, version `b25279eb-6962-4afa-b488-e18e0a9b5c13`.
+
+
+### Latest documentation-head CI verification
+
+- Latest checked integration head before this note: `78bb0b071b9aae00891a425f3679478d2ed74cfb`.
+- Push run [#51626801577](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626801577): 78 regression tests and 10 Playwright tests passed.
+- Final PR #20 run [#51626810922](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626810922): 78 regression tests and 10 Playwright tests passed.
+- These follow-up commits changed only `PROGRESS.md` and `REVIEW_FINDINGS.md`; application source remained unchanged.
+- The integration preview for application-equivalent commit `e505849` was reported Deployed at https://f7ad7221-helm-tools.alfredpanakkal.workers.dev/. Direct browser access remains unavailable.
