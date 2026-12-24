@@ -18,8 +18,8 @@ test('ETA compact inputs preserve every existing field ID and expand by default'
   assert.equal((etaMarkup.match(/<details class="eta-section" open>/g) || []).length, 2);
   assert.match(etaMarkup, /class="eta-voyage-grid"/);
   assert.match(etaMarkup, /class="eta-speed-grid"/);
-  assert.match(etaMarkup, /class="eta-current-time"/);
-  assert.match(etaMarkup, /class="eta-speed-interval"/);
+  assert.match(etaMarkup, /class="input-group eta-current-time"/);
+  assert.match(etaMarkup, /class="input-group eta-speed-interval"/);
 });
 
 test('ETA results retain one semantic three-column header', () => {
