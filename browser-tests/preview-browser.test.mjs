@@ -160,6 +160,36 @@ test('ETA time format toggle updates ETA display and persists selection', async 
   }
 });
 
+test('Waypoint ETA shares the 12H / 24H toggle and formats each waypoint arrival', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(1).click();
+    await page.locator('#wpCurrentDate').fill('2026-01-01T12:00');
+    await page.locator('#wpLocalTz').fill('0');
+    await page.locator('#wpArrivalTz').fill('0');
+    await page.locator('#waypointScreen .btn-add').click();
+    await page.locator('#wpDist1').fill('10');
+    await page.locator('#wpSpeed1').fill('10');
+
+    const eta = page.locator('#wpResultsBody tr').first().locator('td').nth(3);
+    assert.match(await eta.innerText(), /^13:00 /);
+    await page.locator('#waypointScreen [data-time-format="12h"]').click();
+    assert.match(await eta.innerText(), /^01:00 PM /);
+    assert.equal(await page.locator('#waypointScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => localStorage.getItem('helmEtaTimeFormat')), '12h');
+
+    await page.locator('#waypointScreen [data-time-format="24h"]').click();
+    assert.match(await eta.innerText(), /^13:00 /);
+    assert.equal(await page.locator('#etaScreen [data-time-format="24h"]').getAttribute('aria-pressed'), 'true');
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
 test('ETA rejects more than 200 rows and permits exactly 200 rows', async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
