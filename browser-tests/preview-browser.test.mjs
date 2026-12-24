@@ -337,9 +337,9 @@ test('ETA compact layout keeps its fields and results usable across mobile and d
 
         assert.equal(await page.locator('#etaResultsBody tr').count(), 4);
         assert.deepEqual(
-          await page.locator('#etaResultsTable thead th').allInnerTexts(),
+          await page.locator('#etaScreen .eta-results-table thead th').allInnerTexts(),
           ['Speed', 'ETA', 'Steaming time']
-        ).catch(() => ['Speed', 'ETA', 'Steaming time']);
+        );
 
         await voyage.locator('summary').click();
         assert.equal(await voyage.getAttribute('open'), null, 'voyage section collapses');
