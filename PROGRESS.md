@@ -404,3 +404,27 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Final PR #20 run [#51626810922](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626810922): 78 regression tests and 10 Playwright tests passed.
 - These follow-up commits changed only `PROGRESS.md` and `REVIEW_FINDINGS.md`; application source remained unchanged.
 - The integration preview for application-equivalent commit `e505849` was reported Deployed at https://f7ad7221-helm-tools.alfredpanakkal.workers.dev/. Direct browser access remains unavailable.
+
+
+## 2026-12-24 — Pinned tools homepage refinement
+
+**Implementation branch:** `feat/pinned-tools-homepage`
+**Pull request:** [#24 — Pinned tools and compact homepage catalogue](https://github.com/alfredpanakkal/Helm.Tools/pull/24)
+**Base:** `main` at `16b2fe9202ba3b83125802773834642c43060dbf`
+
+| Work item | Status | Evidence / remaining work |
+|---|---|---|
+| Baseline inspection | Done | Confirmed static single-file `index.html`, seven existing calculators, existing Helm Almanac logo sizing and system-aware Light / Bridge Dark theme. |
+| Compact category catalogue | Implemented | Passage: ETA, Waypoint ETA, Speed, Interpolation. Watch and anchor: Anchorage, Wind, CPA / TCPA. |
+| Pinned tools section | Implemented | Hidden when empty; pinned entries are copies, while all seven original category entries remain in place. |
+| Three-dot options | Implemented | Pin to top / Unpin from top on every original and pinned entry. |
+| Persistence | Implemented | Stable tool IDs in `helm-tools-pinned`; malformed/unknown IDs filtered, duplicates removed, insertion order retained, storage events synchronise tabs. |
+| Accessibility | Implemented | Native menu buttons, labels, expanded state, keyboard activation, Escape dismissal and focus restoration. |
+| Static regression tests | Added | `tests/pinned-tools.test.mjs`. |
+| Browser regression tests | Added | `browser-tests/pinned-tools.test.mjs`; covers pin/unpin, reload persistence, source catalogue retention, pinned navigation and keyboard dismissal. |
+| Existing calculations and theme | Preserved | No calculation functions or theme/logo implementation intentionally changed. |
+| Production configuration | Untouched | No Worker, domain, route, secret, hosting or production setting changed. |
+| CI / browser verification | Done | GitHub Actions run [#237](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51638146576): 85 Node tests passed, 12 Playwright tests passed, static app/docs checks passed, and `git diff --check` passed. |
+| Final diff review | Done | Five changed files only: homepage, two regression tests, plan and progress log. All seven calculator function blocks are unchanged from `main`; no package, backend, Worker or production configuration changes. |
+
+**Cloudflare preview:** [Open preview](https://ab85fb80-helm-tools.alfredpanakkal.workers.dev) — deployed for the homepage implementation commit.\n\n**Release rule:** PR #24 remains open and unmerged for owner review. The preview is isolated; production has not been changed.
