@@ -41,7 +41,7 @@ test('mobile ETA CSS restores a visible table header and compact table rows', ()
 
 test('ETA voyage and speed grids use two columns with full-width date and interval fields', () => {
   assert.match(html, /#etaScreen \.eta-voyage-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
-  assert.match(html, /#etaScreen \.eta-section \.btn-now\s*\{[^}]*min-height:\s*48px/);
+  assert.match(html, /#etaScreen \.eta-section \.btn-now\s*\{[^}]*flex:\s*0\s+0\s+49px[^}]*min-width:\s*49px[^}]*min-height:\s*49px/);
   assert.match(html, /#etaScreen \.eta-current-time,\s*#etaScreen \.eta-timezone,\s*#etaScreen \.eta-speed-interval\s*\{\s*grid-column:\s*1\s*\/\s*-1/);
   assert.match(html, /#etaScreen \.eta-timezone-fields,\s*#etaScreen \.eta-speed-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
 });
