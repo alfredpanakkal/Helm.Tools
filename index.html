@@ -1158,20 +1158,24 @@
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px 12px; margin-top: 10px;
         }
-        #etaScreen .eta-format-toggle {
+        #etaScreen .eta-format-toggle,
+        #waypointScreen .eta-format-toggle {
             display: inline-flex; width: max-content; max-width: 100%; padding: 2px;
             gap: 2px; border: 1px solid var(--input-border); border-radius: 7px;
             background: var(--input-bg);
         }
-        #etaScreen .eta-format-option {
+        #etaScreen .eta-format-option,
+        #waypointScreen .eta-format-option {
             min-width: 48px; min-height: 48px; padding: 0 10px; border: 0;
             border-radius: 5px; background: transparent; color: var(--text-muted);
             font: 600 12px/1 var(--font-text); cursor: pointer;
         }
-        #etaScreen .eta-format-option.active {
+        #etaScreen .eta-format-option.active,
+        #waypointScreen .eta-format-option.active {
             background: var(--accent-color); color: #fff;
         }
-        #etaScreen .eta-format-option:focus-visible {
+        #etaScreen .eta-format-option:focus-visible,
+        #waypointScreen .eta-format-option:focus-visible {
             outline: 2px solid var(--accent-light); outline-offset: 2px;
         }
         #etaScreen .eta-time-format,
@@ -1408,6 +1412,13 @@
     <div class="scrollable-content calc-screen" id="waypointScreen">
         <h2 class="screen-heading">Waypoint ETA</h2>
         <div class="card">
+            <div class="input-group waypoint-time-format">
+                <label id="wpTimeFormatLabel">Time format</label>
+                <div class="eta-format-toggle" role="group" aria-labelledby="wpTimeFormatLabel">
+                    <button type="button" class="eta-format-option" data-time-format="24h" aria-pressed="false" onclick="setEtaTimeFormat('24h')">24H</button>
+                    <button type="button" class="eta-format-option" data-time-format="12h" aria-pressed="false" onclick="setEtaTimeFormat('12h')">12H</button>
+                </div>
+            </div>
             <div class="input-group">
                 <label>Current date, time</label>
                 <div class="time-row">
@@ -2103,7 +2114,7 @@
         const field = document.getElementById('etaTimeFormat');
         if (!field) return;
         field.value = format;
-        document.querySelectorAll('#etaScreen .eta-format-option').forEach(button => {
+        document.querySelectorAll('#etaScreen .eta-format-option, #waypointScreen .eta-format-option').forEach(button => {
             const selected = button.dataset.timeFormat === format;
             button.classList.toggle('active', selected);
             button.setAttribute('aria-pressed', String(selected));
@@ -2636,13 +2647,16 @@
             const etaTimestamp = currentTimestamp + tzOffsetMs + legMs;
             const etaDate = new Date(etaTimestamp);
 
-            const e_hh = String(etaDate.getUTCHours()).padStart(2, '0');
+            const hour24 = etaDate.getUTCHours();
+            const timeFormat = document.getElementById('etaTimeFormat')?.value || '24h';
+            const e_hh = String(timeFormat === '12h' ? ((hour24 + 11) % 12) + 1 : hour24).padStart(2, '0');
             const e_mm = String(etaDate.getUTCMinutes()).padStart(2, '0');
+            const meridiem = timeFormat === '12h' ? (hour24 < 12 ? ' AM' : ' PM') : '';
             const e_dd = String(etaDate.getUTCDate()).padStart(2, '0');
             const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
             const e_mon = months[etaDate.getUTCMonth()];
             const e_yyyy = etaDate.getUTCFullYear();
-            const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy} ${formatUtcOffset(arrivalTz)}`;
+            const etaString = `${e_hh}:${e_mm}${meridiem} ${e_dd} ${e_mon} ${e_yyyy} ${formatUtcOffset(arrivalTz)}`;
 
             currentTimestamp += legMs;
 
@@ -4066,7 +4080,7 @@
         if (savedEtaTimeFormat === '12h' || savedEtaTimeFormat === '24h') {
             const formatField = document.getElementById('etaTimeFormat');
             if (formatField) formatField.value = savedEtaTimeFormat;
-            document.querySelectorAll('#etaScreen .eta-format-option').forEach(button => {
+        document.querySelectorAll('#etaScreen .eta-format-option, #waypointScreen .eta-format-option').forEach(button => {
                 const selected = button.dataset.timeFormat === savedEtaTimeFormat;
                 button.classList.toggle('active', selected);
                 button.setAttribute('aria-pressed', String(selected));
