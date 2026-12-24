@@ -96,3 +96,88 @@ PRs #5–#13 are merged into build/integration using merge commits. No independe
 ### CI confirmation for the 2026-12-24 documentation recheck
 
 Documentation-only head `bf7479960149799f43002895620d8438ebba72eb` passed PR run #51421537559 and push run #51421523364: each completed with 65 regression tests and 5 browser tests passing. Application code remained unchanged from `577353806116a1b1448c4a5ccb31f99fcfecb9c7`. No independent review or owner real-device verification has been completed.
+
+
+## 2026-12-24 post-merge release-gate and whole-codebase review
+
+| ID | Severity | File / line | Problem | Fix / required action | Status |
+|---|---|---|---|---|---|
+| R-018 | Major | PR #14 merge / release process | PR #14 was merged even though its own release notes and prior progress records left independent fresh-context review outstanding. GitHub shows zero submitted reviews and zero review threads. No independent reviewer/subagent is available in this execution environment. | Obtain an independent whole-codebase code and security review, record its findings, and resolve Critical/Major items through a reviewed PR. The pre-merge gate cannot be retroactively satisfied. | **Open — independent review required** |
+| R-019 | Major | Cloudflare Worker `helm-tools` production | The 100% production deployment exists, but direct live-site browser access failed in this environment and the deployment version metadata did not expose a source commit SHA. Cloudflare telemetry's last-24-hour key/value inventory includes `helm-ports` and `helm-navwarning`, but no `helm-tools` script entry. Error and 5xx queries filtered to `helm-tools` therefore returned no events because there is no corresponding telemetry dataset evidence, not because zero errors were proven. | Verify the deployed app against `main` in a connected browser, exercise ETA, Waypoint ETA and CPA/TCPA, and enable/confirm Worker observability if production logs are required. Confirm deployed source SHA/version alignment. | **Open — production verification and log visibility required** |
+| R-020 | Major | Phase 6 real-device gate | No physical Android/iOS device or connected emulator is available in this environment. Playwright viewport emulation does not prove native HHMM keypad, signed/decimal timezone entry, touch feel, Clear, Undo or Share behaviour on a real phone. | Owner to test those flows on a real Android phone; test iPhone Safari if available. Record device/browser and results. | **Open — owner device verification required** |
+| R-021 | Minor | `index.html:4145`; `tests/clear-delete.test.mjs:139-163` | `clearAll()` selected all non-readonly, non-range inputs, including the hidden `etaTimeFormat` state field. Clearing ETA therefore reset the 12H/24H preference while the visible toggle could still appear selected. | Exclude `[type="hidden"]` from the Clear selector and add a regression test that preserves the hidden 12H/24H preference while clearing editable inputs. | **Fixed and merged in PR #19 into build/integration** |
+
+### Author-context whole-codebase review (not independent)
+
+Reviewed the full 4,213-line `index.html`, `PLAN.md`, `README.md`, `package.json`, `wrangler.jsonc`, CI workflow, security/syntax tests and relevant calculator regression/browser tests.
+
+**Strengths observed**
+- The app remains local-first and static; no runtime dependencies, remote calculation APIs, authentication, database or server-side user data were introduced.
+- Calculation functions were reviewed against the plan's formula-preservation invariant; the PR #19 change is limited to the Clear selector and its regression coverage.
+- Dynamic waypoint and target names are passed through `escapeHtml()` before HTML interpolation. Other inspected HTML sinks use static markup, numeric/formatted outputs or fixed internal strings.
+- CPA validation excludes invalid targets, suppresses invalid result rows and announces row-specific errors; the browser suite exercises rollover, same-time, target validation and non-prescriptive risk summaries.
+- ETA has a pre-render 200-row guard; the tests cover the exact boundary and overflow rejection.
+- CI is configured for pull requests targeting both `build/integration` and `main`, and the browser job uses pinned development-only tooling.
+
+**Security/static checks**
+- No `eval`, `new Function`, `fetch`, `XMLHttpRequest`, `postMessage` or remote runtime script was found in the application source.
+- No secret, credential, authentication or database surface was found in the reviewed application files.
+- The existing security tests cover HTML escaping and user-entered names in HTML sinks.
+- No Critical or Major application-source finding was confirmed in this author-context pass. This is not equivalent to an independent security review.
+
+**Review limitations**
+- This was an author-context self-review, not a fresh-context independent review. No subagent/reviewer dispatch tool, `/code-review` command or `/security-review` command is available here. R-018 remains open.
+- The environment cannot resolve `github.com` from the container, so dependency installation and local test commands could not be rerun.
+- The connected browser extension is unavailable and the production site could not be opened directly. However, the final PR #19 CI run successfully executed the full Playwright suite against the deployed Cloudflare preview.
+- No physical mobile device or Android emulator is attached. R-020 remains open.
+
+### PR #19 verification and preview evidence
+
+- Red reproduction against the pre-fix `clearAll()`: hidden value changed from `12h` to empty.
+- Green execution against the fixed production function: hidden `12h` remains; editable input clears; calculator refresh runs.
+- Final PR CI run #51619665532: **76 regression tests passed, 0 failed; 10 Playwright tests passed, 0 failed** against the checked-out source and **10 Playwright tests passed, 0 failed** against the deployed Cloudflare preview.
+- Cloudflare branch preview build completed successfully. The final CI run dynamically resolved and tested `https://54db4d42-helm-tools.alfredpanakkal.workers.dev`.
+- CI now resolves the unique deployment URL from Cloudflare's PR status comment, waits for the preview, verifies the deployed source contains the fix, and runs the full Playwright suite against that deployed preview. All steps passed in run #51619665532.
+- PR #19 merged into `build/integration` as `cbf6f42949ea951e224d9a1f71015630b97b2497`. No production Worker, route, domain, secret or environment setting was changed.
+
+R-003 remains open: the original author-context review is not an independent fresh-context review.
+
+
+### Phase 5 follow-up merge status
+
+- PR #19 merged into `build/integration` as `cbf6f42949ea951e224d9a1f71015630b97b2497`.
+- Finding R-021 is fixed. The selector now excludes hidden UI-state fields; both the unit regression and the browser regression prove the selected 12H preference survives Clear.
+- Final verification: GitHub Actions run #51619665532 passed 76 static/regression tests, 10 local Playwright tests and 10 Playwright tests against the deployed Cloudflare preview.
+- The Cloudflare preview was isolated from production. The 100% production deployment remained deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, version `b25279eb-6962-4afa-b488-e18e0a9b5c13`.
+
+
+### Final PR status
+
+- Final integration PR [#20](https://github.com/alfredpanakkal/Helm.Tools/pull/20) is open from `build/integration` to `main`.
+- PR #20 is intentionally unmerged. R-018 (independent review), R-020 (physical device checks) and R-019 (production live browser/log verification) remain release blockers.
+- No merge to `main`, production deployment, route, domain, Worker setting or secret change was made in this session.
+
+
+## 2026-12-24 Phase 0 CI finding — R-022
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-022 | Minor | `.github/workflows/ci.yml:82–85` — Browser regression checks / “Serve integration baseline for ETA screenshot comparison” | The browser job populated `BASE_SHA` only from `github.event.pull_request.base.sha`. On push events the field is empty, causing the baseline step to fail before Playwright runs. A manual `workflow_dispatch` run also has no PR base SHA. An initial push can supply an all-zero `github.event.before` SHA, which is not a valid Git object. | Resolve from PR base SHA, push `github.event.before`, or repository default branch; when the selected SHA is all zeroes, fall back to the default branch. Added test-first coverage in `tests/ci-workflow.test.mjs`. | **Fixed and merged in PR #21; PR and push CI passed.** |
+
+### Root-cause and verification evidence
+
+- Reproduced on integration push run [#51620545047](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51620545047): static tests passed; browser job failed exactly at the baseline step with `BASE_SHA:` empty and exit code 1.
+- Added the regression test before the workflow fix. Test-only PR run [#51625363571](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51625363571) failed both new assertions because the workflow lacked the push-event source and all-zero SHA fallback.
+- Fixed the workflow in commit `51666f01d557786836ca5f065fb07245424c29f4`.
+- Green PR run [#51625484916](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51625484916): 78 static/regression tests passed and 10 Playwright browser tests passed; all jobs succeeded.
+- Cloudflare Preview was reported Deployed for the same commit: `fea37169-9651-4ff1-b1ea-590fa223c2e5`, https://fea37169-helm-tools.alfredpanakkal.workers.dev/. The URL could not be manually opened in the available browser context.
+- This is a CI workflow correction only. It does not change application code or production settings.
+
+
+### R-022 post-merge verification
+
+- PR #21 merged into `build/integration` as `ba83badf68b1891075996509a5f81bd79fcf838a`.
+- Actual integration push run [#51626437416](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626437416) passed 78 regression tests and 10 Playwright tests. The formerly failing baseline step completed successfully on a push event.
+- Final PR #20 run [#51626445640](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626445640) also passed 78 regression tests and 10 Playwright tests.
+- Cloudflare reported the final integration preview as Deployed: https://3da411fa-helm-tools.alfredpanakkal.workers.dev/. Direct manual browser access remains unavailable; no manual preview test is claimed.
+- No application code or production configuration changed in this CI-only correction.

@@ -4142,7 +4142,7 @@
         if (!activeScreen || activeScreen.id === 'aboutScreen') return;
         if (!confirm('Clear this calculator?')) return;
 
-        activeScreen.querySelectorAll('input:not([readonly]):not([type="range"])').forEach(input => {
+        activeScreen.querySelectorAll('input:not([readonly]):not([type="range"]):not([type="hidden"])').forEach(input => {
             input.value = '';
         });
         activeScreen.querySelectorAll('textarea').forEach(input => {
