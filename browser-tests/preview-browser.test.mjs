@@ -446,3 +446,55 @@ test('captures before-and-after ETA screenshots at the 412px mobile reference wi
     await browser.close();
   }
 });
+
+
+test('Waypoint ETA compact layout, collapsible voyage details and shared time format work on mobile', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [360, 412, 768, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 915 } });
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+      await page.locator('.calc-card').nth(1).click();
+
+      const details = page.locator('#waypointScreen details.wp-section');
+      assert.equal(await details.getAttribute('open'), '', 'voyage details start expanded');
+      await page.locator('#wpCurrentDate').fill('2026-01-01T12:00');
+      await page.locator('#wpLocalTz').fill('0');
+      await page.locator('#wpArrivalTz').fill('0');
+      await page.locator('#waypointScreen .btn-add').click();
+      await page.locator('#wpName1').fill('Pilot Station');
+      await page.locator('#wpDist1').fill('10');
+      await page.locator('#wpSpeed1').fill('10');
+      assert.equal(await page.locator('#wpResultsBody tr').count(), 2);
+      assert.match(await page.locator('#wpResultsBody tr').first().innerText(), /13:00/);
+
+      await page.locator('#waypointScreen [data-time-format="12h"]').click();
+      assert.match(await page.locator('#wpResultsBody tr').first().innerText(), /01:00 PM/);
+      assert.equal(await page.locator('#waypointScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#etaScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.evaluate(() => localStorage.getItem('helmEtaTimeFormat')), '12h');
+
+      await details.locator('summary').click();
+      assert.equal(await details.getAttribute('open'), null, 'voyage details collapse');
+      assert.equal(await page.locator('#wpCurrentDate').inputValue(), '2026-01-01T12:00');
+      await details.locator('summary').click();
+      assert.equal(await details.getAttribute('open'), '', 'voyage details reopen without resetting values');
+
+      const metrics = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        table: document.querySelector('#waypointScreen .wp-results-table').getBoundingClientRect().width
+      }));
+      assert.ok(metrics.document <= width && metrics.body <= width, `Waypoint ETA overflows at ${width}px: ${JSON.stringify(metrics)}`);
+      assert.ok(metrics.table <= width, `Waypoint results exceed ${width}px: ${JSON.stringify(metrics)}`);
+      assert.deepEqual(pageErrors, []);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
