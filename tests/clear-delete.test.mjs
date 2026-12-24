@@ -134,3 +134,30 @@ test('Static operational sample values are removed from calculator inputs', () =
     assert.doesNotMatch(tag[0], /\bvalue="/, `input ${id} has no prefilled operational sample`);
   }
 });
+
+
+test('Clear inputs preserves the selected 12H/24H display preference', () => {
+  const fields = [
+    { value: '12h', type: 'hidden', readOnly: false },
+    { value: '123', type: 'number', readOnly: false }
+  ];
+  const active = {
+    id: 'etaScreen',
+    querySelectorAll(selector) {
+      if (selector === 'textarea') return [];
+      assert.equal(selector, 'input:not([readonly]):not([type="range"]):not([type="hidden"])');
+      return fields.filter(field => !field.readOnly && field.type !== 'range' && field.type !== 'hidden');
+    }
+  };
+  let recalculated = false;
+  const sandbox = {
+    document: { querySelector: () => active },
+    confirm: () => true,
+    calculateETA() { recalculated = true; }
+  };
+  vm.runInNewContext(extractFunction('clearAll'), sandbox);
+  sandbox.clearAll();
+  assert.equal(fields[0].value, '12h');
+  assert.equal(fields[1].value, '');
+  assert.equal(recalculated, true);
+});
