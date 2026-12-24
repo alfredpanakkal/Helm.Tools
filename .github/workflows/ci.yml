@@ -95,6 +95,25 @@ jobs:
           exit 1
       - name: Run browser regression tests
         run: node --test browser-tests/*.test.mjs
+      - name: Wait for the Cloudflare phase preview
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'phase/12-clear-preserve-time-format' }}
+        env:
+          CLOUDFLARE_PREVIEW_URL: https://phase-12-clear-preserve-time-format-helm-tools.alfredpanakkal.workers.dev
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "$CLOUDFLARE_PREVIEW_URL" -o /tmp/helm-tools-cloudflare-preview.html; then
+              grep -q 'input:not([readonly]):not([type="range"]):not([type="hidden"])' /tmp/helm-tools-cloudflare-preview.html
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Cloudflare preview did not become reachable with the expected Clear-state fix."
+          exit 1
+      - name: Run browser regression tests against deployed Cloudflare preview
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'phase/12-clear-preserve-time-format' }}
+        env:
+          PREVIEW_URL: https://phase-12-clear-preserve-time-format-helm-tools.alfredpanakkal.workers.dev
+        run: node --test browser-tests/*.test.mjs
       - name: Upload ETA mobile before-and-after screenshots
         if: always()
         uses: actions/upload-artifact@v4
