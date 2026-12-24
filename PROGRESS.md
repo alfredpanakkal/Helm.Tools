@@ -296,7 +296,7 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Final CI: [run #51619665532](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51619665532) — 76 static/regression tests passed; 10 Playwright tests passed against the checked-out revision; 10 Playwright tests passed against the deployed Cloudflare preview. Static and browser jobs succeeded.
 - Cloudflare preview URL resolved by CI: `https://54db4d42-helm-tools.alfredpanakkal.workers.dev`. The remote browser suite exercised all seven calculators at the six configured widths (360, 390, 412, 430, 768, 1440) in Light and Bridge Dark, plus the Clear/12H regression.
 - The production deployment remained unchanged: deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, version `b25279eb-6962-4afa-b488-e18e0a9b5c13`.
-- Integration contains all merged phase changes and is ahead of main with no commits behind; the final PR comparison is the authoritative ahead count. The final integration-to-main PR is the next release step; do not merge it until independent review and owner device checks are complete.
+- Integration contains all merged phase changes and is ahead of main with no commits behind; the final PR comparison is the authoritative ahead count. Final PR [#20](https://github.com/alfredpanakkal/Helm.Tools/pull/20) is open from `build/integration` to `main`; do not merge it until independent review and owner device checks are complete.
 
 ### Remaining release gates
 
@@ -304,3 +304,12 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 2. Owner real-device verification on Android: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share. iPhone Safari if available.
 3. Production browser verification for ETA, Waypoint ETA and CPA/TCPA. The current production Worker version and deployment ID are recorded above; Cloudflare telemetry has no `helm-tools` dataset entries in the last 24 hours, so no zero-error claim is made.
 4. After all release verification, remove the temporary Cloudflare preview deployment as specified by PLAN.md. It is intentionally retained until verification is complete.
+
+
+### Final integration PR — 2026-12-24
+
+- Opened [PR #20 — Final Helm.Tools integration review](https://github.com/alfredpanakkal/Helm.Tools/pull/20).
+- Base: `main` at `9587be207231afd9d5258285947fda5c6109fb7e`.
+- Head: `build/integration` at `124a1084df17df338a7fbc6af2c72dfaaf2d8f86` at PR creation.
+- The PR includes all approved plan work and the PR #19 Clear-state correction. It remains open and unmerged.
+- Merge is blocked by R-018 independent review, R-020 real-device checks and R-019 production browser/log verification. Do not bypass these gates.
