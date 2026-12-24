@@ -1158,6 +1158,22 @@
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px 12px; margin-top: 10px;
         }
+        #etaScreen .eta-format-toggle {
+            display: inline-flex; width: max-content; max-width: 100%; padding: 2px;
+            gap: 2px; border: 1px solid var(--input-border); border-radius: 7px;
+            background: var(--input-bg);
+        }
+        #etaScreen .eta-format-option {
+            min-width: 48px; min-height: 48px; padding: 0 10px; border: 0;
+            border-radius: 5px; background: transparent; color: var(--text-muted);
+            font: 600 12px/1 var(--font-text); cursor: pointer;
+        }
+        #etaScreen .eta-format-option.active {
+            background: var(--accent-color); color: #fff;
+        }
+        #etaScreen .eta-format-option:focus-visible {
+            outline: 2px solid var(--accent-light); outline-offset: 2px;
+        }
         #etaScreen .eta-time-format,
         #etaScreen .eta-distance,
         #etaScreen .eta-current-time,
@@ -1316,8 +1332,12 @@
                 <summary class="eta-section-heading">Voyage details</summary>
                 <div class="eta-voyage-grid">
                     <div class="input-group eta-time-format">
-                        <label for="etaTimeFormat">Time format</label>
-                        <input type="text" id="etaTimeFormat" value="24h" readonly>
+                        <label id="etaTimeFormatLabel">Time format</label>
+                        <input type="hidden" id="etaTimeFormat" value="24h">
+                        <div class="eta-format-toggle" role="group" aria-labelledby="etaTimeFormatLabel">
+                            <button type="button" class="eta-format-option active" data-time-format="24h" aria-pressed="true" onclick="setEtaTimeFormat('24h')">24H</button>
+                            <button type="button" class="eta-format-option" data-time-format="12h" aria-pressed="false" onclick="setEtaTimeFormat('12h')">12H</button>
+                        </div>
                     </div>
                     <div class="input-group eta-distance">
                         <label for="etaDistance">Distance to go (Nm)</label>
@@ -2078,7 +2098,21 @@
         };
     }
 
-        function calculateETA() {
+    function setEtaTimeFormat(format) {
+        if (format !== '12h' && format !== '24h') return;
+        const field = document.getElementById('etaTimeFormat');
+        if (!field) return;
+        field.value = format;
+        document.querySelectorAll('#etaScreen .eta-format-option').forEach(button => {
+            const selected = button.dataset.timeFormat === format;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        });
+        try { localStorage.setItem('helmEtaTimeFormat', format); } catch (_) {}
+        calculateETA();
+    }
+
+    function calculateETA() {
         const tbody = document.getElementById('etaResultsBody');
         tbody.innerHTML = '';
         const notice = document.getElementById('etaNotice');
@@ -2151,13 +2185,16 @@
             const etaTimestamp = baseTimestamp + tzOffsetMs + totalMs;
             const etaDate = new Date(etaTimestamp);
 
-            const e_hh = String(etaDate.getUTCHours()).padStart(2, '0');
+            const hour24 = etaDate.getUTCHours();
+            const timeFormat = document.getElementById('etaTimeFormat')?.value || '24h';
+            const e_hh = String(timeFormat === '12h' ? ((hour24 + 11) % 12) + 1 : hour24).padStart(2, '0');
             const e_mm = String(etaDate.getUTCMinutes()).padStart(2, '0');
+            const meridiem = timeFormat === '12h' ? (hour24 < 12 ? ' AM' : ' PM') : '';
             const e_dd = String(etaDate.getUTCDate()).padStart(2, '0');
             const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
             const e_mon = months[etaDate.getUTCMonth()];
             const e_yyyy = etaDate.getUTCFullYear();
-            const etaString = `${e_hh}:${e_mm} ${e_dd} ${e_mon} ${e_yyyy} ${formatUtcOffset(arrivalTz)}`;
+            const etaString = e_hh + ':' + e_mm + meridiem + ' ' + e_dd + ' ' + e_mon + ' ' + e_yyyy + ' ' + formatUtcOffset(arrivalTz);
 
             const tr = document.createElement('tr');
             tr.innerHTML = `
@@ -4024,6 +4061,18 @@
     // ============================================
     // INITIALIZATION
     // ============================================
+    try {
+        const savedEtaTimeFormat = localStorage.getItem('helmEtaTimeFormat');
+        if (savedEtaTimeFormat === '12h' || savedEtaTimeFormat === '24h') {
+            const formatField = document.getElementById('etaTimeFormat');
+            if (formatField) formatField.value = savedEtaTimeFormat;
+            document.querySelectorAll('#etaScreen .eta-format-option').forEach(button => {
+                const selected = button.dataset.timeFormat === savedEtaTimeFormat;
+                button.classList.toggle('active', selected);
+                button.setAttribute('aria-pressed', String(selected));
+            });
+        }
+    } catch (_) {}
     calculateETA();
     calculateSpeed();
     calculateInterpolation();

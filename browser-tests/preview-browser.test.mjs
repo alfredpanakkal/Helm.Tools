@@ -128,6 +128,38 @@ test('CPA accepts midnight rollover and rejects a same-day backwards observation
   }
 });
 
+test('ETA time format toggle updates ETA display and persists selection', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(0).click();
+    await page.locator('#etaCurrentDate').fill('2026-01-01T12:00');
+    await page.locator('#etaLocalTz').fill('0');
+    await page.locator('#etaArrivalTz').fill('0');
+    await page.locator('#etaDistance').fill('10');
+    await page.locator('#etaMinSpeed').fill('10');
+    await page.locator('#etaMaxSpeed').fill('10');
+    await page.locator('#etaInterval').fill('1');
+
+    const eta = page.locator('#etaResultsBody tr').first().locator('td').nth(1);
+    assert.match(await eta.innerText(), /^13:00 /);
+    await page.locator('[data-time-format="12h"]').click();
+    assert.match(await eta.innerText(), /^01:00 PM /);
+    assert.equal(await page.locator('[data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => localStorage.getItem('helmEtaTimeFormat')), '12h');
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(0).click();
+    assert.equal(await page.locator('#etaTimeFormat').inputValue(), '12h');
+    assert.equal(await page.locator('[data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
 test('ETA rejects more than 200 rows and permits exactly 200 rows', async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });

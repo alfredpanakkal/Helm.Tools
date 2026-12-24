@@ -17,6 +17,8 @@ test('ETA compact inputs preserve every existing field ID and expand by default'
   }
   assert.equal((etaMarkup.match(/<details class="eta-section" open>/g) || []).length, 2);
   assert.match(etaMarkup, /class="eta-voyage-grid"/);
+  assert.match(etaMarkup, /data-time-format="24h"[\s\S]*?setEtaTimeFormat\('24h'\)/);
+  assert.match(etaMarkup, /data-time-format="12h"[\s\S]*?setEtaTimeFormat\('12h'\)/);
   assert.match(etaMarkup, /class="eta-speed-grid"/);
   assert.match(etaMarkup, /class="input-group eta-current-time"/);
   assert.match(etaMarkup, /class="input-group eta-speed-interval"/);
@@ -42,4 +44,13 @@ test('ETA voyage and speed grids use two columns with full-width date and interv
   assert.match(html, /#etaScreen \.eta-section \.btn-now\s*\{[^}]*min-height:\s*48px/);
   assert.match(html, /#etaScreen \.eta-current-time,\s*#etaScreen \.eta-timezone,\s*#etaScreen \.eta-speed-interval\s*\{\s*grid-column:\s*1\s*\/\s*-1/);
   assert.match(html, /#etaScreen \.eta-timezone-fields,\s*#etaScreen \.eta-speed-grid\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+});
+
+
+test('ETA time format toggle supports 12h and 24h display and persistence', () => {
+  assert.match(html, /function setEtaTimeFormat\(format\)/);
+  assert.match(html, /localStorage\.setItem\('helmEtaTimeFormat', format\)/);
+  assert.match(html, /localStorage\.getItem\('helmEtaTimeFormat'\)/);
+  assert.match(html, /timeFormat === '12h' \? \(\(hour24 \+ 11\) % 12\) \+ 1 : hour24/);
+  assert.match(html, /hour24 < 12 \? ' AM' : ' PM'/);
 });
