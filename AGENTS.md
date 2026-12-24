@@ -63,10 +63,10 @@ There is no configured lint, TypeScript type-check, or application production-bu
 
 - Work on a feature/phase branch, never directly on `main`.
 - The integration target is `build/integration`; the final release PR targets `main`.
-- Use one branch and one PR per approved phase where the plan requires it.
-- Keep commits small and descriptive. Update `PROGRESS.md` with phase status, decisions, files changed, PR links, test evidence, and risks.
-- Merge phase PRs only after required CI, preview, and review gates pass.
-- Do not squash stacked phase branches when the approved plan requires preserving ancestry.
+- Use one implementation branch and one PR for the complete approved workstream, even when the plan contains multiple phases. Execute and verify phases sequentially, but keep all phase changes in that single PR.
+- Keep commits small and descriptive. Update `PROGRESS.md` with phase status, decisions, files changed, the single PR link, test evidence, and risks.
+- Keep the implementation PR open. Do not merge or close it; the repository owner will merge it individually after reviewing the completed work.
+- Do not create separate phase PRs or a duplicate final PR for the same workstream unless the owner explicitly requests them.
 - Never force-push, rewrite shared history, or discard unmerged work without explicit owner approval.
 - Do not merge the final release PR while required review or real-device gates remain open.
 
