@@ -170,3 +170,21 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The 35–45% input and 40–50% result height reductions remain design targets, not measured claims.
 - PR [#15 — Compact ETA calculator mobile layout](https://github.com/alfredpanakkal/Helm.Tools/pull/15) remains open against `build/integration`. No merge or production deployment has occurred.
 - Existing release PR #14 remains open and unmerged pending its separate independent review and owner real-device release gates.
+
+
+## Waypoint ETA mobile compact layout — 2026-12-24
+
+**Implementation branch:** `phase/11-waypoint-eta-mobile-compact`
+**Plan:** [WAYPOINT_ETA_MOBILE_COMPACT_PLAN.md](WAYPOINT_ETA_MOBILE_COMPACT_PLAN.md)
+
+| Phase | Status | Notes |
+|---|---|---|
+| 0. Baseline inspection | Done | Reused the compact ETA conventions from PR #15; inspected Waypoint ETA markup, generated route legs, result rendering and existing calculations. |
+| 1. Voyage inputs | Done | Added collapsible Voyage details, compact two-column layout, full-width date/time and paired timezone inputs. Added the shared 24H/12H preference control. |
+| 2. Route legs | Done | Compact scoped leg cards, paired distance/speed fields, reduced input spacing and compact name/header row. |
+| 3. Results | Done | Compact mobile result cards with two-column fields, full-width ETA and a distinct total row. |
+| 4. Regression coverage | Done (written) | Added static layout tests and a Playwright test for responsive width, collapse/restore, time-format synchronisation and output formatting. |
+| 5. CI verification | Pending | Latest branch changes require a fresh CI run. |
+| 6. Review / merge | Pending | No merge or production deployment performed. |
+
+**Calculation invariant:** No intended changes to waypoint distance/speed validation, UTC offset conversion, leg accumulation, steaming-duration rounding or total-distance calculations. The only calculation-function change is the displayed hour string and AM/PM suffix.
