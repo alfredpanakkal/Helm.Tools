@@ -15,18 +15,17 @@ test('ETA numeric inputs expose compact, visible unit suffixes', () => {
     ['etaMaxSpeed', 'kts'],
     ['etaInterval', 'kts']
   ]) {
-    const escapedId = id.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&');
-    const field = new RegExp('<div class="eta-unit-field">\\s*<input[^>]*id="' + escapedId + '"[^>]*>\\s*<span class="eta-unit" aria-hidden="true">' + unit + '<\\/span>\\s*<\\/div>');
+    const field = new RegExp('<div class="eta-unit-field">\\s*<input[^>]*id="' + id + '"[^>]*>\\s*<span class="eta-unit" aria-hidden="true">' + unit + '<\\/span>\\s*<\\/div>');
     assert.match(etaMarkup, field, id + ' has an adjacent visible unit');
   }
 });
 
-test('ETA inputs have calculator-scoped keyboard focus treatment in both themes', () => {
+test('ETA inputs have calculator-scoped keyboard focus treatment', () => {
   assert.match(html, /#etaScreen \\.eta-section input:focus-visible\\s*\\{[^}]*outline:\\s*2px/);
   assert.match(html, /#etaScreen \\.eta-section input:focus-visible\\s*\\{[^}]*outline-offset:\\s*2px/);
 });
 
-test('ETA unit suffixes remain readable and do not shrink the input below its usable width', () => {
+test('ETA unit suffixes remain readable without shrinking the input', () => {
   assert.match(html, /#etaScreen \\.eta-unit-field\\s*\\{[^}]*display:\\s*flex/);
   assert.match(html, /#etaScreen \\.eta-unit\\s*\\{[^}]*flex:\\s*0\\s+0\\s+auto/);
   assert.match(html, /#etaScreen \\.eta-unit-field input\\s*\\{[^}]*min-width:\\s*0/);
