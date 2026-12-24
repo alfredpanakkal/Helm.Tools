@@ -507,7 +507,7 @@ test('Clear preserves the selected ETA 12H display preference', async () => {
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
-    await page.locator('.calc-card').filter({ hasText: 'ETA' }).click();
+    await page.locator('.calc-card').first().click();
     await page.locator('#etaScreen .eta-format-option[data-time-format="12h"]').click();
     page.once('dialog', dialog => dialog.accept());
     await page.locator('#clearBtn').click();
