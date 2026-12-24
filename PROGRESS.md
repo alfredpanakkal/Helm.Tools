@@ -313,3 +313,69 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Head: `build/integration` at `124a1084df17df338a7fbc6af2c72dfaaf2d8f86` at PR creation.
 - The PR includes all approved plan work and the PR #19 Clear-state correction. It remains open and unmerged.
 - Merge is blocked by R-018 independent review, R-020 real-device checks and R-019 production browser/log verification. Do not bypass these gates.
+
+
+## 2026-12-24 autonomous takeover — Step 0 and Phase 0 CI correction
+
+**Authority:** `PLAN.md` remains the single source of truth. It is internally consistent. `CLAUDE.md` and `AGENTS.md` are absent at the repository root.
+
+### Repository and branch baseline
+
+- Repository: `alfredpanakkal/Helm.Tools`.
+- Default branch: `main`.
+- `main`: `9587be207231afd9d5258285947fda5c6109fb7e`.
+- `build/integration`: `38f7be3cbacc404ebee5fb4d4fd94422a4b15e94`; GitHub compare reports 22 commits ahead, 0 behind.
+- PR #14 was merged into `main` at `9587be2` before its independent-review and physical-device gates were completed. It is not reopened or reverted; see R-018.
+- PR #20 remains open from `build/integration` to `main`; it is the current final integration PR, not a duplicate of already-merged PR #14.
+- PR #21 is the current Phase 0 CI corrective PR, targeting `build/integration`.
+- The existing integration branch was reused. No force push, history rewrite, production merge or production deployment was performed.
+- The app remains a single static `index.html` with seven calculators. `package.json` pins development-only Playwright 1.66.1 and Wrangler 4.177.0. No runtime dependencies.
+- No application lint, TypeScript/type-check or production-build scripts are configured.
+
+### Fresh environment baseline
+
+- The current execution container is not a repository checkout (`pwd` returned `/`; `git status` returned “not a git repository”). A fresh local dependency install and local test run therefore could not be performed from this container.
+- The existing GitHub Actions runner installed pinned Playwright tooling and ran the full repository checks remotely.
+- Latest pre-fix integration push run [#51620545047](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51620545047): static tests passed; browser job failed at “Serve integration baseline for ETA screenshot comparison” because `BASE_SHA` was empty.
+- Exact root cause: the workflow populated `BASE_SHA` only from `github.event.pull_request.base.sha`, which is absent on push and manual workflow-dispatch events.
+- PR #20 run [#51620552305](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51620552305) passed 76 regression tests and 10 browser tests. This was a PR event; the deployed-preview-specific steps are scoped to the Phase 12 branch and were skipped for PR #20.
+
+### Phase 0 corrective PR #21 — CI baseline resolution
+
+- PR: [#21 — Resolve browser baseline for push CI runs](https://github.com/alfredpanakkal/Helm.Tools/pull/21).
+- Branch: `phase/13-ci-push-baseline-fix`.
+- Base: `build/integration` at `38f7be3cbacc404ebee5fb4d4fd94422a4b15e94`.
+- Test-first commit: `90ef213ab094558bc5cfedbc676b04df2a33a449`.
+- Red run [#51625363571](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51625363571): both new workflow regression tests failed for the expected reasons — missing `github.event.before` and missing all-zero SHA fallback.
+- Fix commit: `51666f01d557786836ca5f065fb07245424c29f4`.
+- Workflow now resolves the baseline from PR base SHA, push `github.event.before`, or repository default branch for manual runs; an all-zero initial-push SHA falls back to the default branch.
+- Green PR CI run [#51625484916](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51625484916): **78 regression tests passed, 0 failed; 10 Playwright tests passed, 0 failed; static checks and patch whitespace check passed.**
+- Cloudflare branch Preview for commit `51666f0` was reported **Deployed**: deployment `fea37169-9651-4ff1-b1ea-590fa223c2e5`, URL https://fea37169-helm-tools.alfredpanakkal.workers.dev/.
+- The available browser/web context could not open the Preview URL; deployment status is confirmed, but direct manual browser verification is not claimed.
+- No app source, calculator formula, persisted data format, Wrangler production setting, route, domain, secret or production deployment was changed.
+- PR #21 remains open pending merge into integration and a push-triggered CI run to prove the repaired push-event path end-to-end.
+
+### Current plan completion matrix at this takeover
+
+| Plan item | Status | Evidence / remaining work |
+|---|---|---|
+| Phase 0 — Baseline and CI | Partial | Repository/docs/branches/PRs inspected. PR #21 fixes a confirmed push/manual baseline defect; verify push CI after merge. Fresh local install/tests blocked because this runtime is not a repository checkout. |
+| Phase 1 — CPA/TCPA | Done | Merged PRs #6 and #13; regression evidence recorded. |
+| Phase 2 — Time zones | Done | Merged PR #7; quarter-hour and zero-offset tests. |
+| Phase 3 — ETA and Waypoint validation | Done | Merged PR #8; date, route, rounding and row-cap tests. |
+| Phase 4 — Other calculators | Done | Merged PR #9; range and boundary tests. |
+| Phase 5 — Clear/Delete | Done | Merged PR #10 and corrective PR #19 into integration; hidden 12H/24H preference regression covered. |
+| Phase 6 — Mobile usability | Partial | CI viewport matrix passes; physical Android/iOS input and native picker checks remain outstanding. |
+| Amendment 1 — Step A | Done | Merged PR #12; 60-minute CPA observation interval and 200-row ETA cap covered. |
+| Independent whole-codebase review | Open | Author-context self-review exists; independent fresh-context review has not yet arrived. Request posted on PR #20. |
+| Production browser and log verification | Partial | Current 100% deployment recorded below; direct browser access unavailable and telemetry has no `helm-tools` script values in the last 24 hours. |
+| Final release PR | Open | PR #20 open and unmerged; do not merge until review, device and production gates are satisfied. |
+
+### Production read-only recheck
+
+- Cloudflare reports 100% production traffic on deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, Worker version `b25279eb-6962-4afa-b488-e18e0a9b5c13`, created `2026-12-24T11:54:22.704838Z`.
+- The previous deployment is `aee4573a-958a-4457-9ea5-133a40d5e156`, version `91ff71af-e4e0-4b05-897e-10b337878058`.
+- The Worker version metadata does not expose a source commit SHA.
+- Cloudflare telemetry key discovery works, but the last-24-hour `$workers.scriptName` values include `helm-ports` and `helm-navwarning`, not `helm-tools`. Filtered `helm-tools` outcome/error queries returned no matching rows. This is missing service telemetry evidence, not proof of zero errors.
+- The production page and Preview URL both failed to open through the available web/browser context. No live interactive production flows have been verified.
+- No production settings, routes, domains, secrets, observability configuration or Worker deployments were changed.
