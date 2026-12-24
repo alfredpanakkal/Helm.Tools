@@ -9,7 +9,6 @@ test('tools can be pinned, survive reload, and be unpinned from either catalogue
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
-    await page.addInitScript(() => localStorage.removeItem('helm-tools-pinned'));
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
 
     const source = page.locator('#toolCatalogue .tool-entry[data-tool-id="eta"]');
@@ -25,6 +24,15 @@ test('tools can be pinned, survive reload, and be unpinned from either catalogue
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('helm-tools-pinned'))), ['eta']);
     assert.equal(await source.locator('.tool-menu [data-tool-action]').innerText(), 'Unpin from top');
 
+    const secondSource = page.locator('#toolCatalogue .tool-entry[data-tool-id="wind"]');
+    await secondSource.locator('.tool-menu-trigger').click();
+    await secondSource.locator('.tool-menu [data-tool-action="pin"]').click();
+    assert.deepEqual(
+      await page.locator('#pinnedToolsGrid .tool-entry').evaluateAll(entries => entries.map(entry => entry.dataset.toolId)),
+      ['eta', 'wind']
+    );
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('helm-tools-pinned'))), ['eta', 'wind']);
+
     await page.reload({ waitUntil: 'networkidle' });
     assert.equal(await page.locator('#pinnedToolsSection').isVisible(), true);
     const pinned = page.locator('#pinnedToolsGrid .tool-entry[data-tool-id="eta"]');
@@ -32,6 +40,10 @@ test('tools can be pinned, survive reload, and be unpinned from either catalogue
 
     await pinned.locator('.tool-menu-trigger').click();
     await pinned.locator('.tool-menu [data-tool-action="unpin"]').click();
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('helm-tools-pinned'))), ['wind']);
+    const remainingPinned = page.locator('#pinnedToolsGrid .tool-entry[data-tool-id="wind"]');
+    await remainingPinned.locator('.tool-menu-trigger').click();
+    await remainingPinned.locator('.tool-menu [data-tool-action="unpin"]').click();
     assert.equal(await page.locator('#pinnedToolsSection').isVisible(), false);
     assert.equal(await page.locator('#pinnedToolsGrid .tool-entry').count(), 0);
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('helm-tools-pinned'))), []);
