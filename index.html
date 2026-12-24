@@ -2121,6 +2121,7 @@
         });
         try { localStorage.setItem('helmEtaTimeFormat', format); } catch (_) {}
         calculateETA();
+        calculateWaypointETA();
     }
 
     function calculateETA() {
