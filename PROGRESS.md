@@ -492,3 +492,15 @@ Both files are intentionally aligned with the existing static architecture and t
 - GitHub initially reports the PR as not mergeable. No PR review threads or review submissions are present, and no pull_request workflow run was returned for the main head SHA. Do not merge until GitHub reports a clean mergeable state and CI evidence is available.
 - PR #26 contains 2 commits and 5 changed files (498 additions, 17 deletions). Its conflicts/diff must be inspected and resolved without rewriting or discarding integration-only work. The available connector session does not provide a local checkout or merge-conflict resolution runtime.
 - Phase 0 remains Partial. The next safe action requires a repository checkout/CLI or a GitHub merge-conflict resolution path; do not proceed with implementation branches from the unsynchronized integration head.
+
+
+## 2026-12-25 owner instruction — single implementation PR
+
+- Owner clarified that separate PRs are not required for each phase. Execute the five ETA polish phases sequentially on one branch and keep all implementation, tests, and documentation in one PR targeting `build/integration`.
+- Keep the PR open and unmerged. The owner will decide when to merge. Do not create phase PRs or a duplicate release PR for this workstream.
+- Updated `AGENTS.md` and the authoritative ETA implementation plan to reflect this workflow.
+- Created working branch `feat/eta-calculators-polish` from the current `build/integration` head. No merge, close, force-push, deployment, or production configuration change was performed.
+- Existing PR #25 (Ports-inspired homepage/theme work) and PR #26 (integration/main synchronization) remain open and untouched.
+- Current branch synchronization constraint: `build/integration` is 11 commits ahead and 2 commits behind `main`. PR #26 remains open; GitHub previously reported it as not mergeable. Do not rewrite history or merge it. The ETA implementation branch preserves the integration head and can be reviewed as one workstream, but final integration readiness remains dependent on resolving the existing branch divergence through an owner-approved merge path.
+- Execution environment limitation: the connected GitHub tools can inspect and commit repository files, but there is no local repository checkout available for running Node or Playwright commands in this session. CI evidence must be obtained from GitHub Actions after pushing changes; no test is claimed passed without inspecting its run.
+- Phase status remains unchanged until test-first implementation and exact verification evidence are available.
