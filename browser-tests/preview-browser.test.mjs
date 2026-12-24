@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { chromium } from 'playwright';
 
 const PREVIEW_URL = process.env.PREVIEW_URL;
@@ -19,7 +20,7 @@ test('all calculator screens fit the supported viewports and themes', async () =
 
   try {
     for (const theme of ['light', 'dark']) {
-      for (const width of [360, 390, 768, 1440]) {
+      for (const width of [360, 390, 412, 430, 768, 1440]) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         const pageErrors = [];
         page.on('pageerror', error => pageErrors.push(error.message));
@@ -304,6 +305,111 @@ test('CPA keeps close at/past-CPA and zero-relative-motion contacts visible', as
     assert.match(announcement, /Past close contact: DANGER/);
     assert.match(announcement, /Future warning target: WARNING/);
     await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('ETA compact layout keeps its fields and results usable across mobile and desktop widths', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      for (const width of [360, 390, 412, 430, 768, 1440]) {
+        const page = await browser.newPage({ viewport: { width, height: 915 } });
+        await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+        const currentTheme = await page.locator('html').getAttribute('data-theme');
+        if (currentTheme !== theme) await page.locator('#themeToggle').click();
+        await page.locator('.calc-card').nth(0).click();
+
+        const voyage = page.locator('#etaScreen details').nth(0);
+        const speed = page.locator('#etaScreen details').nth(1);
+        assert.equal(await voyage.getAttribute('open'), '', 'voyage details start expanded');
+        assert.equal(await speed.getAttribute('open'), '', 'speed settings start expanded');
+
+        await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+        await page.locator('#etaLocalTz').fill('0');
+        await page.locator('#etaArrivalTz').fill('10');
+        await page.locator('#etaDistance').fill('1340');
+        await page.locator('#etaMinSpeed').fill('10.5');
+        await page.locator('#etaMaxSpeed').fill('12');
+        await page.locator('#etaInterval').fill('0.5');
+
+        assert.equal(await page.locator('#etaResultsBody tr').count(), 4);
+        assert.deepEqual(
+          await page.locator('#etaScreen .eta-results-table thead th').allInnerTexts(),
+          ['Speed', 'ETA', 'Steaming time']
+        );
+
+        await voyage.locator('summary').click();
+        assert.equal(await voyage.getAttribute('open'), null, 'voyage section collapses');
+        assert.equal(await page.locator('#etaCurrentDate').inputValue(), '2026-12-24T12:30');
+        await voyage.locator('summary').click();
+        assert.equal(await voyage.getAttribute('open'), '', 'voyage section reopens without resetting values');
+
+        const metrics = await page.evaluate(() => {
+          const table = document.querySelector('#etaScreen .eta-results-table');
+          const header = table.querySelector('thead');
+          const firstRow = table.querySelector('tbody tr');
+          const rect = table.getBoundingClientRect();
+          return {
+            viewport: window.innerWidth,
+            document: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth,
+            tableWidth: rect.width,
+            headerDisplay: getComputedStyle(header).display,
+            rowDisplay: firstRow ? getComputedStyle(firstRow).display : 'none',
+            cellDisplays: firstRow ? [...firstRow.cells].map(cell => getComputedStyle(cell).display) : []
+          };
+        });
+        assert.ok(metrics.document <= width && metrics.body <= width, `ETA overflows at ${width}px in ${theme}: ${JSON.stringify(metrics)}`);
+        assert.ok(metrics.tableWidth <= width, `ETA table exceeds viewport at ${width}px: ${JSON.stringify(metrics)}`);
+        assert.equal(metrics.headerDisplay, 'table-header-group');
+        if (metrics.rowDisplay !== 'none') {
+          assert.equal(metrics.rowDisplay, 'table-row');
+          assert.deepEqual(metrics.cellDisplays, ['table-cell', 'table-cell', 'table-cell']);
+        }
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('captures before-and-after ETA screenshots at the 412px mobile reference width', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the current checked-out revision');
+  assert.ok(process.env.BASELINE_URL, 'BASELINE_URL must point to the integration baseline');
+  const screenshotDir = 'test-results/eta-mobile';
+  fs.mkdirSync(screenshotDir, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      for (const [stage, url] of [['before', process.env.BASELINE_URL], ['after', PREVIEW_URL]]) {
+        const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 });
+        await page.goto(url, { waitUntil: 'networkidle' });
+        const currentTheme = await page.locator('html').getAttribute('data-theme');
+        if (currentTheme !== theme) await page.locator('#themeToggle').click();
+        await page.locator('.calc-card').nth(0).click();
+
+        await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+        await page.locator('#etaLocalTz').fill('0');
+        await page.locator('#etaArrivalTz').fill('10');
+        await page.locator('#etaDistance').fill('1340');
+        await page.locator('#etaMinSpeed').fill('10.5');
+        await page.locator('#etaMaxSpeed').fill('12');
+        await page.locator('#etaInterval').fill('0.5');
+        assert.equal(await page.locator('#etaResultsBody tr').count(), 4);
+
+        await page.screenshot({
+          path: `${screenshotDir}/${stage}-${theme}-412x915.png`,
+          fullPage: true
+        });
+        await page.close();
+      }
+    }
   } finally {
     await browser.close();
   }

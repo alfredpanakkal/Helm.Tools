@@ -46,9 +46,12 @@ jobs:
     timeout-minutes: 10
     env:
       PREVIEW_URL: http://127.0.0.1:4173/
+      BASELINE_URL: http://127.0.0.1:4174/eta-baseline.html
     steps:
-      - name: Check out source
+      - name: Check out source and history
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -74,5 +77,28 @@ jobs:
           done
           cat /tmp/helm-tools-http.log
           exit 1
+      - name: Serve integration baseline for ETA screenshot comparison
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          test -n "$BASE_SHA"
+          git show "${BASE_SHA}:index.html" > /tmp/eta-baseline.html
+          python3 -m http.server 4174 --directory /tmp > /tmp/helm-tools-baseline.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4174/eta-baseline.html -o /tmp/eta-baseline-served.html; then
+              cmp /tmp/eta-baseline.html /tmp/eta-baseline-served.html
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/helm-tools-baseline.log
+          exit 1
       - name: Run browser regression tests
         run: node --test browser-tests/*.test.mjs
+      - name: Upload ETA mobile before-and-after screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eta-mobile-before-after
+          path: test-results/eta-mobile/*.png
+          if-no-files-found: warn
