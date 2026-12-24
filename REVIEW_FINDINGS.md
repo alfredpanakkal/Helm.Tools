@@ -105,7 +105,7 @@ Documentation-only head `bf7479960149799f43002895620d8438ebba72eb` passed PR run
 | R-018 | Major | PR #14 merge / release process | PR #14 was merged even though its own release notes and prior progress records left independent fresh-context review outstanding. GitHub shows zero submitted reviews and zero review threads. No independent reviewer/subagent is available in this execution environment. | Obtain an independent whole-codebase code and security review, record its findings, and resolve Critical/Major items through a reviewed PR. The pre-merge gate cannot be retroactively satisfied. | **Open — independent review required** |
 | R-019 | Major | Cloudflare Worker `helm-tools` production | The 100% production deployment exists, but direct live-site browser access failed in this environment and the deployment version metadata did not expose a source commit SHA. Cloudflare telemetry's last-24-hour key/value inventory includes `helm-ports` and `helm-navwarning`, but no `helm-tools` script entry. Error and 5xx queries filtered to `helm-tools` therefore returned no events because there is no corresponding telemetry dataset evidence, not because zero errors were proven. | Verify the deployed app against `main` in a connected browser, exercise ETA, Waypoint ETA and CPA/TCPA, and enable/confirm Worker observability if production logs are required. Confirm deployed source SHA/version alignment. | **Open — production verification and log visibility required** |
 | R-020 | Major | Phase 6 real-device gate | No physical Android/iOS device or connected emulator is available in this environment. Playwright viewport emulation does not prove native HHMM keypad, signed/decimal timezone entry, touch feel, Clear, Undo or Share behaviour on a real phone. | Owner to test those flows on a real Android phone; test iPhone Safari if available. Record device/browser and results. | **Open — owner device verification required** |
-| R-021 | Minor | `index.html:4145`; `tests/clear-delete.test.mjs:139-163` | `clearAll()` selected all non-readonly, non-range inputs, including the hidden `etaTimeFormat` state field. Clearing ETA therefore reset the 12H/24H preference while the visible toggle could still appear selected. | Exclude `[type="hidden"]` from the Clear selector and add a regression test that preserves the hidden 12H/24H preference while clearing editable inputs. | **Fixed in PR #19; awaiting merge to integration** |
+| R-021 | Minor | `index.html:4145`; `tests/clear-delete.test.mjs:139-163` | `clearAll()` selected all non-readonly, non-range inputs, including the hidden `etaTimeFormat` state field. Clearing ETA therefore reset the 12H/24H preference while the visible toggle could still appear selected. | Exclude `[type="hidden"]` from the Clear selector and add a regression test that preserves the hidden 12H/24H preference while clearing editable inputs. | **Fixed and merged in PR #19 into build/integration** |
 
 ### Author-context whole-codebase review (not independent)
 
@@ -128,16 +128,24 @@ Reviewed the full 4,213-line `index.html`, `PLAN.md`, `README.md`, `package.json
 **Review limitations**
 - This was an author-context self-review, not a fresh-context independent review. No subagent/reviewer dispatch tool, `/code-review` command or `/security-review` command is available here. R-018 remains open.
 - The environment cannot resolve `github.com` from the container, so dependency installation and local test commands could not be rerun.
-- The connected browser extension is unavailable; the public and preview Workers URLs cannot be opened from the web/browser context.
+- The connected browser extension is unavailable and the production site could not be opened directly. However, the final PR #19 CI run successfully executed the full Playwright suite against the deployed Cloudflare preview.
 - No physical mobile device or Android emulator is attached. R-020 remains open.
 
 ### PR #19 verification and preview evidence
 
 - Red reproduction against the pre-fix `clearAll()`: hidden value changed from `12h` to empty.
 - Green execution against the fixed production function: hidden `12h` remains; editable input clears; calculator refresh runs.
-- PR CI run #51618409714: **76 regression tests passed, 0 failed; 9 Playwright tests passed, 0 failed** against the checked-out source.
-- Cloudflare branch preview build for commit `4476acefd24fdb4341614da6a78882fb054b7ad1` completed successfully. Preview URL: `https://phase-12-clear-preserve-time-format-helm-tools.alfredpanakkal.workers.dev`; unique deployment URL: `https://0c6caeb1-helm-tools.alfredpanakkal.workers.dev`.
-- The CI workflow now waits for the branch preview and runs the same Playwright suite against it. This latest workflow update is pending a fresh CI run; do not merge PR #19 until the remote-preview browser job succeeds.
-- No production Worker, route, domain, secret or environment setting was changed.
+- Final PR CI run #51619665532: **76 regression tests passed, 0 failed; 10 Playwright tests passed, 0 failed** against the checked-out source and **10 Playwright tests passed, 0 failed** against the deployed Cloudflare preview.
+- Cloudflare branch preview build completed successfully. The final CI run dynamically resolved and tested `https://54db4d42-helm-tools.alfredpanakkal.workers.dev`.
+- CI now resolves the unique deployment URL from Cloudflare's PR status comment, waits for the preview, verifies the deployed source contains the fix, and runs the full Playwright suite against that deployed preview. All steps passed in run #51619665532.
+- PR #19 merged into `build/integration` as `cbf6f42949ea951e224d9a1f71015630b97b2497`. No production Worker, route, domain, secret or environment setting was changed.
 
 R-003 remains open: the original author-context review is not an independent fresh-context review.
+
+
+### Phase 5 follow-up merge status
+
+- PR #19 merged into `build/integration` as `cbf6f42949ea951e224d9a1f71015630b97b2497`.
+- Finding R-021 is fixed. The selector now excludes hidden UI-state fields; both the unit regression and the browser regression prove the selected 12H preference survives Clear.
+- Final verification: GitHub Actions run #51619665532 passed 76 static/regression tests, 10 local Playwright tests and 10 Playwright tests against the deployed Cloudflare preview.
+- The Cloudflare preview was isolated from production. The 100% production deployment remained deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, version `b25279eb-6962-4afa-b488-e18e0a9b5c13`.
