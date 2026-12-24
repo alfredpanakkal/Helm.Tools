@@ -192,9 +192,9 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 ## 2026-12-24 takeover baseline recheck
 
-**Working branch:** `build/integration`  
-**Baseline commit after sync:** `9587be207231afd9d5258285947fda5c6109fb7e`  
-**Sync:** Fast-forwarded `build/integration` from `fec4ded400f82740343e12b0839187152a0a4168` to the existing `main` head. GitHub compare now reports identical refs (0 ahead / 0 behind). No force push or history rewrite.
+- **Working branch:** `build/integration`
+- **Baseline commit after sync:** `9587be207231afd9d5258285947fda5c6109fb7e`
+- **Sync:** Fast-forwarded `build/integration` from `fec4ded400f82740343e12b0839187152a0a4168` to the existing `main` head. GitHub compare then reported identical refs (0 ahead / 0 behind). No force push or history rewrite.
 
 ### Step 0 repository inspection
 
