@@ -54,3 +54,16 @@ test('ETA time format toggle supports 12h and 24h display and persistence', () =
   assert.match(html, /timeFormat === '12h' \? \(\(hour24 \+ 11\) % 12\) \+ 1 : hour24/);
   assert.match(html, /hour24 < 12 \? ' AM' : ' PM'/);
 });
+
+
+test('Waypoint ETA exposes the shared compact 12H / 24H format control', () => {
+  const start = html.indexOf('<div class="scrollable-content calc-screen" id="waypointScreen">');
+  const end = html.indexOf('<!-- ============================================\n         SPEED CALCULATOR', start);
+  assert.ok(start >= 0 && end > start, 'Waypoint ETA screen boundaries exist');
+  const waypointMarkup = html.slice(start, end);
+  assert.match(waypointMarkup, /class="waypoint-time-format"/);
+  assert.match(waypointMarkup, /data-time-format="24h"/);
+  assert.match(waypointMarkup, /data-time-format="12h"/);
+  assert.match(html, /const timeFormat = document\.getElementById\('etaTimeFormat'\)\?\.value \|\| '24h';/);
+  assert.match(html, /function setEtaTimeFormat\(format\)[\s\S]*?waypointScreen \.eta-format-option/);
+});
