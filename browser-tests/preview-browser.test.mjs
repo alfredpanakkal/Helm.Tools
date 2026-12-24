@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { chromium } from 'playwright';
 
 const PREVIEW_URL = process.env.PREVIEW_URL;
@@ -369,6 +370,43 @@ test('ETA compact layout keeps its fields and results usable across mobile and d
           assert.equal(metrics.rowDisplay, 'table-row');
           assert.deepEqual(metrics.cellDisplays, ['table-cell', 'table-cell', 'table-cell']);
         }
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('captures before-and-after ETA screenshots at the 412px mobile reference width', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the current checked-out revision');
+  assert.ok(process.env.BASELINE_URL, 'BASELINE_URL must point to the integration baseline');
+  const screenshotDir = 'test-results/eta-mobile';
+  fs.mkdirSync(screenshotDir, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      for (const [stage, url] of [['before', process.env.BASELINE_URL], ['after', PREVIEW_URL]]) {
+        const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 });
+        await page.goto(url, { waitUntil: 'networkidle' });
+        const currentTheme = await page.locator('html').getAttribute('data-theme');
+        if (currentTheme !== theme) await page.locator('#themeToggle').click();
+        await page.locator('.calc-card').nth(0).click();
+
+        await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+        await page.locator('#etaLocalTz').fill('0');
+        await page.locator('#etaArrivalTz').fill('10');
+        await page.locator('#etaDistance').fill('1340');
+        await page.locator('#etaMinSpeed').fill('10.5');
+        await page.locator('#etaMaxSpeed').fill('12');
+        await page.locator('#etaInterval').fill('0.5');
+        assert.equal(await page.locator('#etaResultsBody tr').count(), 4);
+
+        await page.screenshot({
+          path: `${screenshotDir}/${stage}-${theme}-412x915.png`,
+          fullPage: true
+        });
         await page.close();
       }
     }
