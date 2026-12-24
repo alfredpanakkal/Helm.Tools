@@ -39,8 +39,8 @@ test('Clear inputs empties all editable fields after confirmation', () => {
     id: 'speedScreen',
     querySelectorAll(selector) {
       if (selector === 'textarea') return [];
-      assert.equal(selector, 'input:not([readonly]):not([type="range"])');
-      return fields.filter(f => !f.readOnly && f.type !== 'range');
+      assert.equal(selector, 'input:not([readonly]):not([type="range"]):not([type="hidden"])');
+      return fields.filter(f => !f.readOnly && f.type !== 'range' && f.type !== 'hidden');
     }
   };
   let recalculated = false;
