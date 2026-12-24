@@ -1,6 +1,6 @@
 # ETA Calculators Polish — Design
 
-**Date:** 2026-12-24  
+**Date:** 2026-12-24
 **Repository:** `alfredpanakkal/Helm.Tools`
 
 ## Intent
