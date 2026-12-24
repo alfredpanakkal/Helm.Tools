@@ -22,7 +22,7 @@ test('Waypoint ETA compact voyage details preserve existing field IDs', () => {
 
 test('Waypoint ETA route legs and results use scoped compact classes', () => {
   assert.match(html, /div\.className = 'input-group wp-leg'/);
-  assert.match(waypointMarkup, /class="wp-route-card"/);
+  assert.match(waypointMarkup, /class="card wp-route-card"/);
   assert.match(waypointMarkup, /class="wp-results-table" aria-label="Waypoint ETA results"/);
   assert.match(waypointMarkup, /<tbody id="wpResultsBody">/);
 });
