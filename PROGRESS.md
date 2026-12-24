@@ -239,6 +239,50 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Final integration PR | Merged | PR #14 merged at 11:52:49Z; do not create a duplicate no-diff release PR. |
 | Production verification | Partial | Cloudflare deployment exists at 100%; no live browser flow or runtime-log verification available in this session. |
 
-### Plan source conflict — implementation paused
+### Plan authority ruling — 2026-12-24
 
-The repository's `PLAN.md` explicitly says **“Do not redesign the application”** and directs reuse of the existing Helm visual language. The immediately preceding approved conversation plan for Helm.Tools, however, requested a Taste Skill AI-slop audit and UI redesign based on Helm.Ports and Helm.Warning. Those scopes conflict. No application code was changed during this takeover. Resume implementation only after the owner identifies which plan is authoritative; this is the plan-contradiction stop condition in the takeover instructions.
+- The owner has explicitly made repository `PLAN.md` the sole source of truth. It is internally consistent and therefore does not trigger the plan-contradiction stop condition.
+- Earlier conversation-only Taste Skill / visual redesign requests are outside `PLAN.md` and are not part of this execution. No redesign is to be performed.
+- `README.md`'s instruction to use the shared Helmology visual language is consistent with the plan.
+- The earlier takeover note saying implementation was paused pending a choice of plan authority is superseded and should not be treated as a current blocker.
+- Continue the approved plan: the implementation phases are already merged; complete the remaining review, real-device, preview and production verification gates, fixing any findings found.
+
+
+## Phase 5 follow-up — preserve ETA display preference on Clear (2026-12-24)
+
+**PR:** [#19 — Preserve ETA time-format preference when clearing](https://github.com/alfredpanakkal/Helm.Tools/pull/19)  
+**Branch:** `phase/12-clear-preserve-time-format`  
+**Base:** `build/integration`
+
+### Steps and verification
+
+1. Reproduce the bug in the existing `clearAll()` implementation. The old selector included the hidden `etaTimeFormat` field, so clearing the ETA screen reset the stored 12H/24H UI selection while the visible toggle remained selected.
+2. Add a regression test first in `tests/clear-delete.test.mjs`.
+3. Change only the Clear selector in `index.html` to exclude `[type="hidden"]`; editable fields still clear and the active calculator still recalculates.
+4. Extend CI to run the existing Playwright suite against the actual Cloudflare branch preview, in addition to the local checked-out source. This uses the existing pinned Playwright dependency; no dependency was added.
+
+### Evidence
+
+- Red reproduction against the pre-fix production function: hidden value changed from `12h` to empty; editable input cleared and recalculation ran.
+- Green reproduction against the updated production function: hidden value remains `12h`; editable input clears; recalculation runs.
+- Original PR CI run #51618409714: static regression **76 passed, 0 failed**; local Playwright **9 passed, 0 failed**.
+- Cloudflare preview build for code head `4476acefd24fdb4341614da6a78882fb054b7ad1` completed successfully. Preview URL: `https://phase-12-clear-preserve-time-format-helm-tools.alfredpanakkal.workers.dev`; unique deployment URL: `https://0c6caeb1-helm-tools.alfredpanakkal.workers.dev`.
+- A further workflow change now runs the same 9-test browser suite against the deployed preview. Fresh CI for the updated workflow head is pending; do not merge this PR until that run completes.
+- The direct preview could not be opened from this execution environment: browser extension context unavailable, web open returned inaccessible, and direct container request failed with DNS resolution error. The CI runner is being used to perform the live-preview browser checks instead.
+- PR #19 currently has no review submissions or review threads. Cloudflare Preview build logs confirm deployment success; no production Worker was modified.
+- This follow-up does not alter any calculation formula, date/time conversion, local-storage key or saved calculator data.
+
+### Current plan completion matrix
+
+| Plan item | Status | Current evidence / remaining gate |
+|---|---|---|
+| Phase 0 — Baseline and CI | Partial | Repository inspection and prior CI evidence complete; fresh local install/test blocked by GitHub DNS. |
+| Phase 1 — CPA/TCPA validation | Done | PR #6 and #13 merged; regression and browser CI recorded. |
+| Phase 2 — Time zones | Done | PR #7 merged; quarter-hour and zero-offset tests recorded. |
+| Phase 3 — ETA and Waypoint validation | Done | PR #8 merged; date, route, rounding and row-cap tests recorded. |
+| Phase 4 — Other calculator validation | Done | PR #9 merged; regression tests recorded. |
+| Phase 5 — Clear/Delete | Done; follow-up fix pending | PR #10 merged; PR #19 fixes hidden time-format state reset, awaiting preview-browser CI and merge to integration. |
+| Phase 6 — Mobile usability | Partial | PR #11 and #15–#18 merged; viewport CI passes. Physical Android/iOS keypad and native picker checks still require a real device. |
+| Amendment 1 — Step A | Done | PR #12 merged; 60-minute CPA interval and 200-row ETA cap covered by tests. |
+| Independent whole-codebase review | Partial | Author-context read-only review completed; no independent reviewer/subagent or `/code-review` / `/security-review` command available. |
+| Production deployment and browser verification | Partial | Cloudflare 100% production deployment identified; telemetry has no `helm-tools` dataset entries in the last 24h and direct browser access is unavailable. |
