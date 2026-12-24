@@ -70,6 +70,8 @@ test('pinned cards open their original calculator and menus are keyboard dismiss
     const pinnedMenuBounds = await pinned.locator('.tool-menu').boundingBox();
     assert.ok(pinnedMenuBounds.x >= 0 && pinnedMenuBounds.x + pinnedMenuBounds.width <= 360,
       `Pinned menu exceeds the 360px viewport: ${JSON.stringify(pinnedMenuBounds)}`);
+    await page.keyboard.press('Escape');
+    assert.equal(await pinned.locator('.tool-menu').isVisible(), false);
     await pinned.locator('.calc-card').click();
     assert.equal((await page.locator('#headerTitle').innerText()).trim(), 'CPA / TCPA');
 
