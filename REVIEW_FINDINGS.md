@@ -149,3 +149,10 @@ R-003 remains open: the original author-context review is not an independent fre
 - Finding R-021 is fixed. The selector now excludes hidden UI-state fields; both the unit regression and the browser regression prove the selected 12H preference survives Clear.
 - Final verification: GitHub Actions run #51619665532 passed 76 static/regression tests, 10 local Playwright tests and 10 Playwright tests against the deployed Cloudflare preview.
 - The Cloudflare preview was isolated from production. The 100% production deployment remained deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, version `b25279eb-6962-4afa-b488-e18e0a9b5c13`.
+
+
+### Final PR status
+
+- Final integration PR [#20](https://github.com/alfredpanakkal/Helm.Tools/pull/20) is open from `build/integration` to `main`.
+- PR #20 is intentionally unmerged. R-018 (independent review), R-020 (physical device checks) and R-019 (production live browser/log verification) remain release blockers.
+- No merge to `main`, production deployment, route, domain, Worker setting or secret change was made in this session.
