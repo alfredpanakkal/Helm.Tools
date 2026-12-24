@@ -140,13 +140,13 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Phase | Status | Notes |
 |---|---|---|
 | 0. Baseline inspection | Done | Read README, PLAN.md, PROGRESS.md and the current ETA markup, CSS and calculation function. No AGENTS.md or CLAUDE.md exists. Existing app is static `index.html`; no application build, lint or TypeScript scripts are configured. Integration baseline: 65 regression tests and 5 Playwright tests passed on the recorded PR #14 head. |
-| 1. Compact input layout | Implemented; CI pending | Reordered voyage fields into a two-column grid, current date/time full-width, timezone pair and speed min/max pair; interval full-width. Existing input IDs and handlers retained. |
-| 2. Compact results | Implemented; CI pending | Scoped ETA table restores a visible shared header and compact three-column rows on mobile. Existing row generation and formatting retained. |
-| 3. Collapsible sections | Implemented; CI pending | Native Voyage details and Speed settings sections; both expanded by default. No state is moved or recreated. |
-| 4. Header/navigation | Implemented; CI pending | Minor mobile header and bottom-navigation vertical padding reduction; existing fixed positioning and safe-area handling retained. |
-| 5. Responsive QA | Pending | CI browser verification required at 360, 390, 412, 430, 768 and 1440px in Light and Bridge Dark. |
-| 6. Regression | Pending | Run full test suite, browser suite and confirm ETA calculation source remains unchanged. |
-| 7. Documentation | In progress | Plan and progress entries added. Screenshot comparison and final PR status remain outstanding. |
+| 1. Compact input layout | Done | Reordered voyage fields into a two-column grid, current date/time full-width, timezone pair and speed min/max pair; interval full-width. Existing input IDs and handlers retained. |
+| 2. Compact results | Done | Scoped ETA table restores a visible shared header and compact three-column rows on mobile. Existing row generation and formatting retained. |
+| 3. Collapsible sections | Done | Native Voyage details and Speed settings sections; both expanded by default. No state is moved or recreated. |
+| 4. Header/navigation | Done | Minor mobile header and bottom-navigation vertical padding reduction; existing fixed positioning and safe-area handling retained. |
+| 5. Responsive QA | Done (CI) | Playwright checked all seven calculator screens at 360, 390, 412, 430, 768 and 1440px in Light and Bridge Dark. ETA-specific checks confirmed the table header/row layout, no horizontal overflow and collapse/reopen input retention. |
+| 6. Regression | Done (CI) | 69 regression tests and 7 Playwright tests passed. `calculateETA()` was compared with the base source and is byte-for-byte identical (4,419 characters). Existing ETA date, timezone and 200-row tests remain passing. |
+| 7. Documentation | Done | Added `ETA_MOBILE_COMPACT_PLAN.md`; updated this progress record. Before/after screenshots at 412×915 in Light and Bridge Dark were captured and uploaded as the `eta-mobile-before-after` CI artifact. |
 
 ### Baseline and constraints
 
@@ -155,3 +155,18 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Existing ETA result rows continue to use the same date string, UTC offset, rounded duration and 200-row preflight cap.
 - The success percentages in the supplied plan are targets only; no measured before/after height claim is made.
 - Existing PR #14 remains open and unmerged pending its independent review and owner real-device gates. This UI work is isolated on a new phase branch and must not be deployed to production.
+
+
+### Final verification — 2026-12-24
+
+- Final tested head: `8223dcbbca14bcee85f66c93e711e1dba6ce2ef9`.
+- CI run: [#51532368182](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51532368182) — **69 regression tests passed; 7 Playwright tests passed**.
+- Viewport matrix: 360×800, 390×844, 412×915, 430×932, 768×1024 and 1440×900, in Light and Bridge Dark. Existing all-calculator browser test covers the six widths; ETA-specific test exercises the six widths and both themes.
+- Screenshot artifact: `eta-mobile-before-after`, containing before/after 412×915 screenshots for Light and Bridge Dark. Available from the CI run's Artifacts section.
+- Direct source comparison: `calculateETA()` is byte-for-byte unchanged from the base commit (4,419 characters). Calculation, timezone, date formatting and state/persistence code were not changed.
+- Browser tests caught a 46px ETA refresh button on the first run. The button was corrected to 48px and the final full run passed.
+- No application build, lint or TypeScript commands exist in this static single-file project; no such checks are claimed.
+- No actual Samsung S23 Ultra hardware session was available. CI viewport emulation passed; touch feel and native date/time picker behaviour still require owner device confirmation.
+- The 35–45% input and 40–50% result height reductions remain design targets, not measured claims.
+- PR [#15 — Compact ETA calculator mobile layout](https://github.com/alfredpanakkal/Helm.Tools/pull/15) remains open against `build/integration`. No merge or production deployment has occurred.
+- Existing release PR #14 remains open and unmerged pending its separate independent review and owner real-device release gates.
