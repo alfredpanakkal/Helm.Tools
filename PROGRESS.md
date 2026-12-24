@@ -408,8 +408,8 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 ## 2026-12-24 — Pinned tools homepage refinement
 
-**Implementation branch:** `feat/pinned-tools-homepage`  
-**Pull request:** [#24 — Pinned tools and compact homepage catalogue](https://github.com/alfredpanakkal/Helm.Tools/pull/24)  
+**Implementation branch:** `feat/pinned-tools-homepage`
+**Pull request:** [#24 — Pinned tools and compact homepage catalogue](https://github.com/alfredpanakkal/Helm.Tools/pull/24)
 **Base:** `main` at `16b2fe9202ba3b83125802773834642c43060dbf`
 
 | Work item | Status | Evidence / remaining work |
