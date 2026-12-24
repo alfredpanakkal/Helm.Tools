@@ -434,3 +434,12 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Existing relevant tests are `tests/eta-mobile-layout.test.mjs`, `tests/waypoint-eta-mobile-layout.test.mjs`, `tests/eta-validation.test.mjs`, `tests/timezone.test.mjs`, and `browser-tests/preview-browser.test.mjs`.
 - `calculateETA()` begins near source offset 107758 and `calculateWaypointETA()` near 128184 in the 200,303-character `index.html` at baseline. Changes must remain presentation-only.
 - No source code, dependencies, production Worker settings, routes, domains, secrets, or environment settings have been changed in this takeover.
+
+
+## Repository agent instructions added — 2026-12-24
+
+Created repository-level guidance because neither file existed at the baseline:
+- `AGENTS.md` — shared instructions for all coding agents: project architecture, plan authority, test-first workflow, verification commands, Git/PR rules, security/deployment boundaries, and evidence-based handoff.
+- `CLAUDE.md` — Claude Code entry point that requires reading `AGENTS.md` and adds concise execution-specific rules without duplicating or overriding repository-wide policy.
+
+Both files are intentionally aligned with the existing static architecture and the current ETA-only follow-up plan. They explicitly state that lint, type-check, and app production build are not configured, distinguish local browser checks from deployed preview verification, and prohibit unapproved production configuration changes. Added to the existing documentation PR #23; no application code or deployment settings changed.
