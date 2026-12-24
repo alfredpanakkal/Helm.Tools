@@ -54,3 +54,13 @@ test('ETA time format toggle supports 12h and 24h display and persistence', () =
   assert.match(html, /timeFormat === '12h' \? \(\(hour24 \+ 11\) % 12\) \+ 1 : hour24/);
   assert.match(html, /hour24 < 12 \? ' AM' : ' PM'/);
 });
+
+
+test('Waypoint ETA time format toggle uses the same visual control as ETA', () => {
+  for (const selector of [
+    '#waypointScreen .eta-format-toggle',
+    '#waypointScreen .eta-format-option',
+    '#waypointScreen .eta-format-option.active',
+    '#waypointScreen .eta-format-option:focus-visible'
+  ]) assert.ok(html.includes(selector), selector + ' has shared toggle styling');
+});
