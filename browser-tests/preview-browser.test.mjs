@@ -145,7 +145,7 @@ test('ETA time format toggle updates ETA display and persists selection', async 
 
     const eta = page.locator('#etaResultsBody tr').first().locator('td').nth(1);
     assert.match(await eta.innerText(), /^13:00 /);
-    await page.locator('[data-time-format="12h"]').click();
+    await page.locator('#etaScreen [data-time-format="12h"]').click();
     assert.match(await eta.innerText(), /^01:00 PM /);
     assert.equal(await page.locator('[data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => localStorage.getItem('helmEtaTimeFormat')), '12h');
