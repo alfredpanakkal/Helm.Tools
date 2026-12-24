@@ -61,3 +61,13 @@ PR #12 is the Step A branch stacked on phase 6. After PR #11 is merged into buil
 - Stop release if any wrong or misleading navigation result is open.
 - Ask before deleting data or user files, force-pushing or rewriting history, applying production database/security changes, spending money, or changing hosting, domain or environment settings.
 - If a required external reviewer or real device is unavailable, record that limitation and do not claim the check passed.
+
+
+## Follow-up workstream — ETA calculator polish (2026-12-24)
+
+The earlier calculator validation, safety, and compact-layout phases are complete or separately recorded in the progress history. The next approved workstream is limited to visual and usability refinement of **ETA by Speed Interval** and **Waypoint ETA**. Its detailed specification and task-by-task verification plan are:
+
+- Design: `docs/superpowers/specs/2026-12-24-eta-calculators-polish-design.md`
+- Implementation plan: `docs/superpowers/plans/2026-12-24-eta-calculators-polish.md`
+
+The follow-up must preserve calculation behaviour, IDs, event handlers, timezone and time-format preferences, and existing limits. It must not modify CPA/TCPA or other calculators, add dependencies, or deploy production before all gates pass.

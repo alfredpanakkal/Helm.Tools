@@ -404,3 +404,42 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Final PR #20 run [#51626810922](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626810922): 78 regression tests and 10 Playwright tests passed.
 - These follow-up commits changed only `PROGRESS.md` and `REVIEW_FINDINGS.md`; application source remained unchanged.
 - The integration preview for application-equivalent commit `e505849` was reported Deployed at https://f7ad7221-helm-tools.alfredpanakkal.workers.dev/. Direct browser access remains unavailable.
+
+
+## 2026-12-24 ETA polish takeover baseline
+
+**Current plan:** `docs/superpowers/plans/2026-12-24-eta-calculators-polish.md` (design: `docs/superpowers/specs/2026-12-24-eta-calculators-polish-design.md`). This is a follow-up visual/usability workstream; the historical validation/release phases above remain historical records.
+
+| Phase / gate | Status | Evidence / remaining work |
+|---|---|---|
+| Previous validation phases 1–5 | Done | Existing `PLAN.md` and merged PR history document the calculator validation, timezone, other-calculator, and Clear/Undo work. |
+| Existing compact ETA layout | Done | Existing `tests/eta-mobile-layout.test.mjs` and CI history cover the ETA compact grid, semantic result table, collapsible sections, and shared time-format toggle. |
+| Existing compact Waypoint ETA layout | Done | Existing `tests/waypoint-eta-mobile-layout.test.mjs` covers compact voyage fields, dynamic leg classes, and result table structure. |
+| Existing ETA calculation safety | Done | Existing `tests/eta-validation.test.mjs` covers date validation, incomplete routes, duration rounding, and the 200-row limit. |
+| New ETA polish Phase 1 — ETA input craft | Not started | Planned test-first work for unit treatment, alignment, and focus-visible states. |
+| New ETA polish Phase 2 — Waypoint input craft | Not started | Planned test-first work for dynamic leg grouping, unit treatment, and long-name behaviour. |
+| New ETA polish Phase 3 — Results presentation | Not started | Primary focus: alignment, type hierarchy, empty states, and visible update feedback. |
+| New ETA polish Phase 4 — Shared controls/theme | Not started | Verify time-format and timezone controls in Light and Bridge Dark. |
+| New ETA polish Phase 5 — Responsive/regression | Not started | Full 360/390/412/430/768/1440px matrix in both themes; exact calculation-output equivalence. |
+| Local checkout / install / test commands | Blocked | This execution environment has no repository checkout or git working tree (`/` is not a repository). The GitHub connector can inspect and write repository files, but cannot run local `npm install`, Node tests, lint, type-check, or build commands. Do not claim local checks passed. Use CI after changes; local checks remain unavailable unless a checkout/runtime is provided. |
+| Lint / type-check / production build | Not applicable | The repository is a static single-file HTML/CSS/JS app; no lint, TypeScript, or production build scripts are configured. |
+| Branch and PR state | Updated | `build/integration` was a direct ancestor of `main` and 4 commits behind. It was fast-forwarded safely to `main` at `16b2fe9202ba3b83125802773834642c43060dbf` using an expected-head check; no force-push or history rewrite. There were no open PRs at takeover. |
+| Baseline CI | Done (remote evidence) | Main push run [#51629408143](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51629408143) completed successfully on `16b2fe9`. Static repository checks passed; the browser regression job was skipped on this main push. The previous integration push run [#51627213222](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51627213222) passed on the old integration head before fast-forward. |
+
+### Step 0 decisions and limitations
+
+- `README.md` confirms a single-page static app; `index.html` contains all calculator UI and calculation code.
+- `package.json` pins only development tools: Playwright 1.66.1 and Wrangler 4.177.0. The application has no runtime dependencies.
+- `AGENTS.md` and `CLAUDE.md` are absent on `main`.
+- Existing relevant tests are `tests/eta-mobile-layout.test.mjs`, `tests/waypoint-eta-mobile-layout.test.mjs`, `tests/eta-validation.test.mjs`, `tests/timezone.test.mjs`, and `browser-tests/preview-browser.test.mjs`.
+- `calculateETA()` begins near source offset 107758 and `calculateWaypointETA()` near 128184 in the 200,303-character `index.html` at baseline. Changes must remain presentation-only.
+- No source code, dependencies, production Worker settings, routes, domains, secrets, or environment settings have been changed in this takeover.
+
+
+## Repository agent instructions added — 2026-12-24
+
+Created repository-level guidance because neither file existed at the baseline:
+- `AGENTS.md` — shared instructions for all coding agents: project architecture, plan authority, test-first workflow, verification commands, Git/PR rules, security/deployment boundaries, and evidence-based handoff.
+- `CLAUDE.md` — Claude Code entry point that requires reading `AGENTS.md` and adds concise execution-specific rules without duplicating or overriding repository-wide policy.
+
+Both files are intentionally aligned with the existing static architecture and the current ETA-only follow-up plan. They explicitly state that lint, type-check, and app production build are not configured, distinguish local browser checks from deployed preview verification, and prohibit unapproved production configuration changes. Added to the existing documentation PR #23; no application code or deployment settings changed.
