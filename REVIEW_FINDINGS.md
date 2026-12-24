@@ -96,3 +96,23 @@ PRs #5–#13 are merged into build/integration using merge commits. No independe
 ### CI confirmation for the 2026-12-24 documentation recheck
 
 Documentation-only head `bf7479960149799f43002895620d8438ebba72eb` passed PR run #51421537559 and push run #51421523364: each completed with 65 regression tests and 5 browser tests passing. Application code remained unchanged from `577353806116a1b1448c4a5ccb31f99fcfecb9c7`. No independent review or owner real-device verification has been completed.
+
+
+## 2026-12-24 post-merge release-gate recheck
+
+| ID | Severity | File / line | Problem | Fix / required action | Status |
+|---|---|---|---|---|---|
+| R-018 | Major | PR #14 merge / release process (not a source line) | PR #14 was merged even though its own release notes and prior progress records explicitly left independent review and owner real-device checks outstanding. GitHub reports no submitted PR reviews and no review threads. | Obtain a genuinely independent whole-codebase review and complete owner-device checks against the released application. Record all findings, add regression tests for code defects, and release any required fixes through a reviewed follow-up PR. The pre-merge gate cannot be retroactively satisfied. | **Open — post-merge verification required** |
+| R-019 | Major | Cloudflare Worker `helm-tools` deployment | Cloudflare now reports a new 100% production deployment after PR #14 merge, but the version metadata does not expose its source commit SHA and live browser/runtime-log verification was unavailable in this session. | Verify the deployed application against `main` in a connected browser, exercise ETA, Waypoint ETA and CPA/TCPA flows, and inspect current Worker logs. Do not infer deployment correctness from the deployment record alone. | **Open — production verification required** |
+
+### Evidence — current release state
+
+- PR #14 merge commit: `9587be207231afd9d5258285947fda5c6109fb7e` (2026-12-24T11:52:49Z).
+- PR #14 review inventory: zero submitted reviews; zero review threads.
+- Current Cloudflare 100% deployment: `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`.
+- Worker version: `b25279eb-6962-4afa-b488-e18e0a9b5c13`, created 2026-12-24T11:54:21Z.
+- Main push CI run #51579356968: Static repository checks succeeded; browser job was skipped by the workflow's push-event condition.
+- Previous PR CI evidence: PR #14 run #51421961407 passed 65 regression tests and 5 browser tests; PR #15 run #51532368182 passed 69 regression tests and 7 Playwright tests.
+- A fresh local clone was attempted during takeover but failed because this environment could not resolve `github.com`; no fresh local test run or live browser check is claimed.
+
+R-003 remains open: the review in this file is an author-context/self-review, not an independent fresh-context review.
