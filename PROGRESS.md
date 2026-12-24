@@ -359,7 +359,7 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 | Plan item | Status | Evidence / remaining work |
 |---|---|---|
-| Phase 0 — Baseline and CI | Partial | Repository/docs/branches/PRs inspected. PR #21 fixes a confirmed push/manual baseline defect; verify push CI after merge. Fresh local install/tests blocked because this runtime is not a repository checkout. |
+| Phase 0 — Baseline and CI | Done | Repository/docs/branches/PRs inspected. GitHub Actions installed pinned dependencies and passed 78 regression + 10 Playwright tests on PR and push events after PR #21. No lint/type-check/production-build scripts are configured; this runtime is not a local checkout. |
 | Phase 1 — CPA/TCPA | Done | Merged PRs #6 and #13; regression evidence recorded. |
 | Phase 2 — Time zones | Done | Merged PR #7; quarter-hour and zero-offset tests. |
 | Phase 3 — ETA and Waypoint validation | Done | Merged PR #8; date, route, rounding and row-cap tests. |
@@ -379,3 +379,19 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Cloudflare telemetry key discovery works, but the last-24-hour `$workers.scriptName` values include `helm-ports` and `helm-navwarning`, not `helm-tools`. Filtered `helm-tools` outcome/error queries returned no matching rows. This is missing service telemetry evidence, not proof of zero errors.
 - The production page and Preview URL both failed to open through the available web/browser context. No live interactive production flows have been verified.
 - No production settings, routes, domains, secrets, observability configuration or Worker deployments were changed.
+
+
+## 2026-12-24 Phase 0 CI correction merged and verified
+
+- PR [#21](https://github.com/alfredpanakkal/Helm.Tools/pull/21) merged into `build/integration` using a merge commit: `ba83badf68b1891075996509a5f81bd79fcf838a`.
+- PR #21's implementation commit: `51666f01d557786836ca5f065fb07245424c29f4`; docs/finding updates are included in the merge.
+- The original failing push event is fixed and now verified on the actual integration push:
+  - Push CI [#51626437416](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626437416): 78 regression tests passed, 10 Playwright tests passed; all jobs succeeded.
+  - The push browser job completed “Serve integration baseline for ETA screenshot comparison”, confirming `github.event.before` was used successfully.
+  - Final PR #20 CI [#51626445640](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626445640): 78 regression tests passed, 10 Playwright tests passed; all jobs succeeded.
+- Cloudflare preview for current integration head `ba83bad` was reported **Deployed**: https://3da411fa-helm-tools.alfredpanakkal.workers.dev/.
+- PR #20 remains the only open PR, from `build/integration` to `main`. It remains unmerged pending R-018, R-019 and R-020.
+- Current compare: `build/integration` is 28 commits ahead of `main`, 0 behind. `main` remains `9587be207231afd9d5258285947fda5c6109fb7e`.
+- R-022 is fixed and verified on both PR and push events. Phase 0 is now Done.
+- Phase 6 remains Partial because physical Android/iOS checks are unavailable. Production browser/log verification and independent review remain open.
+- No production Worker, route, domain, secret, hosting or environment setting was changed. Production remains deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, version `b25279eb-6962-4afa-b488-e18e0a9b5c13`.
