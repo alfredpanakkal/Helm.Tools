@@ -95,10 +95,38 @@ jobs:
           exit 1
       - name: Run browser regression tests
         run: node --test browser-tests/*.test.mjs
-      - name: Wait for the Cloudflare phase preview
+      - name: Resolve the deployed Cloudflare preview URL
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'phase/12-clear-preserve-time-format' }}
+        id: cloudflare-preview
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          node <<'NODE'
+          const response = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/issues/${process.env.PR_NUMBER}/comments`, {
+            headers: { accept: 'application/vnd.github+json' }
+          });
+          if (!response.ok) throw new Error(`GitHub comments API returned ${response.status}`);
+          const comments = await response.json();
+          const comment = [...comments].reverse().find(item =>
+            item.user?.login === 'cloudflare-workers-and-pages[bot]' &&
+            item.body?.includes('[cloudflare-bot-data]')
+          );
+          if (!comment) throw new Error('Cloudflare preview status comment was not found.');
+          const match = comment.body.match(/cloudflare-bot-data\\]: #([A-Za-z0-9+/=]+)/);
+          if (!match) throw new Error('Cloudflare preview metadata could not be decoded.');
+          const metadata = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
+          const row = metadata.rows?.at(-1);
+          const url = row?.deployment_urls?.[0];
+          if (!url || !url.startsWith('https://') || !url.endsWith('.workers.dev')) {
+            throw new Error('Cloudflare has not supplied a deployed workers.dev preview URL.');
+          }
+          console.log(`Resolved Cloudflare preview for commit ${row.commit_hash}: ${url}`);
+          require('node:fs').appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\\n`);
+          NODE
+      - name: Wait for the deployed Cloudflare preview
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'phase/12-clear-preserve-time-format' }}
         env:
-          CLOUDFLARE_PREVIEW_URL: https://phase-12-clear-preserve-time-format-helm-tools.alfredpanakkal.workers.dev
+          CLOUDFLARE_PREVIEW_URL: ${{ steps.cloudflare-preview.outputs.url }}
         run: |
           for attempt in $(seq 1 30); do
             if curl --fail --silent "$CLOUDFLARE_PREVIEW_URL" -o /tmp/helm-tools-cloudflare-preview.html; then
@@ -112,7 +140,7 @@ jobs:
       - name: Run browser regression tests against deployed Cloudflare preview
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'phase/12-clear-preserve-time-format' }}
         env:
-          PREVIEW_URL: https://phase-12-clear-preserve-time-format-helm-tools.alfredpanakkal.workers.dev
+          PREVIEW_URL: ${{ steps.cloudflare-preview.outputs.url }}
         run: node --test browser-tests/*.test.mjs
       - name: Upload ETA mobile before-and-after screenshots
         if: always()
