@@ -1195,6 +1195,18 @@
         #etaScreen .eta-section .label-accent { margin-bottom: 5px; font-size: 12px; }
         #etaScreen .eta-section label { margin-bottom: 4px; font-size: 12px; }
         #etaScreen .eta-section input { min-height: 46px; padding: 8px 10px; }
+        #etaScreen .eta-unit-field {
+            display: flex; align-items: center; gap: 8px; min-width: 0;
+        }
+        #etaScreen .eta-unit-field input { flex: 1 1 auto; min-width: 0; }
+        #etaScreen .eta-unit {
+            flex: 0 0 auto; min-width: 30px; color: var(--text-muted);
+            font: 600 12px/1 var(--font-mono); text-align: right;
+        }
+        #etaScreen .eta-section input:focus-visible {
+            outline: 2px solid var(--accent-light); outline-offset: 2px;
+            border-color: var(--accent-light);
+        }
         #etaScreen .eta-section .time-row { gap: 8px; }
         #etaScreen .eta-section .btn-now { flex: 0 0 49px; min-width: 49px; min-height: 49px; }
         #etaScreen .eta-results-table {
@@ -1452,7 +1464,7 @@
                     </div>
                     <div class="input-group eta-distance">
                         <label for="etaDistance">Distance to go (Nm)</label>
-                        <input type="number" id="etaDistance" placeholder="e.g. 1340" step="0.1">
+                        <div class="eta-unit-field"><input type="number" id="etaDistance" placeholder="e.g. 1340" step="0.1"><span class="eta-unit" aria-hidden="true">Nm</span></div>
                     </div>
                     <div class="input-group eta-current-time">
                         <label for="etaCurrentDate">Current date, time</label>
@@ -1483,15 +1495,15 @@
                 <div class="eta-speed-grid">
                     <div class="input-group">
                         <label for="etaMinSpeed">Minimum speed (kts)</label>
-                        <input type="number" id="etaMinSpeed" placeholder="e.g. 10.50" step="0.1">
+                        <div class="eta-unit-field"><input type="number" id="etaMinSpeed" placeholder="e.g. 10.50" step="0.1"><span class="eta-unit" aria-hidden="true">kts</span></div>
                     </div>
                     <div class="input-group">
                         <label for="etaMaxSpeed">Maximum speed (kts)</label>
-                        <input type="number" id="etaMaxSpeed" placeholder="e.g. 12.00" step="0.1">
+                        <div class="eta-unit-field"><input type="number" id="etaMaxSpeed" placeholder="e.g. 12.00" step="0.1"><span class="eta-unit" aria-hidden="true">kts</span></div>
                     </div>
                     <div class="input-group eta-speed-interval">
                         <label for="etaInterval">Speed interval (kts)</label>
-                        <input type="number" id="etaInterval" placeholder="e.g. 0.50" step="0.1">
+                        <div class="eta-unit-field"><input type="number" id="etaInterval" placeholder="e.g. 0.50" step="0.1"><span class="eta-unit" aria-hidden="true">kts</span></div>
                     </div>
                 </div>
             </details>
