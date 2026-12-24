@@ -66,6 +66,10 @@ test('pinned cards open their original calculator and menus are keyboard dismiss
     await source.locator('.tool-menu [data-tool-action="pin"]').click();
 
     const pinned = page.locator('#pinnedToolsGrid .tool-entry[data-tool-id="cpa"]');
+    await pinned.locator('.tool-menu-trigger').click();
+    const pinnedMenuBounds = await pinned.locator('.tool-menu').boundingBox();
+    assert.ok(pinnedMenuBounds.x >= 0 && pinnedMenuBounds.x + pinnedMenuBounds.width <= 360,
+      `Pinned menu exceeds the 360px viewport: ${JSON.stringify(pinnedMenuBounds)}`);
     await pinned.locator('.calc-card').click();
     assert.equal((await page.locator('#headerTitle').innerText()).trim(), 'CPA / TCPA');
 
