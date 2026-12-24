@@ -61,7 +61,7 @@
 - [ ] Refine ETA field grouping and labels so distance, speed, interval and timezone units are immediately scannable; retain full-width current date/time and interval rows.
 - [ ] Add scoped focus-visible styling with clear contrast in Light and Bridge Dark, without changing control dimensions or IDs.
 - [ ] Run the focused tests and `node --test tests/*.test.mjs`; confirm all pass.
-- [ ] Commit as `style: refine ETA input hierarchy and focus states`.
+- [ ] Commit as `style: refine ETA input hierarchy and focus states` on the shared implementation branch; include it in the single implementation PR.
 
 ## Phase 2: Waypoint ETA input and dynamic-leg craft
 
@@ -79,7 +79,7 @@
 - [ ] Refine dynamic waypoint leg presentation so name, distance, speed, and remove action remain clearly grouped; keep controls usable at 360px.
 - [ ] Ensure unit labels do not consume excessive horizontal space and long waypoint names wrap or truncate without pushing controls off-screen.
 - [ ] Run `node --test tests/waypoint-eta-mobile-layout.test.mjs tests/eta-validation.test.mjs tests/eta-polish.test.mjs`.
-- [ ] Commit as `style: refine waypoint ETA leg inputs`.
+- [ ] Commit as `style: refine waypoint ETA leg inputs` on the shared implementation branch; include it in the single implementation PR.
 
 ## Phase 3: Results presentation quality
 
@@ -98,7 +98,7 @@
 - [ ] Style empty/invalid states as calm, readable inline notices and ensure stale rows remain cleared by existing logic.
 - [ ] Add or update Playwright assertions that valid input changes update the visible result without console/page errors.
 - [ ] Run all Node tests and browser tests; verify existing numeric result assertions remain unchanged.
-- [ ] Commit as `style: improve ETA result hierarchy and empty states`.
+- [ ] Commit as `style: improve ETA result hierarchy and empty states` on the shared implementation branch; include it in the single implementation PR.
 
 ## Phase 4: Shared controls and theme consistency
 
@@ -115,7 +115,7 @@
 - [ ] Align the shared time-format toggle, timezone inputs, and date/time controls across both ETA screens while retaining calculator-specific field layout.
 - [ ] Verify active, inactive, hover, and keyboard focus states in Light and Bridge Dark.
 - [ ] Run existing timezone and time-format persistence tests; confirm no preference or offset behaviour changes.
-- [ ] Commit as `style: unify ETA shared control treatment`.
+- [ ] Commit as `style: unify ETA shared control treatment` on the shared implementation branch; include it in the single implementation PR.
 
 ## Phase 5: Responsive verification, regression, and handoff
 
@@ -139,12 +139,13 @@
 - [ ] Run static repository checks and verify no whitespace errors. Record lint/type-check/build as not configured where applicable.
 - [ ] Review the complete diff for accidental calculation, state, persistence, non-ETA, dependency, or production configuration changes.
 - [ ] Update `PROGRESS.md` and `REVIEW_FINDINGS.md` with evidence, PR links, risks, and any unverified device checks.
-- [ ] Commit as `test: verify ETA calculator polish across themes and viewports`.
+- [ ] Commit as `test: verify ETA calculator polish across themes and viewports` on the shared implementation branch; include it in the single implementation PR.
 
 ## Release gates
 
-- Each implementation phase uses one branch and one PR targeting `build/integration`; merge only after CI and preview checks pass and review comments are resolved.
-- Open a final PR from `build/integration` to `main` after the full-codebase review.
-- Do not merge the final PR or deploy production until all required automated checks pass and no Critical/Major finding remains open.
+- Use one implementation branch and one PR for the complete five-phase workstream, targeting `build/integration`. Keep all phase changes in this PR; do not open separate phase PRs.
+- Keep the implementation PR open throughout execution and handoff. Do not merge or close it; the repository owner will merge it individually.
+- Do not open a duplicate final PR for this workstream. Any later integration-to-main release PR is outside this implementation task and requires separate owner direction.
+- Do not deploy production. Preserve all production configuration and data.
 - Record any unavailable independent reviewer or physical-device test as an open gate; do not claim it passed.
 - Do not modify production Worker settings, routes, domains, secrets, or environment configuration.
