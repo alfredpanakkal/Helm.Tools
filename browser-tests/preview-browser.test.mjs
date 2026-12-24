@@ -498,3 +498,27 @@ test('Waypoint ETA compact layout, collapsible voyage details and shared time fo
     await browser.close();
   }
 });
+
+
+test('Clear preserves the selected ETA 12H display preference', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the browser target');
+  const browser = await chromium.launch({ headless: true });
+
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').filter({ hasText: 'ETA' }).click();
+    await page.locator('#etaScreen .eta-format-option[data-time-format="12h"]').click();
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#clearBtn').click();
+
+    assert.equal(await page.locator('#etaTimeFormat').inputValue(), '12h');
+    assert.equal(
+      await page.locator('#etaScreen .eta-format-option[data-time-format="12h"]').getAttribute('aria-pressed'),
+      'true'
+    );
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
