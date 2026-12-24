@@ -1158,20 +1158,24 @@
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px 12px; margin-top: 10px;
         }
-        #etaScreen .eta-format-toggle {
+        #etaScreen .eta-format-toggle,
+        #waypointScreen .eta-format-toggle {
             display: inline-flex; width: max-content; max-width: 100%; padding: 2px;
             gap: 2px; border: 1px solid var(--input-border); border-radius: 7px;
             background: var(--input-bg);
         }
-        #etaScreen .eta-format-option {
+        #etaScreen .eta-format-option,
+        #waypointScreen .eta-format-option {
             min-width: 48px; min-height: 48px; padding: 0 10px; border: 0;
             border-radius: 5px; background: transparent; color: var(--text-muted);
             font: 600 12px/1 var(--font-text); cursor: pointer;
         }
-        #etaScreen .eta-format-option.active {
+        #etaScreen .eta-format-option.active,
+        #waypointScreen .eta-format-option.active {
             background: var(--accent-color); color: #fff;
         }
-        #etaScreen .eta-format-option:focus-visible {
+        #etaScreen .eta-format-option:focus-visible,
+        #waypointScreen .eta-format-option:focus-visible {
             outline: 2px solid var(--accent-light); outline-offset: 2px;
         }
         #etaScreen .eta-time-format,
