@@ -485,3 +485,10 @@ Both files are intentionally aligned with the existing static architecture and t
 - Before implementation, inspect the two commits present on main but absent from integration and synchronize through a normal PR/merge.
 - Execute only the authoritative ETA polish workstream unless the owner updates the repository plan to include PR #25 homepage/theme changes.
 - No source code or dependency changes were made as part of this baseline record.
+
+
+### Step 0 follow-up — integration synchronization PR
+- Opened [PR #26 — Sync integration with latest main](https://github.com/alfredpanakkal/Helm.Tools/pull/26), with main as head and build/integration as base, to preserve integration-only work while bringing in the two missing main commits.
+- GitHub initially reports the PR as not mergeable. No PR review threads or review submissions are present, and no pull_request workflow run was returned for the main head SHA. Do not merge until GitHub reports a clean mergeable state and CI evidence is available.
+- PR #26 contains 2 commits and 5 changed files (498 additions, 17 deletions). Its conflicts/diff must be inspected and resolved without rewriting or discarding integration-only work. The available connector session does not provide a local checkout or merge-conflict resolution runtime.
+- Phase 0 remains Partial. The next safe action requires a repository checkout/CLI or a GitHub merge-conflict resolution path; do not proceed with implementation branches from the unsynchronized integration head.
