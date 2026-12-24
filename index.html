@@ -1118,7 +1118,7 @@
         button { min-height: 49px; }
         input:not([type="range"]), select, textarea { min-height: 48px; }
         .back-btn, .btn-now, .nav-btn { min-width: 48px; }
-        .remove-row-btn { flex-basis: 48px; width: 48px; min-width: 48px; min-height: 48px; }
+        .remove-row-btn { flex-basis: 48px; width: 48px; min-width: 48px; min-height: 49px; }
         .wind-details-toggle { width: 48px; min-width: 48px; height: 48px; min-height: 48px; }
         .input-row > div { min-width: 0; }
         /* Apply the touch-height requirement to all buttons, including desktop controls. */
@@ -1391,7 +1391,7 @@
         }
         .tool-menu[hidden] { display: none !important; }
         .tool-menu button {
-            display: block; width: 100%; min-height: 48px; padding: 10px 12px;
+            display: block; width: 100%; min-height: 49px; padding: 10px 12px;
             border: 0; border-radius: 6px; background: transparent;
             color: var(--text-main); text-align: left; font: inherit; font-size: 13px; cursor: pointer;
         }
@@ -1414,7 +1414,7 @@
             border: 0; background: rgba(255, 255, 255, .08);
         }
         .pinned-tools-grid .tool-menu-trigger:hover { background: rgba(255, 255, 255, .18); }
-        .pinned-tools-grid .tool-menu { top: 56px; right: 8px; }
+        .pinned-tools-grid .tool-menu { top: 56px; right: 8px; min-width: 0; width: calc(100% - 16px); }
         .pinned-tools-grid .tool-entry + .tool-entry { border-top: 0; }
         @media (min-width: 760px) {
             .home-intro { margin-bottom: 30px; }
