@@ -170,3 +170,13 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The 35–45% input and 40–50% result height reductions remain design targets, not measured claims.
 - PR [#15 — Compact ETA calculator mobile layout](https://github.com/alfredpanakkal/Helm.Tools/pull/15) remains open against `build/integration`. No merge or production deployment has occurred.
 - Existing release PR #14 remains open and unmerged pending its separate independent review and owner real-device release gates.
+
+
+### ETA time-format control — 2026-12-24
+
+- Added a compact 24H / 12H segmented control to both ETA and Waypoint ETA.
+- Both calculators share the same locally persisted preference (`helmEtaTimeFormat`); changing either control refreshes both result tables and keeps both controls synchronised.
+- 12-hour output includes AM/PM. 24-hour output retains the existing HH:MM format.
+- Time arithmetic, timezone conversion, route-leg accumulation, and steaming-duration calculations remain unchanged.
+- Added static and browser regression coverage for both calculators. The earlier CI run passed before the Waypoint ETA extension; the updated head requires a fresh CI run.
+- Included in PR [#16 — Compact ETA time format toggle](https://github.com/alfredpanakkal/Helm.Tools/pull/16).
