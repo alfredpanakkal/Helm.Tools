@@ -265,24 +265,42 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 - Red reproduction against the pre-fix production function: hidden value changed from `12h` to empty; editable input cleared and recalculation ran.
 - Green reproduction against the updated production function: hidden value remains `12h`; editable input clears; recalculation runs.
-- Original PR CI run #51618409714: static regression **76 passed, 0 failed**; local Playwright **9 passed, 0 failed**.
-- Cloudflare preview build for code head `4476acefd24fdb4341614da6a78882fb054b7ad1` completed successfully. Preview URL: `https://phase-12-clear-preserve-time-format-helm-tools.alfredpanakkal.workers.dev`; unique deployment URL: `https://0c6caeb1-helm-tools.alfredpanakkal.workers.dev`.
-- A further workflow change now runs the same 9-test browser suite against the deployed preview. Fresh CI for the updated workflow head is pending; do not merge this PR until that run completes.
+- PR CI run #51619665532: static regression **76 passed, 0 failed**; local Playwright **10 passed, 0 failed**; deployed Cloudflare-preview Playwright **10 passed, 0 failed**. All workflow jobs succeeded.
+- Cloudflare preview build completed successfully. The final CI run resolved and tested the unique preview URL `https://54db4d42-helm-tools.alfredpanakkal.workers.dev`.
+- CI resolves the latest unique Cloudflare preview URL from the Cloudflare bot's PR status comment, waits for the deployed HTML and expected fix, then runs the 10-test Playwright suite against the live preview. The initial branch-alias URL attempt and an initial regex assertion both failed; the workflow now uses the unique deployment URL and a fixed-string source assertion.
 - The direct preview could not be opened from this execution environment: browser extension context unavailable, web open returned inaccessible, and direct container request failed with DNS resolution error. The CI runner is being used to perform the live-preview browser checks instead.
-- PR #19 currently has no review submissions or review threads. Cloudflare Preview build logs confirm deployment success; no production Worker was modified.
+- PR #19 had no review submissions or review threads. It was merged into `build/integration` as merge commit `cbf6f42949ea951e224d9a1f71015630b97b2497`. Cloudflare Preview build and deployed-preview browser checks passed; no production Worker was modified.
 - This follow-up does not alter any calculation formula, date/time conversion, local-storage key or saved calculator data.
 
 ### Current plan completion matrix
 
 | Plan item | Status | Current evidence / remaining gate |
 |---|---|---|
-| Phase 0 — Baseline and CI | Partial | Repository inspection and prior CI evidence complete; fresh local install/test blocked by GitHub DNS. |
+| Phase 0 — Baseline and CI | Done | Repository/docs/history/branches/PRs inspected; CI runs and baseline evidence recorded. Local clone/install was blocked by DNS, but GitHub Actions installed pinned tooling and ran the full regression/browser suites. No app build/lint/type-check scripts are configured. |
 | Phase 1 — CPA/TCPA validation | Done | PR #6 and #13 merged; regression and browser CI recorded. |
 | Phase 2 — Time zones | Done | PR #7 merged; quarter-hour and zero-offset tests recorded. |
 | Phase 3 — ETA and Waypoint validation | Done | PR #8 merged; date, route, rounding and row-cap tests recorded. |
 | Phase 4 — Other calculator validation | Done | PR #9 merged; regression tests recorded. |
-| Phase 5 — Clear/Delete | Done; follow-up fix pending | PR #10 merged; PR #19 fixes hidden time-format state reset, awaiting preview-browser CI and merge to integration. |
+| Phase 5 — Clear/Delete | Done | PR #10 and corrective PR #19 merged into `build/integration`; 76 regression, 10 local browser and 10 deployed-preview browser tests passed. |
 | Phase 6 — Mobile usability | Partial | PR #11 and #15–#18 merged; viewport CI passes. Physical Android/iOS keypad and native picker checks still require a real device. |
 | Amendment 1 — Step A | Done | PR #12 merged; 60-minute CPA interval and 200-row ETA cap covered by tests. |
 | Independent whole-codebase review | Partial | Author-context read-only review completed; no independent reviewer/subagent or `/code-review` / `/security-review` command available. |
-| Production deployment and browser verification | Partial | Cloudflare 100% production deployment identified; telemetry has no `helm-tools` dataset entries in the last 24h and direct browser access is unavailable. |
+| Production deployment and browser verification | Partial | Production deployment ID/version recorded and unchanged. No `helm-tools` telemetry dataset is available in the last 24h; direct live production browser access remains unavailable. |
+
+
+### Phase 5 follow-up merge — 2026-12-24
+
+- PR [#19](https://github.com/alfredpanakkal/Helm.Tools/pull/19) merged into `build/integration` using a merge commit.
+- Merge commit: `cbf6f42949ea951e224d9a1f71015630b97b2497`.
+- PR head: `ff04007c4da87b5beb78fe7dc41aacd3eb29ce25`.
+- Final CI: [run #51619665532](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51619665532) — 76 static/regression tests passed; 10 Playwright tests passed against the checked-out revision; 10 Playwright tests passed against the deployed Cloudflare preview. Static and browser jobs succeeded.
+- Cloudflare preview URL resolved by CI: `https://54db4d42-helm-tools.alfredpanakkal.workers.dev`. The remote browser suite exercised all seven calculators at the six configured widths (360, 390, 412, 430, 768, 1440) in Light and Bridge Dark, plus the Clear/12H regression.
+- The production deployment remained unchanged: deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, version `b25279eb-6962-4afa-b488-e18e0a9b5c13`.
+- Integration is ahead of main by 15 commits and 0 behind. The final integration-to-main PR is the next release step; do not merge it until independent review and owner device checks are complete.
+
+### Remaining release gates
+
+1. Independent fresh-context whole-codebase code/security review. The available tools in this session do not include a separate reviewer, subagent, `/code-review` or `/security-review` command. Author-context review is documented in REVIEW_FINDINGS.md and is not a substitute.
+2. Owner real-device verification on Android: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share. iPhone Safari if available.
+3. Production browser verification for ETA, Waypoint ETA and CPA/TCPA. The current production Worker version and deployment ID are recorded above; Cloudflare telemetry has no `helm-tools` dataset entries in the last 24 hours, so no zero-error claim is made.
+4. After all release verification, remove the temporary Cloudflare preview deployment as specified by PLAN.md. It is intentionally retained until verification is complete.
