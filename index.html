@@ -4156,6 +4156,7 @@
 
     // Initialise the Waypoint ETA format buttons from the shared saved preference.
     (function initialiseWaypointTimeFormat() {
+        if (typeof document.querySelectorAll !== 'function') return;
         let format = '24h';
         try {
             const saved = localStorage.getItem('helmEtaTimeFormat');
