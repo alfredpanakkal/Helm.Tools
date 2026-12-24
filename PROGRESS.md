@@ -424,7 +424,7 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Browser regression tests | Added | `browser-tests/pinned-tools.test.mjs`; covers pin/unpin, reload persistence, source catalogue retention, pinned navigation and keyboard dismissal. |
 | Existing calculations and theme | Preserved | No calculation functions or theme/logo implementation intentionally changed. |
 | Production configuration | Untouched | No Worker, domain, route, secret, hosting or production setting changed. |
-| CI / browser verification | Pending | Await PR #24 GitHub Actions results; fix any failures before handoff. |
-| Final diff review | Pending | Review the complete PR diff and confirm changes remain limited to homepage, tests and plan/progress documentation. |
+| CI / browser verification | Done | GitHub Actions run [#237](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51638146576): 85 Node tests passed, 12 Playwright tests passed, static app/docs checks passed, and `git diff --check` passed. |
+| Final diff review | Done | Five changed files only: homepage, two regression tests, plan and progress log. All seven calculator function blocks are unchanged from `main`; no package, backend, Worker or production configuration changes. |
 
-**Release rule:** PR #24 remains open and unmerged until CI and diff review pass. No production deployment is part of this change.
+**Cloudflare preview:** [Open preview](https://ab85fb80-helm-tools.alfredpanakkal.workers.dev) — deployed for the homepage implementation commit.\n\n**Release rule:** PR #24 remains open and unmerged for owner review. The preview is isolated; production has not been changed.
