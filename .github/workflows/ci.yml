@@ -131,7 +131,7 @@ jobs:
         run: |
           for attempt in $(seq 1 30); do
             if curl --fail --silent "$CLOUDFLARE_PREVIEW_URL" -o /tmp/helm-tools-cloudflare-preview.html; then
-              grep -q 'input:not([readonly]):not([type="range"]):not([type="hidden"])' /tmp/helm-tools-cloudflare-preview.html
+              grep -Fq 'input:not([readonly]):not([type="range"]):not([type="hidden"])' /tmp/helm-tools-cloudflare-preview.html
               exit 0
             fi
             sleep 2
