@@ -147,13 +147,13 @@ test('ETA time format toggle updates ETA display and persists selection', async 
     assert.match(await eta.innerText(), /^13:00 /);
     await page.locator('#etaScreen [data-time-format="12h"]').click();
     assert.match(await eta.innerText(), /^01:00 PM /);
-    assert.equal(await page.locator('[data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#etaScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
     assert.equal(await page.evaluate(() => localStorage.getItem('helmEtaTimeFormat')), '12h');
 
     await page.reload({ waitUntil: 'networkidle' });
     await page.locator('.calc-card').nth(0).click();
     assert.equal(await page.locator('#etaTimeFormat').inputValue(), '12h');
-    assert.equal(await page.locator('[data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#etaScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
     await page.close();
   } finally {
     await browser.close();
