@@ -188,3 +188,57 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | 6. Review / merge | Pending | No merge or production deployment performed. |
 
 **Calculation invariant:** No intended changes to waypoint distance/speed validation, UTC offset conversion, leg accumulation, steaming-duration rounding or total-distance calculations. The only calculation-function change is the displayed hour string and AM/PM suffix.
+
+
+## 2026-12-24 takeover baseline recheck
+
+**Working branch:** `build/integration`  
+**Baseline commit after sync:** `9587be207231afd9d5258285947fda5c6109fb7e`  
+**Sync:** Fast-forwarded `build/integration` from `fec4ded400f82740343e12b0839187152a0a4168` to the existing `main` head. GitHub compare now reports identical refs (0 ahead / 0 behind). No force push or history rewrite.
+
+### Step 0 repository inspection
+
+- Read `PLAN.md`, `README.md`, `BASELINE.md`, `PROGRESS.md`, and `REVIEW_FINDINGS.md`.
+- `AGENTS.md` and `CLAUDE.md` are absent at the repository root (GitHub Contents API returned 404 for both).
+- The app remains a single static `index.html` with seven browser-side calculators. No backend, account, database or runtime dependency.
+- `package.json` contains development-only Playwright 1.66.1 and Wrangler 4.177.0. The app has no package scripts, application build, lint or TypeScript configuration.
+- All discovered phase branches remain in GitHub history. `build/integration` already existed and was reused.
+- GitHub PR search returned PRs #1–#18; all are closed and merged. There are no open PRs.
+- The approved `PLAN.md` phases 1–5 and Step A are recorded complete in prior PR/CI evidence. Phase 6 remains partial because real-device input and native picker checks have not been performed.
+- The separate compact ETA / Waypoint ETA work in PRs #15–#18 is also merged into the current main commit. PR #15 recorded 69 regression tests and 7 Playwright tests passing; PR #14 recorded 65 regression tests and 5 browser tests passing.
+
+### Fresh baseline execution
+
+- Attempted a full public Git clone to run the project commands locally. It failed before checkout because this execution environment could not resolve `github.com` (DNS/network unavailable).
+- Therefore dependency installation and fresh local test/lint/type-check/build commands were **not run** in this session.
+- Current-main GitHub Actions push run #51579356968 completed successfully for Static repository checks. Its Browser regression checks job was skipped on the push event by the current workflow condition.
+- The latest recorded browser evidence remains the PR-triggered CI evidence above; this session did not rerun Playwright locally or in a browser.
+- No app build, lint or type-check command is configured for this static app. Do not report these as passing.
+
+### Release state discovered during takeover
+
+- PR #14 was merged into `main` at 2026-12-24T11:52:49Z as merge commit `9587be207231afd9d5258285947fda5c6109fb7e`, despite its body and the earlier progress records stating that independent review and owner real-device checks were still required.
+- PR #14 has no submitted reviews and no review threads. The independent fresh-context review is still **not evidenced**.
+- Cloudflare now reports a 100% production deployment created at 2026-12-24T11:54:22Z: deployment `a3ec6bd7-aa93-4a94-ae4a-46ee3ec07c69`, Worker version `b25279eb-6962-4afa-b488-e18e0a9b5c13`. This is newer than the previously recorded rollback baseline. The deployment appeared after the PR merge; no deployment action was issued in this session.
+- Cloudflare version metadata did not expose a source commit SHA. The live site could not be opened through the available browser/web context, so deployed UI flows and runtime logs remain unverified.
+- No production settings, routes, domains, secrets or Worker configuration were changed in this session.
+
+### Phase status at takeover
+
+| Phase / gate | Status | Evidence / limitation |
+|---|---|---|
+| 0. Baseline and CI | Partial | Repository/docs/branches/PRs inspected and CI history checked. Fresh local clone and command execution blocked by DNS. |
+| 1. CPA/TCPA validation | Done | Merged PR #6 and follow-up PR #13; regression and browser evidence recorded in this file and REVIEW_FINDINGS.md. |
+| 2. Time zones | Done | Merged PR #7; quarter-hour and zero-offset tests recorded. |
+| 3. ETA / Waypoint validation | Done | Merged PR #8; validation, stale-result suppression and row cap covered by regression evidence. |
+| 4. Other calculator validation | Done | Merged PR #9; tests recorded. |
+| 5. Clear/Delete | Done | Merged PR #10; confirmation, reset, Undo and regression coverage recorded. |
+| 6. Mobile usability | Partial | Merged PR #11 and follow-up PRs #15–#18; CI viewport tests passed. Physical Android/iOS keypad, touch feel and native picker checks remain unperformed. |
+| Step A corrective fixes | Done | Merged PR #12; 60-minute CPA observation gap, 200-row ETA cap and narrow-screen/touch fixes covered by regression/browser CI. |
+| Whole-codebase independent review | Open | No independent reviewer response or submitted PR review exists. |
+| Final integration PR | Merged | PR #14 merged at 11:52:49Z; do not create a duplicate no-diff release PR. |
+| Production verification | Partial | Cloudflare deployment exists at 100%; no live browser flow or runtime-log verification available in this session. |
+
+### Plan source conflict — implementation paused
+
+The repository's `PLAN.md` explicitly says **“Do not redesign the application”** and directs reuse of the existing Helm visual language. The immediately preceding approved conversation plan for Helm.Tools, however, requested a Taste Skill AI-slop audit and UI redesign based on Helm.Ports and Helm.Warning. Those scopes conflict. No application code was changed during this takeover. Resume implementation only after the owner identifies which plan is authoritative; this is the plan-contradiction stop condition in the takeover instructions.
