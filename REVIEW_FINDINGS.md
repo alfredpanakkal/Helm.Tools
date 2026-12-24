@@ -162,7 +162,7 @@ R-003 remains open: the original author-context review is not an independent fre
 
 | ID | Severity | File / line | Problem | Fix | Status |
 |---|---|---|---|---|---|
-| R-022 | Minor | `.github/workflows/ci.yml:82–85` — Browser regression checks / “Serve integration baseline for ETA screenshot comparison” | The browser job populated `BASE_SHA` only from `github.event.pull_request.base.sha`. On push events the field is empty, causing the baseline step to fail before Playwright runs. A manual `workflow_dispatch` run also has no PR base SHA. An initial push can supply an all-zero `github.event.before` SHA, which is not a valid Git object. | Resolve from PR base SHA, push `github.event.before`, or repository default branch; when the selected SHA is all zeroes, fall back to the default branch. Added test-first coverage in `tests/ci-workflow.test.mjs`. | **Fix committed in PR #21; PR CI green. Push-event verification pending merge into build/integration.** |
+| R-022 | Minor | `.github/workflows/ci.yml:82–85` — Browser regression checks / “Serve integration baseline for ETA screenshot comparison” | The browser job populated `BASE_SHA` only from `github.event.pull_request.base.sha`. On push events the field is empty, causing the baseline step to fail before Playwright runs. A manual `workflow_dispatch` run also has no PR base SHA. An initial push can supply an all-zero `github.event.before` SHA, which is not a valid Git object. | Resolve from PR base SHA, push `github.event.before`, or repository default branch; when the selected SHA is all zeroes, fall back to the default branch. Added test-first coverage in `tests/ci-workflow.test.mjs`. | **Fixed and merged in PR #21; PR and push CI passed.** |
 
 ### Root-cause and verification evidence
 
@@ -172,3 +172,12 @@ R-003 remains open: the original author-context review is not an independent fre
 - Green PR run [#51625484916](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51625484916): 78 static/regression tests passed and 10 Playwright browser tests passed; all jobs succeeded.
 - Cloudflare Preview was reported Deployed for the same commit: `fea37169-9651-4ff1-b1ea-590fa223c2e5`, https://fea37169-helm-tools.alfredpanakkal.workers.dev/. The URL could not be manually opened in the available browser context.
 - This is a CI workflow correction only. It does not change application code or production settings.
+
+
+### R-022 post-merge verification
+
+- PR #21 merged into `build/integration` as `ba83badf68b1891075996509a5f81bd79fcf838a`.
+- Actual integration push run [#51626437416](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626437416) passed 78 regression tests and 10 Playwright tests. The formerly failing baseline step completed successfully on a push event.
+- Final PR #20 run [#51626445640](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626445640) also passed 78 regression tests and 10 Playwright tests.
+- Cloudflare reported the final integration preview as Deployed: https://3da411fa-helm-tools.alfredpanakkal.workers.dev/. Direct manual browser access remains unavailable; no manual preview test is claimed.
+- No application code or production configuration changed in this CI-only correction.
