@@ -1,0 +1,500 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { chromium } from 'playwright';
+
+const PREVIEW_URL = process.env.PREVIEW_URL;
+const CALCULATORS = [
+  { card: 'ETA', title: 'ETA' },
+  { card: 'Waypoint ETA', title: 'Waypoint ETA' },
+  { card: 'Speed', title: 'Speed' },
+  { card: 'Interpolation', title: 'Interpolation' },
+  { card: 'Anchorage', title: 'Anchorage' },
+  { card: 'Wind', title: 'Wind' },
+  { card: 'CPA / TCPA', title: 'CPA / TCPA' }
+];
+
+test('all calculator screens fit the supported viewports and themes', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+
+  try {
+    for (const theme of ['light', 'dark']) {
+      for (const width of [360, 390, 412, 430, 768, 1440]) {
+        const page = await browser.newPage({ viewport: { width, height: 900 } });
+        const pageErrors = [];
+        page.on('pageerror', error => pageErrors.push(error.message));
+
+        await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+        assert.match(await page.title(), /Helm Tools/i);
+
+        const currentTheme = await page.locator('html').getAttribute('data-theme');
+        if (currentTheme !== theme) await page.locator('#themeToggle').click();
+        assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+
+        for (let index = 0; index < CALCULATORS.length; index++) {
+          const calculator = CALCULATORS[index];
+          await page.locator('.calc-card').nth(index).click();
+          assert.equal((await page.locator('#headerTitle').innerText()).trim(), calculator.title);
+
+          const layout = await page.evaluate(() => ({
+            viewport: window.innerWidth,
+            document: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth
+          }));
+          assert.ok(
+            layout.document <= layout.viewport && layout.body <= layout.viewport,
+            `${calculator.title} overflows at ${width}px in ${theme}: ${JSON.stringify(layout)}`
+          );
+
+          const buttonHeights = await page.locator('button:visible').evaluateAll(
+            buttons => buttons.map(button => ({
+              text: button.innerText.trim(),
+              height: button.getBoundingClientRect().height
+            }))
+          );
+          assert.ok(buttonHeights.length > 0, `${calculator.title} has no visible buttons`);
+          assert.ok(
+            buttonHeights.every(button => button.height >= 48),
+            `${calculator.title} has a button below 48px at ${width}px in ${theme}: ${JSON.stringify(buttonHeights)}`
+          );
+
+          if (calculator.card === 'Wind' && width === 360) {
+            const side = page.locator('#appWindSide');
+            assert.ok(await side.isVisible(), 'Apparent wind side selector must be visible at 360px');
+            const metrics = await side.evaluate(element => {
+              const style = getComputedStyle(element);
+              const rect = element.getBoundingClientRect();
+              const canvas = document.createElement('canvas');
+              const context = canvas.getContext('2d');
+              context.font = style.font;
+              const text = element.options[element.selectedIndex].text;
+              return {
+                width: rect.width,
+                available: rect.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+                text,
+                textWidth: context.measureText(text).width
+              };
+            });
+            assert.equal(metrics.text, 'Starboard');
+            assert.ok(metrics.width >= 112, `Starboard selector is too narrow: ${JSON.stringify(metrics)}`);
+            assert.ok(
+              metrics.textWidth <= metrics.available,
+              `Starboard label does not fit: ${JSON.stringify(metrics)}`
+            );
+          }
+
+          await page.locator('#backBtn').click();
+        }
+
+        assert.deepEqual(pageErrors, [], `Browser errors at ${width}px in ${theme}`);
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('CPA accepts midnight rollover and rejects a same-day backwards observation pair', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(6).click();
+    await page.locator('#cpaScreen button.btn-add').click();
+
+    await page.locator('#ownCourse').fill('345');
+    await page.locator('#ownSpeed').fill('15');
+    await page.locator('#tgtTime1_1').fill('2358');
+    await page.locator('#tgtBearing1_1').fill('45');
+    await page.locator('#tgtRange1_1').fill('10');
+    await page.locator('#tgtTime2_1').fill('0004');
+    await page.locator('#tgtBearing2_1').fill('46');
+    await page.locator('#tgtRange2_1').fill('9');
+
+    assert.equal(await page.locator('#cpaResultsBody tr').count(), 1, '2358 to 0004 must remain valid');
+
+    await page.locator('#tgtTime1_1').fill('0836');
+    await page.locator('#tgtTime2_1').fill('0830');
+    assert.equal(await page.locator('#cpaResultsBody tr').count(), 0, '0836 to 0830 must not produce a CPA result');
+    assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1/);
+    assert.match(await page.locator('#tgt-1 .target-validation-message').innerText(), /no more than 60 minutes/i);
+    assert.match(await page.locator('#targetValidationLive').textContent(), /no more than 60 minutes/i);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('ETA time format toggle updates ETA display and persists selection', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(0).click();
+    await page.locator('#etaCurrentDate').fill('2026-01-01T12:00');
+    await page.locator('#etaLocalTz').fill('0');
+    await page.locator('#etaArrivalTz').fill('0');
+    await page.locator('#etaDistance').fill('10');
+    await page.locator('#etaMinSpeed').fill('10');
+    await page.locator('#etaMaxSpeed').fill('10');
+    await page.locator('#etaInterval').fill('1');
+
+    const eta = page.locator('#etaResultsBody tr').first().locator('td').nth(1);
+    assert.match(await eta.innerText(), /^13:00 /);
+    await page.locator('#etaScreen [data-time-format="12h"]').click();
+    assert.match(await eta.innerText(), /^01:00 PM /);
+    assert.equal(await page.locator('#etaScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => localStorage.getItem('helmEtaTimeFormat')), '12h');
+
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(0).click();
+    assert.equal(await page.locator('#etaTimeFormat').inputValue(), '12h');
+    assert.equal(await page.locator('#etaScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+test('ETA rejects more than 200 rows and permits exactly 200 rows', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(0).click();
+
+    await page.locator('#etaCurrentDate').fill(new Date().toISOString().slice(0, 16));
+    await page.locator('#etaLocalTz').fill('0');
+    await page.locator('#etaArrivalTz').fill('0');
+    await page.locator('#etaDistance').fill('100');
+    await page.locator('#etaMinSpeed').fill('10');
+    await page.locator('#etaMaxSpeed').fill('10.2');
+    await page.locator('#etaInterval').fill('0.000001');
+
+    assert.equal(await page.locator('#etaResultsBody tr').count(), 0, 'over-limit ETA must render no partial rows');
+    assert.match(await page.locator('#etaNotice').innerText(), /no more than 200 rows/i);
+
+    await page.locator('#etaMaxSpeed').fill('209');
+    await page.locator('#etaInterval').fill('1');
+    assert.equal(await page.locator('#etaResultsBody tr').count(), 200, 'exactly 200 ETA rows must be accepted');
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids prescriptive manoeuvre advice', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(6).click();
+    await page.locator('#cpaScreen button.btn-add').click();
+
+    await page.locator('#ownCourse').fill('345');
+    await page.locator('#ownSpeed').fill('0');
+    await page.locator('#tgtName1').fill('Warning target');
+    await page.locator('#tgtTime1_1').fill('0900');
+    await page.locator('#tgtBearing1_1').fill('81.4692');
+    await page.locator('#tgtRange1_1').fill('10.1119');
+    await page.locator('#tgtTime2_1').fill('0945');
+    await page.locator('#tgtBearing2_1').fill('73.3008');
+    await page.locator('#tgtRange2_1').fill('5.2202');
+
+    assert.equal(await page.locator('#cpaResultsBody tr').count(), 1);
+    assert.match(await page.locator('#cpaResultsBody tr').nth(0).innerText(), /45\.0 min/);
+    assert.match(await page.locator('#cpaResultsBody tr').nth(0).innerText(), /WARNING/);
+    let cardText = await page.locator('#maneuverContent').innerText();
+    assert.match(cardText, /WARNING — monitor closely/);
+    assert.doesNotMatch(cardText, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
+
+    await page.locator('#cpaScreen button.btn-add').click();
+    await page.locator('#tgtTime1_2').fill('0900');
+    await page.locator('#tgtBearing1_2').fill('90');
+    await page.locator('#tgtRange1_2').fill('10');
+    assert.equal(await page.locator('#cpaResultsBody tr').count(), 1, 'incomplete target must not hide the valid warning target');
+    assert.match(await page.locator('#targetNotice').innerText(), /Assessment excludes 1 incomplete, invalid/i);
+    assert.ok(await page.locator('#tgt-2 .target-validation-message').isVisible());
+    assert.equal(await page.locator('#tgtTime2_2').getAttribute('aria-invalid'), 'true');
+    assert.equal(await page.locator('#tgtTime2_2').getAttribute('aria-describedby'), 'target-error-2');
+    assert.match(await page.locator('#targetValidationLive').textContent(), /T2: enter the second observation time/i);
+
+    const dangerName = 'Danger <img src=x onerror=alert(1)>';
+    await page.locator('#tgtName2').fill(dangerName);
+    await page.locator('#tgtTime1_2').fill('0900');
+    await page.locator('#tgtBearing1_2').fill('87.1376');
+    await page.locator('#tgtRange1_2').fill('10.0125');
+    await page.locator('#tgtTime2_2').fill('0915');
+    await page.locator('#tgtBearing2_2').fill('84.2894');
+    await page.locator('#tgtRange2_2').fill('5.0249');
+
+    assert.equal(await page.locator('#cpaResultsBody tr').count(), 2);
+    assert.match(await page.locator('#cpaResultsBody tr').nth(1).innerText(), /15\.0 min/);
+    assert.match(await page.locator('#cpaResultsBody tr').nth(1).innerText(), /DANGER/);
+    cardText = await page.locator('#maneuverContent').innerText();
+    assert.ok(cardText.includes(dangerName), 'critical target name must render as literal text');
+    assert.equal(await page.locator('#cpaResultsBody img').count(), 0, 'target name must not create HTML elements');
+    assert.equal(await page.locator('#maneuverContent img').count(), 0, 'target name must remain escaped in the risk card');
+    assert.equal(await page.locator('#tgtTime2_2').getAttribute('aria-invalid'), null, 'valid target fields must clear their error state');
+    assert.match(cardText, /DANGER — urgent assessment required/);
+    assert.doesNotMatch(cardText, /ACTION REQUIRED|Rule 16|Alter course|reduce speed/i);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('CPA keeps close at/past-CPA and zero-relative-motion contacts visible', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(6).click();
+    await page.locator('#cpaScreen button.btn-add').click();
+
+    await page.locator('#ownCourse').fill('345');
+    await page.locator('#ownSpeed').fill('0');
+    await page.locator('#tgtName1').fill('At CPA close contact');
+    await page.locator('#tgtTime1_1').fill('0900');
+    await page.locator('#tgtBearing1_1').fill('180');
+    await page.locator('#tgtRange1_1').fill('1');
+    await page.locator('#tgtTime2_1').fill('0915');
+    await page.locator('#tgtBearing2_1').fill('135');
+    await page.locator('#tgtRange2_1').fill('0.7071067811865476');
+
+    let rowText = await page.locator('#cpaResultsBody tr').nth(0).innerText();
+    assert.match(rowText, /At 2nd observation/);
+    assert.match(rowText, /0\.71 Nm/);
+    assert.match(rowText, /DANGER/);
+    assert.match(await page.locator('#maneuverContent').innerText(), /Current close contact/);
+
+    await page.locator('#tgtBearing1_1').fill('90');
+    await page.locator('#tgtRange1_1').fill('0.5');
+    await page.locator('#tgtBearing2_1').fill('90');
+    await page.locator('#tgtRange2_1').fill('0.5');
+
+    rowText = await page.locator('#cpaResultsBody tr').nth(0).innerText();
+    assert.match(rowText, /Indeterminate/);
+    assert.match(rowText, /0\.50 Nm/);
+    assert.match(rowText, /DANGER/);
+    assert.match(await page.locator('#maneuverContent').innerText(), /No measurable relative motion; TCPA is indeterminate/);
+
+    await page.locator('#tgtRange1_1').fill('0.6');
+    await page.locator('#tgtRange2_1').fill('0.5');
+    rowText = await page.locator('#cpaResultsBody tr').nth(0).innerText();
+    assert.match(rowText, /75\.0 min after 2nd observation/);
+    assert.match(rowText, /0\.50 Nm/);
+    assert.match(rowText, /DANGER/);
+    const riskText = await page.locator('#maneuverContent').innerText();
+    assert.match(riskText, /Current close contact/);
+    assert.doesNotMatch(riskText, /Future encounter/);
+    assert.match(await page.locator('#cpaRiskLive').textContent(), /Current close contact At CPA close contact: DANGER/);
+
+    await page.locator('#cpaScreen button.btn-add').click();
+    await page.locator('#tgtName2').fill('Future warning target');
+    await page.locator('#tgtTime1_2').fill('0900');
+    await page.locator('#tgtBearing1_2').fill('81.4692');
+    await page.locator('#tgtRange1_2').fill('10.1119');
+    await page.locator('#tgtTime2_2').fill('0945');
+    await page.locator('#tgtBearing2_2').fill('73.3008');
+    await page.locator('#tgtRange2_2').fill('5.2202');
+
+    let combinedRiskText = await page.locator('#maneuverContent').innerText();
+    assert.match(combinedRiskText, /Current close contact: At CPA close contact/);
+    assert.match(combinedRiskText, /Future encounter: Future warning target/);
+    assert.match(combinedRiskText, /DANGER/);
+    assert.match(combinedRiskText, /WARNING/);
+    let announcement = await page.locator('#cpaRiskLive').textContent();
+    assert.match(announcement, /At CPA close contact: DANGER/);
+    assert.match(announcement, /Future warning target: WARNING/);
+
+    await page.locator('#cpaScreen button.btn-add').click();
+    await page.locator('#tgtName3').fill('Past close contact');
+    await page.locator('#tgtTime1_3').fill('0900');
+    await page.locator('#tgtBearing1_3').fill('90');
+    await page.locator('#tgtRange1_3').fill('10');
+    await page.locator('#tgtTime2_3').fill('0915');
+    await page.locator('#tgtBearing2_3').fill('270');
+    await page.locator('#tgtRange2_3').fill('0.1');
+
+    const pastRowText = await page.locator('#cpaResultsBody tr').nth(2).innerText();
+    assert.match(pastRowText, /CPA passed 0.1 min before 2nd observation/);
+    assert.match(pastRowText, /0.10 Nm/);
+    assert.match(pastRowText, /DANGER/);
+    combinedRiskText = await page.locator('#maneuverContent').innerText();
+    assert.match(combinedRiskText, /Current close contact: Past close contact/);
+    assert.match(combinedRiskText, /Future encounter: Future warning target/);
+    announcement = await page.locator('#cpaRiskLive').textContent();
+    assert.match(announcement, /Past close contact: DANGER/);
+    assert.match(announcement, /Future warning target: WARNING/);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('ETA compact layout keeps its fields and results usable across mobile and desktop widths', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      for (const width of [360, 390, 412, 430, 768, 1440]) {
+        const page = await browser.newPage({ viewport: { width, height: 915 } });
+        await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+        const currentTheme = await page.locator('html').getAttribute('data-theme');
+        if (currentTheme !== theme) await page.locator('#themeToggle').click();
+        await page.locator('.calc-card').nth(0).click();
+
+        const voyage = page.locator('#etaScreen details').nth(0);
+        const speed = page.locator('#etaScreen details').nth(1);
+        assert.equal(await voyage.getAttribute('open'), '', 'voyage details start expanded');
+        assert.equal(await speed.getAttribute('open'), '', 'speed settings start expanded');
+
+        await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+        await page.locator('#etaLocalTz').fill('0');
+        await page.locator('#etaArrivalTz').fill('10');
+        await page.locator('#etaDistance').fill('1340');
+        await page.locator('#etaMinSpeed').fill('10.5');
+        await page.locator('#etaMaxSpeed').fill('12');
+        await page.locator('#etaInterval').fill('0.5');
+
+        assert.equal(await page.locator('#etaResultsBody tr').count(), 4);
+        assert.deepEqual(
+          await page.locator('#etaScreen .eta-results-table thead th').allInnerTexts(),
+          ['Speed', 'ETA', 'Steaming time']
+        );
+
+        await voyage.locator('summary').click();
+        assert.equal(await voyage.getAttribute('open'), null, 'voyage section collapses');
+        assert.equal(await page.locator('#etaCurrentDate').inputValue(), '2026-12-24T12:30');
+        await voyage.locator('summary').click();
+        assert.equal(await voyage.getAttribute('open'), '', 'voyage section reopens without resetting values');
+
+        const metrics = await page.evaluate(() => {
+          const table = document.querySelector('#etaScreen .eta-results-table');
+          const header = table.querySelector('thead');
+          const firstRow = table.querySelector('tbody tr');
+          const rect = table.getBoundingClientRect();
+          return {
+            viewport: window.innerWidth,
+            document: document.documentElement.scrollWidth,
+            body: document.body.scrollWidth,
+            tableWidth: rect.width,
+            headerDisplay: getComputedStyle(header).display,
+            rowDisplay: firstRow ? getComputedStyle(firstRow).display : 'none',
+            cellDisplays: firstRow ? [...firstRow.cells].map(cell => getComputedStyle(cell).display) : []
+          };
+        });
+        assert.ok(metrics.document <= width && metrics.body <= width, `ETA overflows at ${width}px in ${theme}: ${JSON.stringify(metrics)}`);
+        assert.ok(metrics.tableWidth <= width, `ETA table exceeds viewport at ${width}px: ${JSON.stringify(metrics)}`);
+        assert.equal(metrics.headerDisplay, 'table-header-group');
+        if (metrics.rowDisplay !== 'none') {
+          assert.equal(metrics.rowDisplay, 'table-row');
+          assert.deepEqual(metrics.cellDisplays, ['table-cell', 'table-cell', 'table-cell']);
+        }
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('captures before-and-after ETA screenshots at the 412px mobile reference width', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the current checked-out revision');
+  assert.ok(process.env.BASELINE_URL, 'BASELINE_URL must point to the integration baseline');
+  const screenshotDir = 'test-results/eta-mobile';
+  fs.mkdirSync(screenshotDir, { recursive: true });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      for (const [stage, url] of [['before', process.env.BASELINE_URL], ['after', PREVIEW_URL]]) {
+        const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 1 });
+        await page.goto(url, { waitUntil: 'networkidle' });
+        const currentTheme = await page.locator('html').getAttribute('data-theme');
+        if (currentTheme !== theme) await page.locator('#themeToggle').click();
+        await page.locator('.calc-card').nth(0).click();
+
+        await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+        await page.locator('#etaLocalTz').fill('0');
+        await page.locator('#etaArrivalTz').fill('10');
+        await page.locator('#etaDistance').fill('1340');
+        await page.locator('#etaMinSpeed').fill('10.5');
+        await page.locator('#etaMaxSpeed').fill('12');
+        await page.locator('#etaInterval').fill('0.5');
+        assert.equal(await page.locator('#etaResultsBody tr').count(), 4);
+
+        await page.screenshot({
+          path: `${screenshotDir}/${stage}-${theme}-412x915.png`,
+          fullPage: true
+        });
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('Waypoint ETA compact layout, collapsible voyage details and shared time format work on mobile', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [360, 412, 768, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 915 } });
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+      await page.locator('.calc-card').nth(1).click();
+
+      const details = page.locator('#waypointScreen details.wp-section');
+      assert.equal(await details.getAttribute('open'), '', 'voyage details start expanded');
+      await page.locator('#wpCurrentDate').fill('2026-01-01T12:00');
+      await page.locator('#wpLocalTz').fill('0');
+      await page.locator('#wpArrivalTz').fill('0');
+      await page.locator('#waypointScreen .btn-add').click();
+      await page.locator('#wpName1').fill('Pilot Station');
+      await page.locator('#wpDist1').fill('10');
+      await page.locator('#wpSpeed1').fill('10');
+      assert.equal(await page.locator('#wpResultsBody tr').count(), 2);
+      assert.match(await page.locator('#wpResultsBody tr').first().innerText(), /13:00/);
+
+      await page.locator('#waypointScreen [data-time-format="12h"]').click();
+      assert.match(await page.locator('#wpResultsBody tr').first().innerText(), /01:00 PM/);
+      assert.equal(await page.locator('#waypointScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#etaScreen [data-time-format="12h"]').getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.evaluate(() => localStorage.getItem('helmEtaTimeFormat')), '12h');
+
+      await details.locator('summary').click();
+      assert.equal(await details.getAttribute('open'), null, 'voyage details collapse');
+      assert.equal(await page.locator('#wpCurrentDate').inputValue(), '2026-01-01T12:00');
+      await details.locator('summary').click();
+      assert.equal(await details.getAttribute('open'), '', 'voyage details reopen without resetting values');
+
+      const metrics = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth,
+        table: document.querySelector('#waypointScreen .wp-results-table').getBoundingClientRect().width
+      }));
+      assert.ok(metrics.document <= width && metrics.body <= width, `Waypoint ETA overflows at ${width}px: ${JSON.stringify(metrics)}`);
+      assert.ok(metrics.table <= width, `Waypoint results exceed ${width}px: ${JSON.stringify(metrics)}`);
+      assert.deepEqual(pageErrors, []);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});

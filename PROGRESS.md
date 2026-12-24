@@ -1,0 +1,190 @@
+# Helm.Tools — Progress
+
+**Last updated:** 2026-12-24
+**Working branch:** build/integration
+**Integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
+**PR #13 merge commit:** f3d3b4002504def965a594a84a6484e7e172f275
+**PR #13 verified code head:** efeba209011a4e26f582cc6a763f68928794fcf9
+**Final release PR:** [#14 — Helm.Tools integration to main](https://github.com/alfredpanakkal/Helm.Tools/pull/14)
+**PR #14 code head verified:** 577353806116a1b1448c4a5ccb31f99fcfecb9c7
+**Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
+**Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
+
+## Current status
+
+| Phase / gate | Status | Evidence / remaining work |
+|---|---|---|
+| 0. Baseline | Done | Read PLAN.md, PROGRESS.md, README, git history, branches and open PRs; AGENTS.md and CLAUDE.md are absent. Integration baseline run #51360107064 passed 51 regression tests. Latest PR #13 run #51419007451 passed 65 regression tests and 5 browser tests. Cloudflare Preview build succeeded for the verified head. No app build, lint or type-check scripts are configured; the static app has no production build step. |
+| 1. CPA/TCPA | Done | Strict HHMM and required-field validation; 60-minute maximum gap after midnight rollover. 2358→0004 remains valid; 0836→0830 is rejected with no result. |
+| 2. Time zones | Done | Device-derived editable local offset, blank arrival offset, quarter-hour support and explicit UTC labels. |
+| 3. ETA / Waypoint | Done | Date/input validation, incomplete-route suppression, duration rounding and 200-row ETA cap. |
+| 4. Other calculators | Done | Speed, Interpolation, Anchorage and Wind required-field/range validation. |
+| 5. Clear/Delete | Done | Confirmation before clearing, empty initial calculator fields and Undo for removed waypoints/targets. |
+| 6. Mobile usability | Partial | All visible buttons pass the 48px browser threshold using a 49px CSS minimum; Starboard is fully visible at 360px. Real-phone keypad, minus/decimal, Clear, Undo and Share checks remain owner-device tests. |
+| Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
+| Whole-codebase review follow-up | Done in code; PR #13 merged | Fixed mixed-unit critical-target prioritisation and zero-range validation. PR #13 merged into integration as f3d3b4002504def965a594a84a6484e7e172f275. Integration run #51419348526 passed 65 regression tests and 5 browser tests. |
+| Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
+| Desktop browser verification | Done (CI) | Integration run #51419348526 passed all 5 Playwright browser tests against the checked-out integration revision served locally. Responsive matrix covers seven calculators, four viewport widths and two themes. Cloudflare Preview for the merged PR head succeeded separately; preview UI was not manually inspected in a connected browser session. |
+| Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
+| Independent review | Open | An @copilot independent whole-codebase review request is posted on PR #14 (comment 8006052290); no independent review response has arrived. This assistant's review is not independent. |
+| Additional CPA review findings | Fixed in PR #13 | Mixed-unit risk ranking corrected. Zero-range target observations are now accepted as valid close-contact data; negative ranges remain rejected. Test-first regression confirmed the old behaviour failed before the fix. |
+| Phase PR reviews / merging | Done | PRs #5–#13 are merged into build/integration. PR #13 used a merge commit; no force-push or history rewrite. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. |
+| Final PR / production release | In progress | Final PR #14 is open from build/integration to main. PR-triggered run #51419933577 passed 65 regression tests and 5 browser tests; Cloudflare Workers Builds reported the PR deployment as Deployed, but its metadata states `Preview URL unavailable`; the listed direct workers.dev URL has not been manually verified. Independent review and real-device gates remain open; do not merge. main remains at 45af9d4944fdae264bdec4b612bbf4f5d966c283. |
+
+## Verified test evidence
+
+Final release PR **#14** run **#51419933577** completed successfully on integration code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7`:
+- Static/regression tests: **65 passed, 0 failed**.
+- Browser regression tests: **5 passed, 0 failed**.
+- Browser tests served the checked-out revision locally; they did not navigate to the Cloudflare Preview URL.
+- Responsive coverage: seven calculator screens × four viewport widths (360/390/768/1440px) × two themes.
+- CPA coverage includes second-observation TCPA, midnight rollover, reversed-time rejection, independent target validation, DANGER-over-WARNING prioritisation, deterministic ties, zero-range acceptance and negative-range rejection.
+- ETA coverage includes the 200-row boundary and suppression of partial output.
+
+Final PR run: https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51419933577
+
+The merged integration commit `f3d3b4002504def965a594a84a6484e7e172f275` also passed 65 regression tests and 5 browser tests:
+https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51419348526
+
+The test-first zero-range regression failed as expected before the fix (63 passed, 1 failed):
+https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51418413633
+
+Cloudflare Workers Builds deployment record for PR #14's integration code head:
+- Commit: `577353806116a1b1448c4a5ccb31f99fcfecb9c7`.
+- Preview URL: https://49ac8116-helm-tools.alfredpanakkal.workers.dev/
+- Deployment: `49ac8116-df6f-4aca-b732-0a47f51a5c50`.
+- Cloudflare bot reported deployment status: `Deployed`; deployment metadata simultaneously reported `Preview URL unavailable`. Direct URL has not been manually verified in a browser.
+
+The PR #13 phase preview also succeeded; its URLs and build are recorded in the earlier evidence. No production deployment has been performed.
+## Cloudflare Worker Preview configuration — fixed
+
+The build failure was caused by the absence of a Wrangler configuration containing the required previews block. Fixed in the PR branches and merged into build/integration:
+- Added wrangler.jsonc with name helm-tools, static assets from the repository root, and an empty previews block.
+- Added .assetsignore to allowlist only index.html, favicon.svg, share.svg and _headers.
+- Pinned Wrangler 4.177.0 as a development-only dependency; Playwright remains pinned at 1.66.1.
+- Verified Cloudflare builds now deploy branch-specific Worker Previews successfully. Preview deployments are isolated from production traffic.
+- No Cloudflare account build settings, production Worker, route, custom domain, DNS or secrets were changed.
+
+## Step A implementation
+
+Owner-approved thresholds:
+- CPA/TCPA maximum observation gap: 60 minutes after midnight rollover.
+- ETA maximum generated rows: 200.
+
+Four corrective commits:
+1. CPA/TCPA rejects a post-rollover gap over 60 minutes.
+2. ETA preflights the existing speed-stepping rule and rejects row 201 before rendering.
+3. Buttons use a 49px CSS minimum to keep the rendered box at or above 48px despite fractional-pixel rounding.
+4. The apparent-wind row stacks at <=380px and the Starboard/Port selector receives 112px.
+
+No calculation formulas were changed. The exactly-200 ETA fixture was corrected after CI showed the earlier fixture generated 201 rows under the existing maxSpeed + 0.001 loop tolerance; the calculation loop itself was not changed.
+
+## Preview Worker
+
+- Name: helm-tools-preview-step-a
+- Version: eadbddf9-f103-4b10-836d-6760057a0a18
+- URL: https://eadbddf9-helm-tools-preview-step-a.alfredpanakkal.workers.dev/
+- Pinned application source: 653a87295a3c58863859ca7db191aeb1b10d26fb
+- No custom domain, DNS record, production route or production Worker setting was changed.
+- The temporary proxy overrides the restrictive raw.githubusercontent.com CSP with a preview-specific policy and sets X-Robots-Tag: noindex, nofollow.
+- Remove this Worker after owner device checks and release verification.
+
+## Cloudflare Preview deployment
+
+Cloudflare Workers Builds reported the final PR #14 integration code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7` as `Deployed`. Its deployment metadata reported `Preview URL unavailable`; a direct workers.dev URL was listed but not manually verified:
+https://49ac8116-helm-tools.alfredpanakkal.workers.dev/
+
+Deployment ID: `49ac8116-df6f-4aca-b732-0a47f51a5c50`. Cloudflare reported `Deployed`. The CI browser suite separately tested the exact checked-out revision through a local HTTP server. No Cloudflare account build settings, production Worker, route, custom domain, DNS or secrets were changed.
+
+## Remaining release gates
+
+1. Keep final PR #14 open; do not merge it yet.
+2. Obtain an independent fresh-context code/security review from a reviewer who did not author the changes. The @copilot request on PR #14 (comment 8006052290) has not received a response; this assistant's review is not independent. No dedicated `/code-review` or `/security-review` tool is available in this session.
+3. Owner tests on a real phone: HHMM numeric keypad, signed/decimal timezone entry, Clear, Undo and Share; iPhone Safari if available.
+4. Review the complete PR #14, fix all Critical/Major findings and add regression tests; repeat verification.
+5. Confirm the production rollback baseline before release: deployment `aee4573a-958a-4457-9ea5-133a40d5e156`, Worker version `91ff71af-e4e0-4b05-897e-10b337878058` (last observed 2026-12-17 06:53:03 UTC). Recheck immediately before any release.
+6. Only after independent review and device gates pass, merge PR #14, verify production deployment/logs and exercise the main live user flows.
+7. Remove the temporary preview Worker after verification.
+
+**Release stop:** Do not merge PR #14 to main or deploy while independent review and real-device gates remain open. Production has not been changed.
+
+Documentation whitespace is checked by the PR CI workflow.
+
+
+## 2026-12-24 release-gate recheck
+
+- PR #14 remains open and unmerged; latest GitHub API state: mergeable, clean. Current head at recheck: `047a66c44ce11c2da5cedb78edaba4406da41dbd`.
+- PR-triggered run #51420388434 completed successfully: 65 regression tests and 5 browser tests passed. This was a docs-only head update relative to the previously verified application code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7`.
+- Cloudflare's PR bot reported the preview deployment as Deployed but also reported `Preview URL unavailable`. A direct workers.dev URL was listed; it has not been manually validated in a browser. Do not describe this as a manually verified preview.
+- Re-read the production Worker deployment list through the Cloudflare API. The current 100% production deployment remains `aee4573a-958a-4457-9ea5-133a40d5e156`, Worker version `91ff71af-e4e0-4b05-897e-10b337878058`, created `2026-12-17T06:53:03Z`. Production is unchanged at this recheck.
+- The @copilot issue comment (8006052290) still has no review response. A GitHub API reviewer request using the `copilot` login did not add a requested reviewer; `requested_reviewers` remains empty. No independent review has been completed.
+- No browser extension context or attached Android/ADB device is available. Real-device verification remains unperformed.
+- **Decision:** keep PR #14 open. Do not merge or deploy. Remaining stop conditions are independent fresh-context review and owner real-device testing.
+
+
+### CI confirmation for the 2026-12-24 documentation recheck
+
+The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72eb` passed both triggers:
+- PR run #51421537559: 65 regression tests passed; 5 browser tests passed.
+- Push run #51421523364: 65 regression tests passed; 5 browser tests passed.
+- Both runs used the current integration application source, unchanged from verified code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7`.
+- The PR remains unmerged. Independent review and owner real-device verification remain outstanding.
+
+
+## Helm ETA mobile compact view — 2026-12-24
+
+**Implementation branch:** `phase/9-eta-mobile-compact`
+**Base:** `build/integration` at `28f452621caa7a425d32e9ae47e4374cffe9d8ca`
+**Plan:** `ETA_MOBILE_COMPACT_PLAN.md`
+
+| Phase | Status | Notes |
+|---|---|---|
+| 0. Baseline inspection | Done | Read README, PLAN.md, PROGRESS.md and the current ETA markup, CSS and calculation function. No AGENTS.md or CLAUDE.md exists. Existing app is static `index.html`; no application build, lint or TypeScript scripts are configured. Integration baseline: 65 regression tests and 5 Playwright tests passed on the recorded PR #14 head. |
+| 1. Compact input layout | Done | Reordered voyage fields into a two-column grid, current date/time full-width, timezone pair and speed min/max pair; interval full-width. Existing input IDs and handlers retained. |
+| 2. Compact results | Done | Scoped ETA table restores a visible shared header and compact three-column rows on mobile. Existing row generation and formatting retained. |
+| 3. Collapsible sections | Done | Native Voyage details and Speed settings sections; both expanded by default. No state is moved or recreated. |
+| 4. Header/navigation | Done | Minor mobile header and bottom-navigation vertical padding reduction; existing fixed positioning and safe-area handling retained. |
+| 5. Responsive QA | Done (CI) | Playwright checked all seven calculator screens at 360, 390, 412, 430, 768 and 1440px in Light and Bridge Dark. ETA-specific checks confirmed the table header/row layout, no horizontal overflow and collapse/reopen input retention. |
+| 6. Regression | Done (CI) | 69 regression tests and 7 Playwright tests passed. `calculateETA()` was compared with the base source and is byte-for-byte identical (4,419 characters). Existing ETA date, timezone and 200-row tests remain passing. |
+| 7. Documentation | Done | Added `ETA_MOBILE_COMPACT_PLAN.md`; updated this progress record. Before/after screenshots at 412×915 in Light and Bridge Dark were captured and uploaded as the `eta-mobile-before-after` CI artifact. |
+
+### Baseline and constraints
+
+- Source baseline: `index.html` at `28f452621caa7a425d32e9ae47e4374cffe9d8ca`.
+- Calculation function `calculateETA()`, timezone helpers, input event listeners, current-time initialisation and shared state/persistence were not targeted for modification.
+- Existing ETA result rows continue to use the same date string, UTC offset, rounded duration and 200-row preflight cap.
+- The success percentages in the supplied plan are targets only; no measured before/after height claim is made.
+- Existing PR #14 remains open and unmerged pending its independent review and owner real-device gates. This UI work is isolated on a new phase branch and must not be deployed to production.
+
+
+### Final verification — 2026-12-24
+
+- Final tested head: `8223dcbbca14bcee85f66c93e711e1dba6ce2ef9`.
+- CI run: [#51532368182](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51532368182) — **69 regression tests passed; 7 Playwright tests passed**.
+- Viewport matrix: 360×800, 390×844, 412×915, 430×932, 768×1024 and 1440×900, in Light and Bridge Dark. Existing all-calculator browser test covers the six widths; ETA-specific test exercises the six widths and both themes.
+- Screenshot artifact: `eta-mobile-before-after`, containing before/after 412×915 screenshots for Light and Bridge Dark. Available from the CI run's Artifacts section.
+- Direct source comparison: `calculateETA()` is byte-for-byte unchanged from the base commit (4,419 characters). Calculation, timezone, date formatting and state/persistence code were not changed.
+- Browser tests caught a 46px ETA refresh button on the first run. The button was corrected to 48px and the final full run passed.
+- No application build, lint or TypeScript commands exist in this static single-file project; no such checks are claimed.
+- No actual Samsung S23 Ultra hardware session was available. CI viewport emulation passed; touch feel and native date/time picker behaviour still require owner device confirmation.
+- The 35–45% input and 40–50% result height reductions remain design targets, not measured claims.
+- PR [#15 — Compact ETA calculator mobile layout](https://github.com/alfredpanakkal/Helm.Tools/pull/15) remains open against `build/integration`. No merge or production deployment has occurred.
+- Existing release PR #14 remains open and unmerged pending its separate independent review and owner real-device release gates.
+
+
+## Waypoint ETA mobile compact layout — 2026-12-24
+
+**Implementation branch:** `phase/11-waypoint-eta-mobile-compact`
+**Plan:** [WAYPOINT_ETA_MOBILE_COMPACT_PLAN.md](WAYPOINT_ETA_MOBILE_COMPACT_PLAN.md)
+
+| Phase | Status | Notes |
+|---|---|---|
+| 0. Baseline inspection | Done | Reused the compact ETA conventions from PR #15; inspected Waypoint ETA markup, generated route legs, result rendering and existing calculations. |
+| 1. Voyage inputs | Done | Added collapsible Voyage details, compact two-column layout, full-width date/time and paired timezone inputs. Added the shared 24H/12H preference control. |
+| 2. Route legs | Done | Compact scoped leg cards, paired distance/speed fields, reduced input spacing and compact name/header row. |
+| 3. Results | Done | Compact mobile result cards with two-column fields, full-width ETA and a distinct total row. |
+| 4. Regression coverage | Done (written) | Added static layout tests and a Playwright test for responsive width, collapse/restore, time-format synchronisation and output formatting. |
+| 5. CI verification | Pending | Latest branch changes require a fresh CI run. |
+| 6. Review / merge | Pending | No merge or production deployment performed. |
+
+**Calculation invariant:** No intended changes to waypoint distance/speed validation, UTC offset conversion, leg accumulation, steaming-duration rounding or total-distance calculations. The only calculation-function change is the displayed hour string and AM/PM suffix.
