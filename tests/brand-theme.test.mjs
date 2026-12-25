@@ -61,6 +61,11 @@ test('theme controller persists explicit choices and follows OS changes only in 
   assert.match(html, /button\.setAttribute\('aria-pressed', String\(selected\)\)/);
 });
 
+test('dark homepage defaults do not override the explicit light theme palette', () => {
+  assert.match(style, /:root:not\\(\\[data-theme="light"\\]\\)\\s*\\{[^}]*color-scheme:dark/s);
+  assert.match(style, /\\[data-theme="light"\\]\\s*\\{[^}]*color-scheme:\\s*light/s);
+});
+
 test('About view exposes the shared theme preference controls', () => {
   assert.match(html, /id="aboutBtn"[^>]*onclick="showAbout\(\)"/);
   assert.match(html, /id="themeToggle"[^>]*class="theme-toggle-btn"/);
