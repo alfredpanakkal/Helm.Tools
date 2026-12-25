@@ -444,4 +444,3 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **Production impact:** application source change is limited to homepage icon markup and icon CSS. No formulas, calculator behaviour, storage, Worker configuration, domains, routes or secrets were changed by the feature PR.
 - **License:** Tabler Icons MIT notice is included in `THIRD_PARTY_NOTICES.md`.
 - **Documentation follow-up:** `AGENTS.md`, `CLAUDE.md` and `DESIGN.md` added to document repository-specific engineering and visual conventions.
-
