@@ -181,3 +181,21 @@ R-003 remains open: the original author-context review is not an independent fre
 - Final PR #20 run [#51626445640](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626445640) also passed 78 regression tests and 10 Playwright tests.
 - Cloudflare reported the final integration preview as Deployed: https://3da411fa-helm-tools.alfredpanakkal.workers.dev/. Direct manual browser access remains unavailable; no manual preview test is claimed.
 - No application code or production configuration changed in this CI-only correction.
+
+
+## 2026-12-25 — Tabler calculator icon review
+
+No functional or calculation findings were identified in the icon-only change.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Seven requested calculator-to-icon mappings | Pass | PR #28 diff replaces each of the seven calculator badge SVGs with its requested Tabler icon. |
+| Icon size and stroke | Pass | Explicit 22 × 22 px dimensions and 1.75 stroke width are present in SVG markup and shared CSS. |
+| Light/Dark compatibility | Pass by implementation | SVG strokes use `currentColor`; badge color and background continue to come from existing theme-aware CSS variables/styles. |
+| Runtime dependencies | Pass | Inline SVGs used; `package.json` unchanged and no React icon package introduced. |
+| Scope isolation | Pass | PR #28 changed only `index.html`; calculator formulas and application state were not changed. |
+| Automated verification | Pass | [GitHub Actions #51752083363](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51752083363): static checks, browser regression checks and Cloudflare Workers preview build succeeded. |
+
+**Disposition:** PR [#28](https://github.com/alfredpanakkal/Helm.Tools/pull/28) merged as `82a4493acd516dbce197366c5fb7788e9e27443c`.
+
+**Verification boundary:** CI confirms the automated browser suite passed. This record does not claim a separate manual visual inspection on a physical mobile device.
