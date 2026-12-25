@@ -1430,7 +1430,7 @@
         }
 
         /* Ports-inspired visual system for the homepage and About screen. */
-        :root { --bg-main:#0d1210; --bg-card:#151c18; --bg-card-hover:#1b2721; --text-main:#e7ebe7; --text-muted:#929b94; --text-bright:#f3f6f2; --accent-color:#2f6b4f; --accent-light:#a6cabb; --accent-dark:#2f6b4f; --border-color:#27312b; --input-border:#47564c; --input-bg:#171f1a; --header-bg:#0d1210; --header-text:#f3f6f2; --table-header-bg:#1b241e; color-scheme:dark; }
+        :root:not([data-theme="light"]) { --bg-main:#0d1210; --bg-card:#151c18; --bg-card-hover:#1b2721; --text-main:#e7ebe7; --text-muted:#929b94; --text-bright:#f3f6f2; --accent-color:#2f6b4f; --accent-light:#a6cabb; --accent-dark:#2f6b4f; --border-color:#27312b; --input-border:#47564c; --input-bg:#171f1a; --header-bg:#0d1210; --header-text:#f3f6f2; --table-header-bg:#1b241e; color-scheme:dark; }
         .home-screen { position:relative; padding:34px 28px 30px; background-image:linear-gradient(rgba(145,165,150,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(145,165,150,.045) 1px,transparent 1px); background-size:82px 82px; background-position:center 0; }
         .home-intro { margin:8px 0 30px; max-width:760px; }
         .home-title { font-size:clamp(30px,4.5vw,44px); line-height:1.12; letter-spacing:-.045em; font-weight:720; }
