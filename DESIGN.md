@@ -43,3 +43,11 @@ Icon presentation rules:
 - Keep touch targets at least 48 px where the existing interaction contract requires it.
 - Test narrow mobile layouts as well as tablet and desktop widths when changing shared components.
 - Do not use icon shape or color as the only means of identifying a calculator; retain its visible name.
+
+
+## Header action icons
+
+- The header About action uses an inline Tabler `info-circle` icon; the theme action uses a Tabler-style sun/moon icon that indicates the available switch.
+- Keep both actions icon-only, in 44 × 44 px targets. Do not add visible text labels or descriptions; retain accessible `aria-label` and tooltip text.
+- Theme icon artwork uses a 24 × 24 viewBox, 22 × 22 CSS pixels, 1.75 stroke and `currentColor`. The moon appears in light mode (switch to dark); the sun appears in dark mode (switch to light).
+- Preserve the existing system-preference initialization and explicit theme toggle behaviour.
