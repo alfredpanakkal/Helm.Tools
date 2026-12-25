@@ -17,7 +17,10 @@ function runThemeBootstrap(storedPreference, systemIsDark) {
   const script = html.match(/<script>\s*\/\/ Apply the saved choice[\s\S]*?<\/script>/)?.[0];
   assert.ok(script, 'early theme bootstrap script exists');
   const attributes = {};
-  const meta = { content: '' };
+  const meta = {
+    content: '',
+    setAttribute(name, value) { this[name] = value; },
+  };
   const context = {
     localStorage: {
       getItem: () => storedPreference,
