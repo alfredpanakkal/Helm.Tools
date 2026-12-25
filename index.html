@@ -768,20 +768,21 @@
         .header-actions { display: flex; align-items: center; gap: 8px; }
 
         .about-btn, .theme-toggle-btn {
+            display: grid;
+            place-items: center;
+            flex: 0 0 44px;
             width: 44px; min-width: 44px; height: 44px; min-height: 44px;
             padding: 0;
             border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border-radius: 8px;
             background: transparent;
             color: var(--text-main);
             box-shadow: none;
-            font-size: 14px;
-            font-weight: 550;
-            text-transform: none;
-            letter-spacing: 0;
+            line-height: 0;
         }
         .about-btn:hover, .theme-toggle-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-color); color: var(--accent-light); }
-        .about-btn svg, .theme-toggle-btn svg { width: 22px; height: 22px; display: block; }
+        .about-btn svg, .theme-toggle-btn svg { display: block; flex: none; width: 22px; height: 22px; margin: 0; }
+        #themeIcon { display: grid; place-items: center; width: 22px; height: 22px; }
         .back-btn { min-width: 44px; min-height: 44px; padding: 8px; }
         .icon svg { width: 17px; height: 17px; }
 
