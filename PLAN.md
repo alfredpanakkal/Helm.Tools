@@ -61,3 +61,18 @@ PR #12 is the Step A branch stacked on phase 6. After PR #11 is merged into buil
 - Stop release if any wrong or misleading navigation result is open.
 - Ask before deleting data or user files, force-pushing or rewriting history, applying production database/security changes, spending money, or changing hosting, domain or environment settings.
 - If a required external reviewer or real device is unavailable, record that limitation and do not claim the check passed.
+
+
+## Follow-up — Tabler calculator icon refresh (2026-12-25)
+
+**Status: Implemented, CI-verified and merged.**
+
+- PR [#28 — Upgrade calculator badges to Tabler icons](https://github.com/alfredpanakkal/Helm.Tools/pull/28) merged to `main`.
+- Merge commit: `82a4493acd516dbce197366c5fb7788e9e27443c`.
+- Replaced the seven homepage calculator glyphs with the corresponding Tabler outline icons: ETA `clock-hour-4`, Waypoint ETA `route-2`, Speed `gauge`, Interpolation `chart-dots`, Anchorage `anchor`, Wind `wind`, and CPA/TCPA `radar-2`.
+- Inline SVGs are intentional: the product is static HTML/Vanilla JavaScript, and no React or runtime icon package is required.
+- Icon artwork is 22 × 22 px, stroke width 1.75, using `currentColor`; the existing 40 × 40 px badge and theme-aware badge colors are retained.
+- Verification: GitHub Actions run [#51752083363](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51752083363) passed static repository checks and browser regression checks. Cloudflare Workers preview build also succeeded.
+- Licensing: Tabler Icons are MIT-licensed. The applicable copyright and MIT permission notice are recorded in `THIRD_PARTY_NOTICES.md`.
+
+This is a visual-only change. Calculator formulas, state, persistence, navigation and production configuration were not modified.
