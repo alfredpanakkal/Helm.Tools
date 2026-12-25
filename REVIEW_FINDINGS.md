@@ -212,3 +212,15 @@ No functional or calculation findings were identified in the icon-only change.
 | Scope | No calculator formulas or calculation state changed. |
 
 **Verification boundary:** Automated CI is required before merge; this entry records implementation intent, not a claim of manual device testing.
+
+
+### Header icon centering
+
+| Check | Result |
+|---|---|
+| Horizontal and vertical alignment | Explicit CSS grid centering on both icon buttons. |
+| Icon box | Fixed 22 × 22 px SVG and theme wrapper, non-shrinking and zero margin. |
+| Button geometry | Fixed 44 × 44 px square with consistent 8 px radius. |
+| Behaviour | Hover/focus styling, accessible names and theme toggle logic retained. |
+
+**Verification boundary:** Pending CI for this exact commit; no manual device verification claimed.
