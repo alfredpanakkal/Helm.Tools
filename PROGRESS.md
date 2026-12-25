@@ -444,3 +444,12 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **Production impact:** application source change is limited to homepage icon markup and icon CSS. No formulas, calculator behaviour, storage, Worker configuration, domains, routes or secrets were changed by the feature PR.
 - **License:** Tabler Icons MIT notice is included in `THIRD_PARTY_NOTICES.md`.
 - **Documentation follow-up:** `AGENTS.md`, `CLAUDE.md` and `DESIGN.md` added to document repository-specific engineering and visual conventions.
+
+
+## Header action icon refinement
+
+- **Status:** Implemented on the documentation follow-up branch for verification.
+- **About:** Replaced the visible header text with an inline info-circle icon; retained an accessible name and title.
+- **Theme:** Removed the visible theme text and changed the control to a sun/moon icon-only toggle. Moon indicates switching to dark; sun indicates switching to light.
+- **Interaction/accessibility:** Preserved the existing system-theme detection, saved preference, theme switching, 44 × 44 px touch targets and accessible labels.
+- **Scope:** Header markup, related icon sizing and theme icon rendering only; calculator logic and About screen theme choices remain unchanged.
