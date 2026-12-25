@@ -51,3 +51,10 @@ Icon presentation rules:
 - Keep both actions icon-only, in 44 × 44 px targets. Do not add visible text labels or descriptions; retain accessible `aria-label` and tooltip text.
 - Theme icon artwork uses a 24 × 24 viewBox, 22 × 22 CSS pixels, 1.75 stroke and `currentColor`. The moon appears in light mode (switch to dark); the sun appears in dark mode (switch to light).
 - Preserve the existing system-preference initialization and explicit theme toggle behaviour.
+
+
+### Header icon alignment
+
+- Center header action glyphs on both axes with a 44 × 44 px fixed square button, grid centering and a 22 × 22 px icon box.
+- Keep the SVG as a non-shrinking block with zero margins; center the theme icon wrapper independently so inherited button styles cannot shift either glyph.
+- Use consistent 8 px corner radius and preserve the existing hover, focus, accessible-name and theme behavior.
