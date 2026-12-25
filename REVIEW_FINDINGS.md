@@ -199,3 +199,16 @@ No functional or calculation findings were identified in the icon-only change.
 **Disposition:** PR [#28](https://github.com/alfredpanakkal/Helm.Tools/pull/28) merged as `82a4493acd516dbce197366c5fb7788e9e27443c`.
 
 **Verification boundary:** CI confirms the automated browser suite passed. This record does not claim a separate manual visual inspection on a physical mobile device.
+
+
+## Header action icon refinement
+
+| Check | Result |
+|---|---|
+| About action | Inline info-circle icon replaces visible text; accessible label/title retained. |
+| Theme action | Icon-only sun/moon toggle; visible text removed and icon communicates the available theme switch. |
+| Touch target | Both header actions retain 44 × 44 px targets. |
+| Theme behaviour | Existing system preference, saved preference and light/dark switching logic preserved. |
+| Scope | No calculator formulas or calculation state changed. |
+
+**Verification boundary:** Automated CI is required before merge; this entry records implementation intent, not a claim of manual device testing.
