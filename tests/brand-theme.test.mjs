@@ -62,8 +62,8 @@ test('theme controller persists explicit choices and follows OS changes only in 
 });
 
 test('dark homepage defaults do not override the explicit light theme palette', () => {
-  assert.match(style, /:root:not\\(\\[data-theme="light"\\]\\)\\s*\\{[^}]*color-scheme:dark/s);
-  assert.match(style, /\\[data-theme="light"\\]\\s*\\{[^}]*color-scheme:\\s*light/s);
+  assert.match(style, /:root:not\(\[data-theme="light"\]\)\s*\{[^}]*color-scheme:dark/s);
+  assert.match(style, /\[data-theme="light"\]\s*\{[^}]*color-scheme:\s*light/s);
 });
 
 test('About view exposes the shared theme preference controls', () => {
