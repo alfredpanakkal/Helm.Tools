@@ -76,3 +76,11 @@ PR #12 is the Step A branch stacked on phase 6. After PR #11 is merged into buil
 - Licensing: Tabler Icons are MIT-licensed. The applicable copyright and MIT permission notice are recorded in `THIRD_PARTY_NOTICES.md`.
 
 This is a visual-only change. Calculator formulas, state, persistence, navigation and production configuration were not modified.
+
+
+### Header action icon refinement
+
+- The header About control is now an icon-only info-circle action; the theme control is an icon-only sun/moon toggle.
+- Visible text labels were removed from these two header controls while accessible names and 44 × 44 px touch targets remain.
+- The theme glyph indicates the destination theme (moon in light mode, sun in dark mode). Existing system preference and theme persistence logic is unchanged.
+- Verification is recorded in the follow-up progress and review entries.
