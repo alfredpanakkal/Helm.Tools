@@ -453,3 +453,11 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **Theme:** Removed the visible theme text and changed the control to a sun/moon icon-only toggle. Moon indicates switching to dark; sun indicates switching to light.
 - **Interaction/accessibility:** Preserved the existing system-theme detection, saved preference, theme switching, 44 × 44 px touch targets and accessible labels.
 - **Scope:** Header markup, related icon sizing and theme icon rendering only; calculator logic and About screen theme choices remain unchanged.
+
+
+### Header icon alignment refinement
+
+- **Status:** Applied on the documentation follow-up branch for CI verification.
+- Both About and theme controls now use explicit two-axis grid centering inside fixed 44 × 44 px square buttons.
+- SVGs are fixed 22 × 22 px non-shrinking blocks; the theme icon wrapper is also explicitly centered. Button line-height and padding are normalized to prevent baseline or inherited-style offsets.
+- Standardized the button corner radius to 8 px. No interaction, theme state or calculator logic changed.
