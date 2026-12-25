@@ -181,3 +181,46 @@ R-003 remains open: the original author-context review is not an independent fre
 - Final PR #20 run [#51626445640](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51626445640) also passed 78 regression tests and 10 Playwright tests.
 - Cloudflare reported the final integration preview as Deployed: https://3da411fa-helm-tools.alfredpanakkal.workers.dev/. Direct manual browser access remains unavailable; no manual preview test is claimed.
 - No application code or production configuration changed in this CI-only correction.
+
+
+## 2026-12-25 — Tabler calculator icon review
+
+No functional or calculation findings were identified in the icon-only change.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Seven requested calculator-to-icon mappings | Pass | PR #28 diff replaces each of the seven calculator badge SVGs with its requested Tabler icon. |
+| Icon size and stroke | Pass | Explicit 22 × 22 px dimensions and 1.75 stroke width are present in SVG markup and shared CSS. |
+| Light/Dark compatibility | Pass by implementation | SVG strokes use `currentColor`; badge color and background continue to come from existing theme-aware CSS variables/styles. |
+| Runtime dependencies | Pass | Inline SVGs used; `package.json` unchanged and no React icon package introduced. |
+| Scope isolation | Pass | PR #28 changed only `index.html`; calculator formulas and application state were not changed. |
+| Automated verification | Pass | [GitHub Actions #51752083363](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51752083363): static checks, browser regression checks and Cloudflare Workers preview build succeeded. |
+
+**Disposition:** PR [#28](https://github.com/alfredpanakkal/Helm.Tools/pull/28) merged as `82a4493acd516dbce197366c5fb7788e9e27443c`.
+
+**Verification boundary:** CI confirms the automated browser suite passed. This record does not claim a separate manual visual inspection on a physical mobile device.
+
+
+## Header action icon refinement
+
+| Check | Result |
+|---|---|
+| About action | Inline info-circle icon replaces visible text; accessible label/title retained. |
+| Theme action | Icon-only sun/moon toggle; visible text removed and icon communicates the available theme switch. |
+| Touch target | Both header actions retain 44 × 44 px targets. |
+| Theme behaviour | Existing system preference, saved preference and light/dark switching logic preserved. |
+| Scope | No calculator formulas or calculation state changed. |
+
+**Verification boundary:** Automated CI is required before merge; this entry records implementation intent, not a claim of manual device testing.
+
+
+### Header icon centering
+
+| Check | Result |
+|---|---|
+| Horizontal and vertical alignment | Explicit CSS grid centering on both icon buttons. |
+| Icon box | Fixed 22 × 22 px SVG and theme wrapper, non-shrinking and zero margin. |
+| Button geometry | Fixed 44 × 44 px square with consistent 8 px radius. |
+| Behaviour | Hover/focus styling, accessible names and theme toggle logic retained. |
+
+**Verification boundary:** Pending CI for this exact commit; no manual device verification claimed.

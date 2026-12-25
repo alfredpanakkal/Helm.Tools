@@ -428,3 +428,36 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Final diff review | Done | Five changed files only: homepage, two regression tests, plan and progress log. All seven calculator function blocks are unchanged from `main`; no package, backend, Worker or production configuration changes. |
 
 **Cloudflare preview:** [Open preview](https://ab85fb80-helm-tools.alfredpanakkal.workers.dev) — deployed for the homepage implementation commit.\n\n**Release:** PR [#24](https://github.com/alfredpanakkal/Helm.Tools/pull/24) was squash-merged into `main` as `a821771ef4cf94b3fcf5c7027532c6aa1d84bd21` after both CI jobs passed. The preview is isolated; production Worker configuration was not changed by this PR.
+
+
+## 2026-12-25 — Tabler calculator icon refresh
+
+- **PR:** [#28 — Upgrade calculator badges to Tabler icons](https://github.com/alfredpanakkal/Helm.Tools/pull/28).
+- **Status:** Merged to `main`.
+- **Merge commit:** `82a4493acd516dbce197366c5fb7788e9e27443c`.
+- **Implementation commit:** `cab4011c1e1f966827caf3232c9eae2c16149680`.
+- **Files changed by implementation:** `index.html` only.
+- **Icon mapping:** ETA `clock-hour-4`; Waypoint ETA `route-2`; Speed `gauge`; Interpolation `chart-dots`; Anchorage `anchor`; Wind `wind`; CPA/TCPA `radar-2`.
+- **Visual contract:** 22 × 22 px icon, 1.75 stroke, currentColor; existing 40 × 40 px badge preserved. Theme-aware colors inherit from the existing badge CSS.
+- **Implementation choice:** inline SVG, not `@tabler/icons-react`; this repository remains a static HTML/Vanilla JavaScript application with no runtime package installation.
+- **CI:** [run #51752083363](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51752083363) completed successfully. Static repository checks, browser regression checks and the Cloudflare Workers preview build all passed.
+- **Production impact:** application source change is limited to homepage icon markup and icon CSS. No formulas, calculator behaviour, storage, Worker configuration, domains, routes or secrets were changed by the feature PR.
+- **License:** Tabler Icons MIT notice is included in `THIRD_PARTY_NOTICES.md`.
+- **Documentation follow-up:** `AGENTS.md`, `CLAUDE.md` and `DESIGN.md` added to document repository-specific engineering and visual conventions.
+
+
+## Header action icon refinement
+
+- **Status:** Implemented on the documentation follow-up branch for verification.
+- **About:** Replaced the visible header text with an inline info-circle icon; retained an accessible name and title.
+- **Theme:** Removed the visible theme text and changed the control to a sun/moon icon-only toggle. Moon indicates switching to dark; sun indicates switching to light.
+- **Interaction/accessibility:** Preserved the existing system-theme detection, saved preference, theme switching, 44 × 44 px touch targets and accessible labels.
+- **Scope:** Header markup, related icon sizing and theme icon rendering only; calculator logic and About screen theme choices remain unchanged.
+
+
+### Header icon alignment refinement
+
+- **Status:** Applied on the documentation follow-up branch for CI verification.
+- Both About and theme controls now use explicit two-axis grid centering inside fixed 44 × 44 px square buttons.
+- SVGs are fixed 22 × 22 px non-shrinking blocks; the theme icon wrapper is also explicitly centered. Button line-height and padding are normalized to prevent baseline or inherited-style offsets.
+- Standardized the button corner radius to 8 px. No interaction, theme state or calculator logic changed.

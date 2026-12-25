@@ -768,20 +768,22 @@
         .header-actions { display: flex; align-items: center; gap: 8px; }
 
         .about-btn, .theme-toggle-btn {
-            min-width: 44px; min-height: 44px;
-            padding: 8px 12px;
+            box-sizing: border-box;
+            display: grid;
+            place-items: center;
+            flex: 0 0 44px;
+            width: 44px; min-width: 44px; height: 44px; min-height: 44px;
+            padding: 0;
             border: 1px solid var(--border-color);
-            border-radius: 6px;
+            border-radius: 8px;
             background: transparent;
             color: var(--text-main);
             box-shadow: none;
-            font-size: 14px;
-            font-weight: 550;
-            text-transform: none;
-            letter-spacing: 0;
+            line-height: 0;
         }
         .about-btn:hover, .theme-toggle-btn:hover { background: var(--bg-card-hover); border-color: var(--accent-color); color: var(--accent-light); }
-        .theme-toggle-btn svg { width: 16px; height: 16px; }
+        .about-btn svg, .theme-toggle-btn svg { display: block; flex: none; width: 22px; height: 22px; margin: 0; }
+        #themeIcon { display: grid; place-items: center; width: 22px; height: 22px; }
         .back-btn { min-width: 44px; min-height: 44px; padding: 8px; }
         .icon svg { width: 17px; height: 17px; }
 
@@ -1051,7 +1053,6 @@
             .app-container.has-bottom-nav { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
             .header { min-height: 58px; padding: 7px max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
             .header-actions { gap: 6px; }
-            .about-btn, .theme-toggle-btn { min-height: 44px; padding: 7px 10px; }
             .home-screen { padding: 20px 12px 24px; }
             .home-intro { margin-bottom: 16px; }
             .home-title { font-size: 20px; }
@@ -1079,7 +1080,6 @@
             .home-screen { padding-left: 10px; padding-right: 10px; }
             .header { padding-left: 10px; padding-right: 10px; }
             .header-title { gap: 7px; }
-            .about-btn, .theme-toggle-btn { min-width: 40px; padding-left: 8px; padding-right: 8px; }
             .calc-card { grid-template-columns: 30px minmax(0, 1fr) 8px; column-gap: 9px; }
             .calc-screen { padding-left: 10px; padding-right: 10px; }
             .card { padding: 13px; }
@@ -1448,7 +1448,7 @@
         .header { min-height:72px; padding:12px 28px; border-bottom:1px solid var(--border-color); }
         .brand-mark { width:38px; height:28px; flex-basis:38px; }
         .brand-mark svg { width:38px; height:28px; }
-        .about-btn,.theme-toggle-btn { border-radius:10px; min-height:48px; padding:9px 15px; }
+        .about-btn,.theme-toggle-btn { border-radius:8px; }
         .about-screen { padding:28px; }
         .about-screen .screen-heading { margin-bottom:26px; }
         .about-section { max-width:760px; margin:0 0 28px; }
@@ -1522,10 +1522,11 @@
             <span class="brand-copy"><span id="headerTitle">Helm Tools</span></span>
         </div>
         <div class="header-actions">
-            <button class="about-btn" id="aboutBtn" type="button" onclick="showAbout()">About</button>
-            <button id="themeToggle" class="theme-toggle-btn" type="button" aria-label="Change appearance">
-                <span id="themeIcon"><span class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span></span>
-                <span id="themeText">Light</span>
+            <button class="about-btn" id="aboutBtn" type="button" onclick="showAbout()" aria-label="About Helm Tools" title="About">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+            </button>
+            <button id="themeToggle" class="theme-toggle-btn" type="button" aria-label="Switch theme" title="Switch theme">
+                <span id="themeIcon" aria-hidden="true"></span>
             </button>
         </div>
     </div>
@@ -2329,7 +2330,6 @@
     // ============================================
     const themeToggleBtn = document.getElementById('themeToggle');
     const themeIcon = document.getElementById('themeIcon');
-    const themeText = document.getElementById('themeText');
 
     const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
     let savedTheme = 'system';
@@ -2375,11 +2375,9 @@
         document.getElementById('themeColor')?.setAttribute('content', theme === 'dark' ? '#0d1210' : '#fafaf7');
         themeToggleBtn.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
         if (theme === 'dark') {
-            themeIcon.innerHTML = '<span class="icon icon-sm"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 0 1 11.2 3 9 9 0 1 0 21 12.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>';
-            themeText.textContent = 'Dark';
+            themeIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></svg>';
         } else {
-            themeIcon.innerHTML = '<span class="icon icon-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>';
-            themeText.textContent = 'Light';
+            themeIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>';
         }
     }
 
