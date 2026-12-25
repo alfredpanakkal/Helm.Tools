@@ -48,11 +48,19 @@ Production is served by the Cloudflare Worker helm-tools on tools.helmology.com 
     ├── package.json               # Pinned dev-only Playwright and Wrangler dependencies
     ├── browser-tests/             # Preview browser regression tests
     ├── tests/                     # Node built-in regression tests
+    ├── AGENTS.md                  # Repository-wide coding and review instructions
+    ├── CLAUDE.md                  # Claude Code entry point to AGENTS.md
+    ├── DESIGN.md                  # UI, theme and icon conventions
+    ├── THIRD_PARTY_NOTICES.md     # Third-party license notices
     ├── PLAN.md                    # Approved implementation/release plan
     ├── BASELINE.md                # Original repository baseline
     ├── PROGRESS.md                # Phase status and evidence
     ├── REVIEW_FINDINGS.md         # Review findings and fixes
     └── .github/workflows/ci.yml   # Regression and preview browser checks
+
+## Icons and licensing
+
+The seven homepage calculator badges use inline Tabler outline SVGs. Icon names and sizing conventions are documented in [DESIGN.md](DESIGN.md); the upstream MIT notice is preserved in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). No icon package is required at runtime.
 
 ## Design and behaviour
 
