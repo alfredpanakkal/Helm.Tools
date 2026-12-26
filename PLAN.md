@@ -112,4 +112,3 @@ The follow-up must preserve calculation behaviour, IDs, event handlers, timezone
 - Post-merge CI [#51976899701](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51976899701) passed static repository checks and Node regression tests. Its separate browser regression job was skipped on the push event; the final PR CI [#51954487728](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954487728) passed the local and deployed-preview Playwright suites.
 - The five ETA polish implementation phases are closed. No further merge is required for this workstream.
 - Physical-device verification, independent review and production live/version/log checks remain separately tracked in `PROGRESS.md` and `REVIEW_FINDINGS.md`; do not infer completion from merge status.
-

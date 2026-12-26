@@ -603,7 +603,6 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **Production verification (R-019):** the merge and successful CI run do not, by themselves, prove that the production Worker deployment completed or that live production flows/logs were checked. Verify the Cloudflare production deployment and live site separately before marking this gate complete.
 - No production Worker configuration change is recorded in the merge evidence. Do not infer a production deployment solely from the GitHub merge.
 
-**Current branch:** `main`  
-**Current main commit:** `7173784a6ce08ea268c46dc48d9607936417164e`  
+**Current branch:** `main`
+**Current main commit:** `7173784a6ce08ea268c46dc48d9607936417164e`
 **Post-merge CI:** [#51976899701](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51976899701) — success.
-

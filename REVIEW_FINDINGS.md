@@ -270,4 +270,3 @@ The earlier “Final ETA polish verification” section correctly records the pr
 | R-019 — production live/version/log verification | **Pending** | Confirm the production Worker deployment/version, inspect logs and exercise live calculator flows. A merged PR and green GitHub CI are not proof of production deployment. |
 
 No new application finding is introduced by this documentation update. Do not mark the remaining verification gates as passed without new evidence.
-
