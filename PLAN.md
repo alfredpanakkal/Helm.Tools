@@ -112,3 +112,59 @@ The follow-up must preserve calculation behaviour, IDs, event handlers, timezone
 - Post-merge CI [#51976899701](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51976899701) passed static repository checks and Node regression tests. Its separate browser regression job was skipped on the push event; the final PR CI [#51954487728](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954487728) passed the local and deployed-preview Playwright suites.
 - The five ETA polish implementation phases are closed. No further merge is required for this workstream.
 - Physical-device verification, independent review and production live/version/log checks remain separately tracked in `PROGRESS.md` and `REVIEW_FINDINGS.md`; do not infer completion from merge status.
+---
+
+## Follow-up amendment — Unified Speed / Time / Distance calculator (2026-12-26)
+
+**Approval and authority:** Owner-approved scope extension. This amendment is part of the authoritative plan and takes precedence over earlier statements that restrict changes to validation/usability only, but only for the existing Speed calculator. All other calculators and their formulas remain out of scope.
+
+### Objective
+
+Upgrade the existing Speed calculator into one three-mode calculator so a user can calculate **Speed**, **Time**, or **Distance** without leaving the calculator screen.
+
+### Scope and invariants
+
+- Keep the existing homepage calculator catalogue and stable calculator/tool ID. Do not add three separate homepage tools.
+- Use a compact, accessible segmented mode switcher: Speed / Time / Distance.
+- Reuse the current single-file static HTML, CSS and vanilla JavaScript architecture.
+- Keep nautical miles (NM), knots (kn) and elapsed time (days, hours, minutes) as the default units and input conventions.
+- Preserve the existing Speed calculation formula, validation, rounding/formatting and valid baseline output exactly.
+- Add the standard navigation relationships: Speed = Distance ÷ Time; Time = Distance ÷ Speed; Distance = Speed × Time.
+- Convert elapsed time consistently to/from total hours internally; display calculated time as days, hours and minutes. Do not silently round away meaningful minutes.
+- Retain relevant input values when switching modes; do not clear shared values unnecessarily. Keep independent mode-specific values where needed to avoid surprising overwrites.
+- Reject missing, non-finite, negative and mathematically undefined inputs. Treat zero distance as valid where mathematically meaningful; reject zero time when calculating speed and zero speed when calculating time.
+- Keep the app local-first with no backend, account, database or runtime dependency.
+- Reuse existing Helm design tokens, theme behaviour (Light, Bridge Dark, system), accessibility conventions and mobile layout. Do not redesign other screens.
+- No production Worker settings, domains, routes, secrets, DNS or deployment changes as part of this work.
+
+### Single-PR implementation phases
+
+| Phase | Work | Verification |
+|---|---|---|
+| 0. Repository baseline | Inspect current main, integration branch, open PRs, Speed UI/function, existing tests, docs and CI. Record baseline and any tool limitations. | GitHub history/branch/PR evidence; baseline tests and workflow evidence; no unverified claims. |
+| 1. Behaviour specification and regression tests | Add failing tests for the three calculation modes, unit/time conversions, zero/boundary cases, invalid inputs and preservation of the existing Speed baseline. | Tests fail for the missing modes before implementation and pass after the implementation. |
+| 2. Three-mode interface | Add the segmented switcher and mode-aware input/result labels using existing design conventions. Keep calculator navigation and IDs stable. | DOM/interaction tests; accessible labels and keyboard operation; no unrelated UI changes. |
+| 3. Calculation modes | Implement Time and Distance calculations and connect all three modes. Preserve legacy Speed behaviour. | Deterministic tests for all formulas, conversions, rounding and invalid/mathematically undefined values. |
+| 4. State and validation | Preserve relevant inputs across mode changes; suppress stale results and provide clear validation feedback. | Mode-switching tests, input retention tests and invalid-to-valid recovery tests. |
+| 5. Responsive and theme verification | Refine only the Speed calculator layout for narrow screens and existing themes. | Browser tests at 360, 390, 768 and 1440px in Light and Bridge Dark; keyboard/focus/touch checks. |
+| 6. Whole-codebase review and documentation | Review all changed files and regression surfaces; update PROGRESS.md and REVIEW_FINDINGS.md; fix findings and add regression tests. | Full Node suite, Playwright browser suite, CI and preview checks; no open Critical/Major findings. |
+
+### Required test cases
+
+1. Existing Speed baseline: 1,340 NM over 5 days 12 hours remains **10.15 kn** with the current established formatting.
+2. Speed mode rejects blank distance, negative distance/time, invalid hour/minute ranges and zero total time.
+3. Time mode calculates elapsed time from distance and speed, including a result that spans multiple days and preserves minute precision.
+4. Time mode rejects blank/negative distance and zero or invalid speed; legitimate zero distance returns zero duration.
+5. Distance mode calculates NM from knots and elapsed time, including day/hour/minute combinations.
+6. Distance mode rejects blank/negative speed or time; legitimate zero speed or zero duration returns zero distance.
+7. Switching modes retains applicable values and does not display a result calculated from stale or incomplete inputs.
+8. Existing calculators, theme behaviour, homepage navigation and persisted preferences remain unchanged.
+
+### Delivery and release rules
+
+- Work only on build/integration; fast-forward it from the latest main before the first plan/implementation commit. Do not create phase branches.
+- Deliver all implementation and documentation through one PR from build/integration to main. Reuse an open PR if one exists; otherwise create one draft PR after the first pushed commit.
+- Commit in small logical steps with messages beginning Phase X:; push after each commit and monitor CI/preview.
+- Run node --test tests/*.test.mjs, node --test browser-tests/*.test.mjs where the required Playwright environment is available, and the repository's full configured CI workflow. Record unavailable checks exactly; do not claim they passed.
+- Review the entire codebase, not only the diff. Obtain an independent fresh-context review if an independent reviewer is available. Record review gaps honestly.
+- Do not merge the final PR or deploy production without the owner's explicit instruction. Production configuration and deployment remain protected.
