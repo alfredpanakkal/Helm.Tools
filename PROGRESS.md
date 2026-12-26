@@ -606,3 +606,58 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 **Current branch:** `main`
 **Current main commit:** `7173784a6ce08ea268c46dc48d9607936417164e`
 **Post-merge CI:** [#51976899701](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51976899701) — success.
+---
+
+## 2026-12-26 — Unified Speed / Time / Distance workstream: Step 0 baseline
+
+**Authoritative plan:** PLAN.md, follow-up amendment “Unified Speed / Time / Distance calculator”.
+**Working branch:** build/integration
+**Base:** main at b5b5306833db31c64e0c2cd2da255dd8d217711b
+**Plan commit:** e29fd518d2ab9b0eda1d2d74a6c53536165b7ba8
+**Single draft PR:** [#34 — Unified Speed, Time & Distance calculator](https://github.com/alfredpanakkal/Helm.Tools/pull/34)
+
+### Repository inspection
+
+- Read PLAN.md, this progress log, README.md, AGENTS.md, CLAUDE.md, package.json, .github/workflows/ci.yml, REVIEW_FINDINGS.md, the Speed calculator markup/function and tests/other-calculators.test.mjs.
+- AGENTS.md and CLAUDE.md are present; AGENTS.md is the canonical engineering guide and CLAUDE.md points back to it.
+- Main was at b5b5306833db31c64e0c2cd2da255dd8d217711b. Existing build/integration was a direct ancestor at 5ea99d5fbf2a41be8e01177f3860109a5cf5a474, four commits behind and zero ahead. It was safely fast-forwarded (no force push/rewrite) to main before the plan commit.
+- There were no open PRs before this workstream. Draft PR #34 was opened immediately after the first branch commit; it is the only PR for this workstream.
+- Current Speed UI uses speedDistance, speedDays, speedHours and speedMinutes; calculateSpeed() writes speedResult and speedNotice. Existing tests cover blank distance, negative/out-of-range time, and the 1,340 NM / 5 day 12 hour baseline of 10.15 knots.
+- README describes the app as seven calculators; the existing tool is already presented as Speed, distance and time. The plan amendment keeps the existing single homepage entry and makes the three calculation modes available inside it.
+
+### Baseline status
+
+| Check | Baseline result | Evidence / limitation |
+|---|---|---|
+| Dependency installation | Not run locally | No local repository checkout is used in this workflow. CI installs pinned Playwright only for browser tests; no runtime dependencies exist. |
+| Node regression suite | Pass on latest main application commit | Post-merge CI run #51976899701 passed static repository checks and Node regression tests on merge commit 7173784a6ce08ea268c46dc48d9607936417164e. The subsequent main commit b5b5306 is documentation-only. |
+| Current branch static/Node checks | Pass | CI run #51984658204: Static repository checks job completed successfully on plan commit e29fd518d2ab9b0eda1d2d74a6c53536165b7ba8. |
+| Current branch browser suite | Pending | CI run #51984658204 browser job was queued at baseline capture; PR run #51984679991 was in progress. Do not mark browser checks passed until completed. |
+| Lint | Not configured | package.json has no lint script or lint dependency. |
+| Type check | Not configured | The app is vanilla HTML/CSS/JavaScript; no TypeScript configuration or type-check script exists. |
+| Production build | Not configured / not applicable | README documents opening index.html directly; no bundler or production build step exists. |
+| Whitespace check | Included in CI | Workflow runs git diff --check for the checked-out change range. |
+| Preview deployment | Pending CI | PR #34 targets main, which is configured to run the Cloudflare preview verification gate. No preview success is claimed yet. |
+
+### Phase status at baseline
+
+| Phase | Status | Reason |
+|---|---|---|
+| 0. Repository baseline | Partial | Repository, history, docs, implementation and CI inspected. Static/Node checks pass; browser and preview CI are still pending. |
+| 1. Behaviour specification and regression tests | Not started | No tests or application changes yet. |
+| 2. Three-mode interface | Not started | No application changes yet. |
+| 3. Calculation modes | Not started | No application changes yet. |
+| 4. State and validation | Not started | No application changes yet. |
+| 5. Responsive and theme verification | Not started | No application changes yet. |
+| 6. Whole-codebase review and documentation | Not started | Final review occurs after implementation. |
+
+### Decisions and constraints
+
+- The new modes will be implemented inside the existing Speed calculator; no new homepage tiles or tool IDs.
+- Existing Speed output precision, validation and baseline result are regression invariants.
+- Elapsed time is represented internally as total minutes (or an equivalent exact minute-safe representation) and rendered as days/hours/minutes; implementation will be selected after inspecting the existing function in detail.
+- No local checkout was created, and no local install/test/lint/typecheck/build command is claimed. GitHub Actions is the executable verification environment.
+- No production Worker, route, domain, secret, DNS or deployment setting has been changed.
+- No code changes beyond PLAN.md have been made at this baseline checkpoint.
+
+**Next:** complete the pending branch/PR CI baseline, then start Phase 1 with failing regression tests before changing application code.
