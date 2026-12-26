@@ -557,3 +557,16 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Added an ETA-specific responsive/theme matrix for 360, 390, 412, 430, 768 and 1440px in Light and Bridge Dark, checking overflow, clipped result cells, remove-control visibility, keyboard focus and browser errors.
 - Corrected the Cloudflare preview CI gate to run on release PRs targeting main instead of one historical phase branch. The workflow now verifies the preview commit matches the PR head and checks the deployed ETA/Waypoint empty-state, timezone-unit and focus-style markers before running Playwright against the deployed preview.
 - Phase 5 CI and final PR #30 Cloudflare preview verification are pending.
+
+
+### Phase 5 — final verification completed
+
+- Phase implementation PR [#32](https://github.com/alfredpanakkal/Helm.Tools/pull/32) merged into build/integration as 90feded3239559b3bbc2ed435cb9002da6329dc1.
+- Phase 5 CI [#51953094310](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953094310) passed static repository checks, the full Node suite, and the Playwright suite. Fixed ETA and Waypoint ETA fixtures produced exactly equal visible result rows and totals against the integration base. The 360/390/412/430/768/1440px × Light/Bridge Dark matrix passed.
+- Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) CI [#51953355289](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953355289) passed static checks, the full Node suite, the complete Playwright suite against the checked-out source, and the complete Playwright suite against the deployed Cloudflare branch preview.
+- Cloudflare preview resolution verified the deployed commit exactly matched PR #30 head 90feded3239559b3bbc2ed435cb9002da6329dc1. Preview URL: https://c6daf915-helm-tools.alfredpanakkal.workers.dev/. Preview deployment ID: c6daf915-245c-4870-8b43-7980c230249b. The ETA before/after screenshot artifact was uploaded by CI.
+- The preview CI gate now applies to release PRs targeting main, rather than a single historical branch. It waits for the matching preview and verifies the ETA/Waypoint empty-state, UTC-unit and focus-style markers before browser testing.
+- Final diff review found changes limited to ETA/Waypoint presentation, tests, CI verification and project documentation. No calculation formula, timezone conversion, preference key, existing input ID, non-ETA calculator, dependency, or production configuration was changed.
+- Phase 5 is complete. PR #30 remains a draft, open and unmerged. No production deployment was performed.
+- Release gates still open: R-018 independent fresh-context code/security review; R-020 owner verification on a physical Android device (iPhone Safari if available); R-019 production live-site/version/log verification, which must wait until an explicitly authorized release. Playwright emulation and branch preview are not represented as substitutes for these checks.
+- All repository changes were made through the GitHub API. No local checkout, local dependency installation or local test execution was used or claimed; executable verification came from GitHub Actions.

@@ -131,7 +131,7 @@
 - Calculation invariants: same inputs must produce identical ETA and Waypoint ETA outputs before and after the polish.
 
 - [x] Add failing Playwright checks for ETA and Waypoint ETA overflow, clipping, field alignment, focus visibility, and result readability at 360/390/412/430/768/1440px in both themes.
-- [x] Run the focused browser tests and confirm the new assertions fail where expected.
+- [x] Run the focused browser tests; all new regression assertions passed without requiring an additional application change.
 - [x] Fix only ETA-scoped presentation issues revealed by the matrix.
 - [x] Run `node --test tests/*.test.mjs`.
 - [x] Run the full Playwright suite against the checked-out source and the deployed Cloudflare preview created by CI.
