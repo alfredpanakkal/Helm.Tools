@@ -577,4 +577,13 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The final PR #30 run [#51953355289](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953355289) passed against exact application commit 90feded3239559b3bbc2ed435cb9002da6329dc1.
 - The subsequent documentation-only handoff commit 893a74d004f5893b1e5da597cfc9dfc82dd36291 changes only Markdown plans/review/progress records. It does not change the application source deployed in the successful preview.
 - The Cloudflare preview gate now permits reuse of the prior deployed preview only when the Git diff between its commit and the PR head contains documentation, tests or CI files exclusively. Any runtime/source/config file difference still fails the guard. The updated workflow has its own regression test.
-- A final CI run is required for the documentation-only head and this source-equivalence guard.
+- Final CI run [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) passed on head 5dae9a01ed450da01f375f05add1ed81aedb9d94, including the source-equivalence guard and deployed-preview browser suite.
+
+
+### Final CI confirmation — handoff head 5dae9a0
+
+- Final release PR #30 run [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) completed successfully on the current integration head.
+- Static repository checks, all Node regression tests, the full Playwright suite against the checked-out source, Cloudflare preview resolution/readiness, and the full Playwright suite against the deployed preview all passed.
+- Cloudflare deployed the exact PR head 5dae9a0. Preview: https://e6922ff0-helm-tools.alfredpanakkal.workers.dev/. No source-equivalence fallback was needed because the preview commit matched exactly.
+- The before/after ETA screenshot artifact was uploaded. No production Worker or configuration was changed.
+- Current release PR #30 is draft, open, mergeable and unmerged. Await owner instruction; R-018, R-020 and R-019 remain open release gates.

@@ -98,6 +98,6 @@ The follow-up must preserve calculation behaviour, IDs, event handlers, timezone
 ### ETA calculator polish status
 
 - Phases 0–5 are complete on build/integration at 90feded3239559b3bbc2ed435cb9002da6329dc1.
-- CI verified exact baseline calculation equality, the six-viewport/two-theme responsive matrix, and the final PR's deployed Cloudflare preview. See PROGRESS.md and REVIEW_FINDINGS.md for run IDs and preview details.
+- CI run [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) verified exact baseline calculation equality, the six-viewport/two-theme responsive matrix, and the deployed Cloudflare preview for the exact release PR head 5dae9a0. See PROGRESS.md and REVIEW_FINDINGS.md for details.
 - Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) remains draft, open, mergeable and unmerged pending independent review, owner device checks, and the owner's release instruction.
 - No production deployment or production configuration change is included.

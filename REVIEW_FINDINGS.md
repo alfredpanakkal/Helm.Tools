@@ -163,7 +163,7 @@ R-003 remains open: the original author-context review is not an independent fre
 | ID | Severity | File / line | Problem | Fix | Status |
 |---|---|---|---|---|---|
 | R-022 | Minor | `.github/workflows/ci.yml:82–85` — Browser regression checks / “Serve integration baseline for ETA screenshot comparison” | The browser job populated `BASE_SHA` only from `github.event.pull_request.base.sha`. On push events the field is empty, causing the baseline step to fail before Playwright runs. A manual `workflow_dispatch` run also has no PR base SHA. An initial push can supply an all-zero `github.event.before` SHA, which is not a valid Git object. | Resolve from PR base SHA, push `github.event.before`, or repository default branch; when the selected SHA is all zeroes, fall back to the default branch. Added test-first coverage in `tests/ci-workflow.test.mjs`. | **Fixed and merged in PR #21; PR and push CI passed.** |
-| R-023 | Minor | .github/workflows/ci.yml — Cloudflare preview gate | Deployed-preview checks were restricted to one obsolete phase branch, so the final release PR could skip browser verification against its deployed Worker preview. | Run preview resolution, commit matching, readiness checks and deployed-browser tests for every pull request targeting main. | **Fixed in PR #32 — final PR #30 run #51953355289 passed both local and deployed-preview Playwright suites.** |
+| R-023 | Minor | .github/workflows/ci.yml — Cloudflare preview gate | Deployed-preview checks were restricted to one obsolete phase branch, so the final release PR could skip browser verification against its deployed Worker preview. | Run preview resolution, commit matching, readiness checks and deployed-browser tests for every pull request targeting main. | **Fixed in PR #32 — final PR #30 run #51954043605 passed both local and deployed-preview Playwright suites on exact head 5dae9a0.** |
 
 ### Root-cause and verification evidence
 
@@ -245,8 +245,8 @@ No functional or calculation findings were identified in the icon-only change.
 
 - Implementation phases 0–5 are complete on build/integration at 90feded3239559b3bbc2ed435cb9002da6329dc1.
 - Phase 5 CI [#51953094310](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953094310) passed the Node and local Playwright suites, including exact baseline output comparisons and the six-viewport/two-theme matrix.
-- Final release PR #30 CI [#51953355289](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953355289) passed the Node suite, local Playwright suite, Cloudflare preview resolution/readiness checks, and the full Playwright suite against the deployed branch preview.
-- The tested Cloudflare preview was tied to exact commit 90feded3239559b3bbc2ed435cb9002da6329dc1 at https://c6daf915-helm-tools.alfredpanakkal.workers.dev/. No production Worker deployment or configuration change occurred.
+- Final release PR #30 CI [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) passed the Node suite, local Playwright suite, Cloudflare preview resolution/readiness checks, and the full Playwright suite against the deployed branch preview.
+- The final tested Cloudflare preview was tied to exact commit 5dae9a01ed450da01f375f05add1ed81aedb9d94 at https://e6922ff0-helm-tools.alfredpanakkal.workers.dev/. No production Worker deployment or configuration change occurred.
 - No new application Critical/Major finding was identified in this author-context diff review. Calculation, timezone, state, persistence, IDs, handlers, result limits and unrelated calculators remain unchanged.
 - R-023 is fixed. R-018 (independent fresh-context review), R-020 (physical-device checks), and R-019 (production live/version/log verification) remain open release gates. This review does not claim those gates passed.
 - Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) remains draft, open, mergeable and unmerged pending the owner's next instruction.
