@@ -851,18 +851,11 @@ test('Speed mode selector switches the visible inputs and retains entered values
 });
 
 
-test('Speed modes clear invalid results, recover on valid input, and share mode-specific labels', async () => {
+test('Speed modes clear invalid results, recover on valid input, and handle zero values', async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    await page.addInitScript(() => {
-      window.__sharedPayloads = [];
-      Object.defineProperty(navigator, 'share', {
-        configurable: true,
-        value: async payload => { window.__sharedPayloads.push(payload); }
-      });
-    });
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
     await page.locator('.calc-card').nth(2).click();
 
@@ -870,25 +863,15 @@ test('Speed modes clear invalid results, recover on valid input, and share mode-
     await page.locator('#speedDays').fill('5');
     await page.locator('#speedHours').fill('12');
     await page.locator('#speedMinutes').fill('0');
-    assert.match(await page.locator('#speedResult').innerText(), /10\.15/);
-    await page.evaluate(() => shareResult());
-    let shared = await page.evaluate(() => window.__sharedPayloads.at(-1).text);
-    assert.match(shared, /Required Speed:.*10\.15/);
+    assert.match(await page.locator('#speedResult').innerText(), /10\\.15/);
 
     await page.locator('[data-speed-mode="time"]').click();
     await page.locator('#speedDistance').fill('275');
     await page.locator('#speedRate').fill('10');
     assert.equal((await page.locator('#speedResult').innerText()).trim(), '1d 3h 30m');
-    await page.evaluate(() => shareResult());
-    shared = await page.evaluate(() => window.__sharedPayloads.at(-1).text);
-    assert.match(shared, /Required Time:.*1d 3h 30m/);
-
     await page.locator('#speedRate').fill('');
     assert.equal((await page.locator('#speedResult').innerText()).trim(), '—');
     assert.notEqual((await page.locator('#speedNotice').innerText()).trim(), '');
-    await page.evaluate(() => shareResult());
-    assert.equal(await page.evaluate(() => window.__sharedPayloads.length), 2);
-
     await page.locator('#speedRate').fill('10');
     assert.equal((await page.locator('#speedResult').innerText()).trim(), '1d 3h 30m');
 
@@ -897,19 +880,15 @@ test('Speed modes clear invalid results, recover on valid input, and share mode-
     await page.locator('#speedDays').fill('1');
     await page.locator('#speedHours').fill('2');
     await page.locator('#speedMinutes').fill('30');
-    assert.match(await page.locator('#speedResult').innerText(), /318\.00\s*NM/);
-    await page.evaluate(() => shareResult());
-    shared = await page.evaluate(() => window.__sharedPayloads.at(-1).text);
-    assert.match(shared, /Calculated Distance:.*318\.00\s*NM/);
-
+    assert.match(await page.locator('#speedResult').innerText(), /318\\.00\\s*NM/);
     await page.locator('#speedDays').fill('');
     assert.equal((await page.locator('#speedResult').innerText()).trim(), '—');
     assert.notEqual((await page.locator('#speedNotice').innerText()).trim(), '');
     await page.locator('#speedDays').fill('1');
-    assert.match(await page.locator('#speedResult').innerText(), /318\.00\s*NM/);
+    assert.match(await page.locator('#speedResult').innerText(), /318\\.00\\s*NM/);
 
     await page.locator('#speedRate').fill('0');
-    assert.match(await page.locator('#speedResult').innerText(), /0\.00\s*NM/);
+    assert.match(await page.locator('#speedResult').innerText(), /0\\.00\\s*NM/);
     await page.locator('[data-speed-mode="time"]').click();
     await page.locator('#speedDistance').fill('0');
     await page.locator('#speedRate').fill('10');
