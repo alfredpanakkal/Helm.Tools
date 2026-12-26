@@ -1,6 +1,6 @@
 # Helm.Tools — Progress
 
-**Last updated:** 2026-12-26
+**Last updated:** 2026-12-27
 **Working branch:** main
 **Integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
 **PR #13 merge commit:** f3d3b4002504def965a594a84a6484e7e172f275
@@ -10,26 +10,35 @@
 **Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
 **Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
 
-## Current status
+## Current status — Unified Speed / Time / Distance follow-up
 
-| Phase / gate | Status | Evidence / remaining work |
+| Phase | Status | Current evidence / remaining gate |
 |---|---|---|
-| 0. Baseline | Done | Read PLAN.md, PROGRESS.md, README, git history, branches and open PRs; AGENTS.md and CLAUDE.md are absent. Integration baseline run #51360107064 passed 51 regression tests. Latest PR #13 run #51419007451 passed 65 regression tests and 5 browser tests. Cloudflare Preview build succeeded for the verified head. No app build, lint or type-check scripts are configured; the static app has no production build step. |
-| 1. CPA/TCPA | Done | Strict HHMM and required-field validation; 60-minute maximum gap after midnight rollover. 2358→0004 remains valid; 0836→0830 is rejected with no result. |
-| 2. Time zones | Done | Device-derived editable local offset, blank arrival offset, quarter-hour support and explicit UTC labels. |
-| 3. ETA / Waypoint | Done | Date/input validation, incomplete-route suppression, duration rounding and 200-row ETA cap. |
-| 4. Other calculators | Done | Speed, Interpolation, Anchorage and Wind required-field/range validation. |
-| 5. Clear/Delete | Done | Confirmation before clearing, empty initial calculator fields and Undo for removed waypoints/targets. |
-| 6. Mobile usability | Partial | All visible buttons pass the 48px browser threshold using a 49px CSS minimum; Starboard is fully visible at 360px. Real-phone keypad, minus/decimal, Clear, Undo and Share checks remain owner-device tests. |
-| Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
-| Whole-codebase review follow-up | Done in code; PR #13 merged | Fixed mixed-unit critical-target prioritisation and zero-range validation. PR #13 merged into integration as f3d3b4002504def965a594a84a6484e7e172f275. Integration run #51419348526 passed 65 regression tests and 5 browser tests. |
-| Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
-| Desktop browser verification | Done (CI) | Integration run #51419348526 passed all 5 Playwright browser tests against the checked-out integration revision served locally. Responsive matrix covers seven calculators, four viewport widths and two themes. Cloudflare Preview for the merged PR head succeeded separately; preview UI was not manually inspected in a connected browser session. |
-| Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
-| Independent review | Open | An @copilot independent whole-codebase review request is posted on PR #14 (comment 8006052290); no independent review response has arrived. This assistant's review is not independent. |
-| Additional CPA review findings | Fixed in PR #13 | Mixed-unit risk ranking corrected. Zero-range target observations are now accepted as valid close-contact data; negative ranges remain rejected. Test-first regression confirmed the old behaviour failed before the fix. |
-| Phase PR reviews / merging | Done | PRs #5–#13 are merged into build/integration. PR #13 used a merge commit; no force-push or history rewrite. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. |
-| Final PR / production release | In progress | Final PR #14 is open from build/integration to main. PR-triggered run #51419933577 passed 65 regression tests and 5 browser tests; Cloudflare Workers Builds reported the PR deployment as Deployed, but its metadata states `Preview URL unavailable`; the listed direct workers.dev URL has not been manually verified. Independent review and real-device gates remain open; do not merge. main remains at 45af9d4944fdae264bdec4b612bbf4f5d966c283. |
+| 0. Repository baseline | Done | Main baseline recorded; build/integration reused; PR #35 is the only follow-up PR. |
+| 1. Behaviour specification and regression tests | Done | RED verified; full Node regression suite passes. |
+| 2. Three-mode interface | Partial | Local Playwright passes; deployed-preview HTTP readiness and browser test remain blocked. |
+| 3. Calculation modes | Done | Pure formulas, validation, zero rules, minute precision and legacy 10.15-knot baseline pass. |
+| 4. State and validation | Done | Input retention, stale-result clearing, valid recovery, zero cases and mode-aware sharing tested. |
+| 5. Responsive and theme verification | Done | Local Playwright checks all Speed modes across 6 widths and 2 themes. |
+| 6. Whole-codebase review and documentation | Partial | README/PLAN/PROGRESS/REVIEW updated; author-context security review complete; independent reviewer, device and production gates remain open. |
+
+**Latest verification:** PR workflow #52002972004 — static repository checks and full Node suite passed; local Playwright suite passed; Cloudflare preview resolver passed for the exact head. The following HTTP readiness step is still in progress. Deployed-preview Playwright has not run. Do not claim release readiness.
+
+**Open release gates:** R-003/R-018 independent review; R-019 production verification; R-020 physical-device verification; R-025 deployed-preview HTTP readiness and browser verification.
+
+## Historical baseline — prior Helm.Tools release
+
+The following status table records the earlier ETA calculator release work before the unified Speed / Time / Distance follow-up. It is retained as history and is superseded by the current status table above.
+
+| Phase | Status |
+|---|---|
+| 0. Baseline and plan reconciliation | Done |
+| 1. ETA baseline capture and regression tests | Done |
+| 2. Input validation and state handling | Done |
+| 3. Mobile compact layout | Done |
+| 4. Results presentation and accessibility | Done |
+| 5. Cross-viewport and theme verification | Done |
+| 6. Release readiness and documentation | Partial |
 
 ## Verified test evidence
 
