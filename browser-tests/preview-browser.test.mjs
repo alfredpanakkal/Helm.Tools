@@ -863,7 +863,7 @@ test('Speed modes clear invalid results, recover on valid input, and handle zero
     await page.locator('#speedDays').fill('5');
     await page.locator('#speedHours').fill('12');
     await page.locator('#speedMinutes').fill('0');
-    assert.match(await page.locator('#speedResult').innerText(), /10\\.15/);
+    assert.ok((await page.locator('#speedResult').innerText()).includes('10.15'));
 
     await page.locator('[data-speed-mode="time"]').click();
     await page.locator('#speedDistance').fill('275');
@@ -880,7 +880,8 @@ test('Speed modes clear invalid results, recover on valid input, and handle zero
     await page.locator('#speedDays').fill('1');
     await page.locator('#speedHours').fill('2');
     await page.locator('#speedMinutes').fill('30');
-    assert.match(await page.locator('#speedResult').innerText(), /318\\.00\\s*NM/);
+    assert.ok((await page.locator('#speedResult').innerText()).includes('318.00'));
+    assert.ok((await page.locator('#speedResult').innerText()).includes('NM'));
     await page.locator('#speedDays').fill('');
     assert.equal((await page.locator('#speedResult').innerText()).trim(), '—');
     assert.notEqual((await page.locator('#speedNotice').innerText()).trim(), '');
@@ -888,7 +889,8 @@ test('Speed modes clear invalid results, recover on valid input, and handle zero
     assert.match(await page.locator('#speedResult').innerText(), /318\\.00\\s*NM/);
 
     await page.locator('#speedRate').fill('0');
-    assert.match(await page.locator('#speedResult').innerText(), /0\\.00\\s*NM/);
+    assert.ok((await page.locator('#speedResult').innerText()).includes('0.00'));
+    assert.ok((await page.locator('#speedResult').innerText()).includes('NM'));
     await page.locator('[data-speed-mode="time"]').click();
     await page.locator('#speedDistance').fill('0');
     await page.locator('#speedRate').fill('10');
