@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const start = html.indexOf('<div class="scrollable-content calc-screen" id="etaScreen">');
+const end = html.indexOf('<!-- ============================================\n         WAYPOINT ETA CALCULATOR', start);
+assert.ok(start >= 0 && end > start, 'ETA screen boundaries exist');
+const etaMarkup = html.slice(start, end);
+const etaCssStart = html.indexOf('/* Helm ETA compact layout');
+const etaCssEnd = html.indexOf('/* Waypoint ETA compact layout', etaCssStart);
+assert.ok(etaCssStart >= 0 && etaCssEnd > etaCssStart, 'ETA CSS boundaries exist');
+const etaCss = html.slice(etaCssStart, etaCssEnd);
+
+test('ETA numeric fields expose compact unit tokens without losing descriptive labels', () => {
+  const labels = [
+    /<label for="etaDistance">Distance to go <span class="eta-unit">NM<\/span><\/label>/,
+    /<label for="etaMinSpeed">Minimum speed <span class="eta-unit">KTS<\/span><\/label>/,
+    /<label for="etaMaxSpeed">Maximum speed <span class="eta-unit">KTS<\/span><\/label>/,
+    /<label for="etaInterval">Speed interval <span class="eta-unit">KTS<\/span><\/label>/,
+    /<label for="etaLocalTz">Local <span class="eta-unit">UTC<\/span><\/label>/,
+    /<label for="etaArrivalTz">Arrival <span class="eta-unit">UTC<\/span><\/label>/
+  ];
+  for (const label of labels) assert.match(etaMarkup, label);
+});
+
+test('ETA input grids align field groups consistently at their top edges', () => {
+  assert.match(etaCss, /#etaScreen \.eta-voyage-grid\s*\{[^}]*align-items:\s*start/);
+  assert.match(etaCss, /#etaScreen \.eta-speed-grid\s*\{[^}]*align-items:\s*start/);
+});
+
+test('ETA inputs have explicit visible keyboard focus styling', () => {
+  assert.match(etaCss, /#etaScreen \.eta-section input:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent-light\)/);
+  assert.match(etaCss, /#etaScreen \.eta-section input:focus-visible\s*\{[^}]*outline-offset:\s*2px/);
+});

@@ -472,3 +472,12 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **Verification baseline:** main push CI run [#51754572087](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51754572087) passed; integration push CI run [#51662969080](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51662969080) passed on their respective earlier heads. A new CI run is required for the synchronization merge commit.
 - **Execution limitation:** no local checkout is used. Dependency installation and local Node/Playwright commands have not been run in this environment; CI will provide the fresh executable verification. No lint, type-check, or production-build scripts are configured for this static app.
 - **Production boundary:** no Worker settings, routes, domains, secrets, or production deployment were changed.
+
+
+### Phase 0 — synchronization verification completed
+
+- Two-parent merge commit `bbf78df5d68186a868aff5f1406eea02d8611df4` preserves the previous `build/integration` and latest `main` histories.
+- Draft PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) is open from `build/integration` to `main`; GitHub reports it mergeable.
+- Fresh push CI [#51950451644](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950451644) completed successfully: static repository checks and the full Playwright browser regression job both passed.
+- Cloudflare Workers Builds reported the branch preview as deployed for the synchronization commit. Preview URL reported by Cloudflare: https://55923ff7-helm-tools.alfredpanakkal.workers.dev/. The workflow does not automatically execute its Playwright suite against this preview for the current branch name; deployed-preview browser verification remains outstanding.
+- Phase 0 is complete. No local checkout, local dependency installation, or local test command was used or claimed.
