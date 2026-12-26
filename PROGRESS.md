@@ -1,12 +1,12 @@
 # Helm.Tools — Progress
 
-**Last updated:** 2026-12-24
-**Working branch:** build/integration
+**Last updated:** 2026-12-26
+**Working branch:** main
 **Integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
 **PR #13 merge commit:** f3d3b4002504def965a594a84a6484e7e172f275
 **PR #13 verified code head:** efeba209011a4e26f582cc6a763f68928794fcf9
-**Final release PR:** [#14 — Helm.Tools integration to main](https://github.com/alfredpanakkal/Helm.Tools/pull/14)
-**PR #14 code head verified:** 577353806116a1b1448c4a5ccb31f99fcfecb9c7
+**Final release PR:** [#30 — Helm.Tools ETA calculator polish and integration release](https://github.com/alfredpanakkal/Helm.Tools/pull/30) — merged 2026-12-26
+**PR #30 merge commit:** 7173784a6ce08ea268c46dc48d9607936417164e
 **Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
 **Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
 
@@ -587,3 +587,23 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Cloudflare deployed the exact PR head 5dae9a0. Preview: https://e6922ff0-helm-tools.alfredpanakkal.workers.dev/. No source-equivalence fallback was needed because the preview commit matched exactly.
 - The before/after ETA screenshot artifact was uploaded. No production Worker or configuration was changed.
 - Current release PR #30 is draft, open, mergeable and unmerged. Await owner instruction; R-018, R-020 and R-019 remain open release gates.
+
+
+## 2026-12-26 — ETA polish release merged
+
+**Authoritative current state (supersedes earlier open/draft PR #30 entries above):**
+
+- Final release PR [#30 — Helm.Tools ETA calculator polish and integration release](https://github.com/alfredpanakkal/Helm.Tools/pull/30) was merged into `main`.
+- Merge commit: `7173784a6ce08ea268c46dc48d9607936417164e`; main now points to this commit.
+- Merge preserved both parent histories: prior `main` `545d2aca60b0110197fee1d9eaf2621ba3f88503` and integration head `5ea99d5fbf2a41be8e01177f3860109a5cf5a474`.
+- Post-merge push CI [#51976899701](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51976899701) completed successfully on the exact merge commit. Static repository checks, Node regression tests, static app entry-point validation, documentation validation and whitespace checks passed. The separate browser regression job was skipped for this push event; the pre-merge PR CI had already passed the local and deployed-preview Playwright suites in [#51954487728](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954487728).
+- Implementation phases 0–5 are complete and merged. No further implementation PR is pending for this ETA polish workstream.
+- **Physical-device QA (R-020):** still not recorded as completed; automated viewport tests are not a substitute for an actual Android/iOS device check.
+- **Independent review (R-018):** the author-context review remains distinct from an independent fresh-context review. No independent review completion is claimed.
+- **Production verification (R-019):** the merge and successful CI run do not, by themselves, prove that the production Worker deployment completed or that live production flows/logs were checked. Verify the Cloudflare production deployment and live site separately before marking this gate complete.
+- No production Worker configuration change is recorded in the merge evidence. Do not infer a production deployment solely from the GitHub merge.
+
+**Current branch:** `main`  
+**Current main commit:** `7173784a6ce08ea268c46dc48d9607936417164e`  
+**Post-merge CI:** [#51976899701](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51976899701) — success.
+
