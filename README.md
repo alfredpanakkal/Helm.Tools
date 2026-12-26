@@ -34,7 +34,20 @@ Run the browser regression suite after installing the pinned development depende
 
     npm ci
     npx playwright install chromium
-    node --test browser-tests/*.test.mjs
+
+Start the current source on port 4173:
+
+    python3 -m http.server 4173 --directory .
+
+In a second terminal, serve the base revision on port 4174:
+
+    mkdir -p /tmp/helm-tools-baseline
+    git archive main | tar -x -C /tmp/helm-tools-baseline
+    python3 -m http.server 4174 --directory /tmp/helm-tools-baseline
+
+Then run the browser tests with both URLs set:
+
+    PREVIEW_URL=http://127.0.0.1:4173 BASELINE_URL=http://127.0.0.1:4174 node --test browser-tests/*.test.mjs
 
 Playwright and Wrangler are pinned development-only dependencies. Playwright runs browser checks; Wrangler creates Cloudflare Worker Previews from the repository's `wrangler.jsonc`. Neither is required by the application at runtime. No production build, lint or TypeScript check is configured for this static app.
 
