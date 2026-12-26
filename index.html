@@ -1204,7 +1204,9 @@
             border-radius: 5px; background: var(--bg-card-hover); color: var(--text-muted);
             font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .04em;
         }
-        #etaScreen .eta-section input:focus-visible {
+        #etaScreen .eta-section input:focus-visible,
+        #waypointScreen .wp-section input:focus-visible,
+        #waypointScreen .wp-leg input:focus-visible {
             outline: 2px solid var(--accent-light); outline-offset: 2px;
             border-color: var(--accent-color);
         }
@@ -1315,7 +1317,10 @@
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
         }
         #waypointScreen .wp-timezone-fields > div { min-width: 0; }
-        #waypointScreen .wp-voyage-grid label,
+        #waypointScreen .wp-voyage-grid label {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            min-width: 0; margin-bottom: 4px; font-size: 12px;
+        }
         #waypointScreen .wp-voyage-grid .label-accent { margin-bottom: 4px; font-size: 12px; }
         #waypointScreen .wp-voyage-grid input { min-height: 46px; padding: 8px 10px; }
         #waypointScreen .wp-voyage-grid .time-row { gap: 8px; }
@@ -1852,11 +1857,11 @@
                         <div class="label-accent">Timezone</div>
                         <div class="wp-timezone-fields">
                             <div>
-                                <label for="wpLocalTz">Local</label>
+                                <label for="wpLocalTz">Local <span class="wp-unit">UTC</span></label>
                                 <input type="number" id="wpLocalTz" min="-12" max="14" step="0.25">
                             </div>
                             <div>
-                                <label for="wpArrivalTz">Arrival</label>
+                                <label for="wpArrivalTz">Arrival <span class="wp-unit">UTC</span></label>
                                 <input type="number" id="wpArrivalTz" min="-12" max="14" step="0.25">
                             </div>
                         </div>
