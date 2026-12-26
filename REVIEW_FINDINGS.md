@@ -285,6 +285,44 @@ The merge diff for `d05eff9eeab5f352b1a1548255c38d2663be1be6` contains only `PLA
 
 | ID | Severity | File / line | Problem | Fix | Status |
 |---|---|---|---|---|---|
-| R-025 | Minor | `.github/workflows/ci.yml` — preview resolution/readiness steps | Cloudflare's PR bot metadata lagged behind the stable branch preview. The initial resolver rejected the stale metadata; subsequent attempts exposed an escaped-marker parsing issue and unauthenticated GitHub API rate limiting. | Added a stable branch-preview fallback restricted to the single changed runtime file `index.html`, and only accepts it after byte-for-byte comparison with the checked-out source. Added the workflow's built-in token with minimal `issues: read` permission and regression tests for the fallback/auth configuration. | **Partially fixed — resolver and exact-source comparison passed in workflow #52000722394; preview HTTP readiness and deployed-preview Playwright remain pending. No further resolver fixes planned without distinct new evidence.** |
+| R-025 | Minor | `.github/workflows/ci.yml` — preview resolution/readiness steps | Cloudflare's PR bot metadata lagged behind the stable branch preview. The initial resolver rejected the stale metadata; subsequent attempts exposed an escaped-marker parsing issue and unauthenticated GitHub API rate limiting. | Added a stable branch-preview fallback restricted to the single changed runtime file `index.html`, and only accepts it after byte-for-byte comparison with the checked-out source. Added the workflow's built-in token with minimal `issues: read` permission and regression tests for the fallback/auth configuration. | **Blocked — resolver and exact-source comparison passed in #52000722394 and #52002508482; the HTTP readiness step has not completed successfully, so deployed-preview Playwright remains unverified. Three distinct pipeline corrections have been attempted; no further resolver fixes planned without new distinct evidence.** |
 
 This is a preview verification pipeline issue, not evidence of a calculator runtime defect. Do not merge until the deployed-preview gate either passes or is explicitly reported as blocked.
+
+
+## 2026-12-27 — Phase 4/5 review and manual security pass
+
+### Changed-scope review
+
+| Area | Review result | Evidence |
+|---|---|---|
+| Existing Speed baseline | Preserved | Regression fixture 1,340 NM / 5d 12h remains 10.15 knots. |
+| Formula correctness | Pass | Pure helper tests cover Speed = Distance / Time, Time = Distance / Speed, Distance = Speed × Time. |
+| Input validation | Pass | Blank, negative, non-finite, invalid hour/minute, unsafe duration and out-of-range results are rejected. |
+| Zero-value rules | Pass | Time accepts zero distance; Distance accepts zero speed and zero elapsed time; Speed retains positive distance and positive duration requirements. |
+| Minute precision | Pass | Integer total minutes; Time mode rounds once to the nearest whole minute and splits into days/hours/minutes. |
+| State/result handling | Pass | Mode switches retain inputs; each calculation clears old output first; invalid-to-valid recovery is browser-tested. |
+| Sharing | Pass | Uses the current result label/value and suppresses empty/invalid output. |
+| Accessibility | Pass by implementation/tests | Native buttons, aria-pressed, labelled inputs, role=group, focus-visible style, hidden controls removed from interaction, aria-live result/notice. |
+| Responsive/theme | Pass locally | Playwright checks all 6 supported widths and both themes, including each Speed mode; no physical-device claim. |
+| Scope isolation | Pass | Only index.html contains app runtime changes; no other calculator formula or state changed. |
+| Dependencies | Pass | No new runtime dependencies or package changes. |
+| CI permissions | Pass by inspection | Workflow token is used only for GET PR comments and has issues:read plus contents:read; no write permission and no token logging. |
+
+### Manual security review
+
+- The new calculator logic is pure numeric calculation code. Inputs are converted with Number and validated with Number.isFinite / Number.isSafeInteger before use.
+- Calculated Time is rendered with textContent. Speed and Distance use toFixed numeric strings plus fixed unit markup; no user-provided string reaches an HTML sink.
+- Mode labels are fixed internal strings. Sharing uses text content and the platform share/clipboard APIs; no remote calculation endpoint or user data storage was added.
+- No auth, database, external API, new runtime script, secret, credential or production setting was introduced.
+- The preview resolver's stable branch fallback is restricted to index.html and accepts it only after byte-for-byte comparison with the checked-out file. Its GitHub token is scoped read-only.
+- No new Critical or Major application-code finding was identified in this author-context pass.
+
+### Review limitations and release gates
+
+- No fresh-context subagent or independent reviewer tool is available. The existing @copilot request on earlier PR #14 has no independent review response; no /code-review or /security-review command is available. R-003 and R-018 remain open.
+- No physical Android/iOS device or emulator is attached. Viewport emulation does not prove native keypad, touch or share-sheet behaviour. R-020 remains open.
+- The PR workflow has passed static/Node and local Playwright tests, and the preview resolver passed exact-source verification. The subsequent HTTP readiness step did not produce a successful result; deployed-preview Playwright remains unverified. R-025 remains open.
+- No production Worker deployment, live-site browser test or production-log inspection was performed. The existing R-019 production verification gate remains open.
+
+**Review verdict:** no new Critical or Major application finding identified; release is **NOT READY** while independent review, deployed-preview verification and existing production/device gates remain open.
