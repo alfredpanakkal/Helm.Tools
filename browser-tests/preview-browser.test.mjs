@@ -564,3 +564,63 @@ test('Waypoint ETA long names keep leg controls inside narrow mobile viewports',
     await browser.close();
   }
 });
+
+
+test('ETA and Waypoint ETA show useful empty states and live result updates', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+
+    await page.locator('.calc-card').nth(0).click();
+    await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+    await page.locator('#etaLocalTz').fill('0');
+    await page.locator('#etaArrivalTz').fill('0');
+    await page.locator('#etaDistance').fill('100');
+    await page.locator('#etaMinSpeed').fill('10');
+    await page.locator('#etaMaxSpeed').fill('10');
+    await page.locator('#etaInterval').fill('1');
+
+    assert.equal(await page.locator('#etaResultsBody tr').count(), 1);
+    assert.equal(await page.locator('#etaEmptyState').isVisible(), false);
+    assert.match(await page.locator('#etaUpdateStatus').innerText(), /1 estimate updated/i);
+    assert.ok(await page.locator('#etaResultsBody tr td:nth-child(2) strong').count() === 1);
+    const firstEta = await page.locator('#etaResultsBody tr td:nth-child(2)').innerText();
+    await page.locator('#etaDistance').fill('200');
+    const secondEta = await page.locator('#etaResultsBody tr td:nth-child(2)').innerText();
+    assert.notEqual(secondEta, firstEta, 'ETA visibly refreshes when distance changes');
+    await page.locator('#etaCurrentDate').fill('');
+    assert.equal(await page.locator('#etaResultsBody tr').count(), 0);
+    assert.equal(await page.locator('#etaEmptyState').isVisible(), true);
+    assert.equal(await page.locator('#etaUpdateStatus').innerText(), '');
+
+    await page.locator('.calc-card').nth(1).click();
+    await page.locator('#wpCurrentDate').fill('2026-12-24T12:30');
+    await page.locator('#wpLocalTz').fill('0');
+    await page.locator('#wpArrivalTz').fill('0');
+    await page.locator('#waypointScreen .btn-add').click();
+    await page.locator('#wpName1').fill('Pilot Station');
+    await page.locator('#wpDist1').fill('10');
+    await page.locator('#wpSpeed1').fill('10');
+
+    assert.equal(await page.locator('#wpResultsBody tr').count(), 2);
+    assert.equal(await page.locator('#wpEmptyState').isVisible(), false);
+    assert.match(await page.locator('#wpUpdateStatus').innerText(), /1 leg updated/i);
+    assert.ok(await page.locator('#wpResultsBody tr:first-child td[data-label="ETA"] strong').count() === 1);
+    const firstWaypointEta = await page.locator('#wpResultsBody tr:first-child td[data-label="ETA"]').innerText();
+    await page.locator('#wpDist1').fill('20');
+    const secondWaypointEta = await page.locator('#wpResultsBody tr:first-child td[data-label="ETA"]').innerText();
+    assert.notEqual(secondWaypointEta, firstWaypointEta, 'Waypoint ETA visibly refreshes when leg distance changes');
+    await page.locator('#wpDist1').fill('');
+    assert.equal(await page.locator('#wpResultsBody tr').count(), 0);
+    assert.equal(await page.locator('#wpEmptyState').isVisible(), true);
+    assert.equal(await page.locator('#wpUpdateStatus').innerText(), '');
+    assert.deepEqual(pageErrors, []);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});

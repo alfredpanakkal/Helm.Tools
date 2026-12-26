@@ -508,3 +508,16 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **RED evidence:** Test-first commit a5e3fa1f8fd6d5d19c2314c82c142e44b0b5db99 added source-level assertions and a Playwright long-name viewport test. Push CI [#51951079382](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951079382) failed at the regression-test step as expected; the browser job was skipped.
 - **Implementation:** Updated only the dynamic waypoint row template and Waypoint ETA-scoped CSS. Existing IDs, input handlers, waypoint ordering, remove/undo behaviour, calculation function, and ten-waypoint limit remain unchanged.
 - **Current status:** Implementation pushed; focused/full CI and preview verification pending.
+
+
+### Phase 2 — Waypoint ETA dynamic-leg craft completed
+
+- Implementation commit: a8c0577f53da75464581f369bc9b9568284a6090.
+- Push CI [#51951149821](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951149821) and PR CI [#51951156151](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951156151) passed the full Node and Playwright suites, including the new 360px/390px long-name test.
+- Phase 2 is complete. Dynamic row inputs retain their existing IDs and handlers; waypoint calculation and remove/undo logic are unchanged.
+
+### Phase 3 — Results presentation quality
+
+- RED test commit adds source and browser assertions for meaningful empty states, accessible live update feedback, ETA-first visual hierarchy, and result refresh after input changes.
+- The browser test covers both ETA calculators and verifies invalid input clears stale results.
+- Current status: test-first commit pending implementation.

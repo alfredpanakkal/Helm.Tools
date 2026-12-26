@@ -33,3 +33,14 @@ test('ETA inputs have explicit visible keyboard focus styling', () => {
   assert.match(etaCss, /#etaScreen \.eta-section input:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent-light\)/);
   assert.match(etaCss, /#etaScreen \.eta-section input:focus-visible\s*\{[^}]*outline-offset:\s*2px/);
 });
+
+
+test('ETA results expose an empty state and accessible update status', () => {
+  assert.match(etaMarkup, /id="etaEmptyState" class="eta-empty-state"/);
+  assert.match(etaMarkup, /id="etaUpdateStatus" class="eta-update-status" role="status" aria-live="polite"/);
+});
+
+test('ETA arrival values have primary hierarchy over supporting speed and duration', () => {
+  assert.match(etaCss, /#etaScreen \.eta-results-table td:nth-child\(2\)\s*\{[^}]*font-weight:\s*700[^}]*color:\s*var\(--text-bright\)/);
+  assert.match(etaCss, /#etaScreen \.eta-results-table td:last-child\s*\{[^}]*color:\s*var\(--text-muted\)/);
+});

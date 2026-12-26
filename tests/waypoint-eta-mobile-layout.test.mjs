@@ -56,3 +56,13 @@ test('Waypoint ETA labels keep unit tokens aligned without squeezing the field t
   assert.match(html, /#waypointScreen \.wp-leg label\s*\{[^}]*display:\s*flex[^}]*justify-content:\s*space-between/);
   assert.match(html, /#waypointScreen \.wp-unit\s*\{[^}]*flex:\s*0 0 auto/);
 });
+
+
+test('Waypoint ETA results expose an empty state and accessible update status', () => {
+  assert.match(waypointMarkup, /id="wpEmptyState" class="wp-empty-state"/);
+  assert.match(waypointMarkup, /id="wpUpdateStatus" class="wp-update-status" role="status" aria-live="polite"/);
+});
+
+test('Waypoint ETA makes each leg arrival the primary result value', () => {
+  assert.match(html, /#waypointScreen \.wp-results-table td\[data-label="ETA"\]\s*\{[^}]*font-weight:\s*700[^}]*color:\s*var\(--text-bright\)/);
+});
