@@ -2870,7 +2870,7 @@
             if (input === '') return { valid: false, error: `Enter ${label}.` };
             const value = Number(input);
             if (!Number.isFinite(value) || value < 0 || (!allowZero && value === 0)) {
-                return { valid: false, error: allowZero ? `Enter a valid ${label} (zero or greater).` : `Enter ${label} greater than zero.` };
+                return { valid: false, error: allowZero ? `Enter a valid ${label} (zero or greater).` : `Enter a ${label} greater than zero.` };
             }
             return { valid: true, value };
         };
@@ -2905,7 +2905,7 @@
         let speed;
         let elapsed;
         if (mode === 'speed' || mode === 'time') {
-            distance = readNumber('distance', mode === 'speed' ? 'a distance' : 'a distance', mode !== 'speed');
+            distance = readNumber('distance', 'distance', mode !== 'speed');
             if (!distance.valid) {
                 if (mode === 'speed' && distance.error === 'Enter a distance greater than zero.') {
                     return invalid('Enter a distance greater than zero.');
@@ -2914,7 +2914,7 @@
             }
         }
         if (mode === 'time' || mode === 'distance') {
-            speed = readNumber('speed', 'a speed', mode === 'distance');
+            speed = readNumber('speed', 'speed', mode === 'distance');
             if (!speed.valid) {
                 if (mode === 'time' && speed.error === 'Enter a speed greater than zero.') {
                     return invalid('Enter a speed greater than zero.');
