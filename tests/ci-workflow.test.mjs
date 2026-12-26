@@ -27,3 +27,13 @@ test('Cloudflare preview verification runs for every release PR to main', () => 
   assert.match(workflow, /id="etaEmptyState"/);
   assert.match(workflow, /id="wpEmptyState"/);
 });
+
+
+test('Cloudflare preview may be reused only when commits differ by docs, tests or CI files', () => {
+  assert.match(workflow, /git diff', '\\-\\-name-only'/);
+  assert.match(workflow, /runtimeChanges\.length/);
+  assert.match(workflow, /path\.startsWith\('docs\/'\)/);
+  assert.match(workflow, /path\.startsWith\('tests\/'\)/);
+  assert.match(workflow, /path\.startsWith\('\.github\/'\)/);
+  assert.match(workflow, /source is unchanged since deployed commit/);
+});

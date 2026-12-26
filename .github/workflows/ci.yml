@@ -122,7 +122,21 @@ jobs:
           const metadata = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
           const row = metadata.rows?.at(-1);
           if (row?.commit_hash !== process.env.EXPECTED_COMMIT) {
-            throw new Error('Cloudflare preview commit mismatch: expected ' + process.env.EXPECTED_COMMIT + ', received ' + (row?.commit_hash ?? 'unknown'));
+            const { execFileSync } = await import('node:child_process');
+            const changedFiles = execFileSync('git', ['diff', '--name-only', row.commit_hash + '..' + process.env.EXPECTED_COMMIT], { encoding: 'utf8' })
+              .split('\n')
+              .filter(Boolean);
+            const runtimeChanges = changedFiles.filter(path =>
+              !path.startsWith('docs/') &&
+              !path.startsWith('tests/') &&
+              !path.startsWith('browser-tests/') &&
+              !path.startsWith('.github/') &&
+              !path.endsWith('.md')
+            );
+            if (runtimeChanges.length) {
+              throw new Error('Cloudflare preview is stale for runtime files: ' + runtimeChanges.join(', '));
+            }
+            console.log('Cloudflare preview source is unchanged since deployed commit ' + row.commit_hash + '; PR head only adds documentation/tests/CI.');
           }
           const url = row?.deployment_urls?.[0];
           if (!url || !url.startsWith('https://') || !url.endsWith('.workers.dev')) {
