@@ -521,3 +521,10 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - RED test commit adds source and browser assertions for meaningful empty states, accessible live update feedback, ETA-first visual hierarchy, and result refresh after input changes.
 - The browser test covers both ETA calculators and verifies invalid input clears stale results.
 - Current status: test-first commit pending implementation.
+
+
+### Phase 3 — Results presentation quality
+
+- **RED evidence:** Test-first commit 94e32dbbd0b540bd7c110a263adc4a793c87450a added source and browser assertions for empty states, accessible update status, primary ETA hierarchy, and live refresh. Push CI [#51951448453](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951448453) failed at the regression-test step as expected; the browser job was skipped.
+- **Implementation:** Adds concise result headings, calm empty states, live update status, and clearer primary ETA emphasis to both ETA calculators. Calculation functions only toggle presentation state and update status text; formulas, rounding, row order, timestamps, and timezone calculations are unchanged.
+- **Current status:** Implementation pushed; focused/full CI and preview verification pending.

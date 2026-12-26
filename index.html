@@ -1211,10 +1211,37 @@
         #etaScreen .eta-section input { min-height: 46px; padding: 8px 10px; }
         #etaScreen .eta-section .time-row { gap: 8px; }
         #etaScreen .eta-section .btn-now { flex: 0 0 49px; min-width: 49px; min-height: 49px; }
+        #etaScreen .eta-results-heading,
+        #waypointScreen .wp-results-heading {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            margin-bottom: 10px;
+        }
+        #etaScreen .eta-results-heading h3,
+        #waypointScreen .wp-results-heading h3 {
+            margin: 0; color: var(--text-bright); font-size: 13px; font-weight: 700; line-height: 1.35;
+        }
+        #etaScreen .eta-results-heading p,
+        #waypointScreen .wp-results-heading p {
+            margin: 2px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.35;
+        }
+        #etaScreen .eta-update-status,
+        #waypointScreen .wp-update-status {
+            flex: 0 0 auto; color: var(--accent-light); font-size: 11px;
+            font-weight: 650; text-align: right; white-space: nowrap;
+        }
+        #etaScreen .eta-empty-state,
+        #waypointScreen .wp-empty-state {
+            margin: 0 0 10px; padding: 12px; border: 1px dashed var(--border-color);
+            border-radius: 7px; background: var(--bg-card-hover); color: var(--text-muted);
+            font-size: 12px; line-height: 1.45;
+        }
         #etaScreen .eta-results-table {
             width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse;
             white-space: normal; font-variant-numeric: tabular-nums;
         }
+        #etaScreen .eta-results-table td:first-child { color: var(--text-muted); font-weight: 600; }
+        #etaScreen .eta-results-table td:nth-child(2) { color: var(--text-bright); font-weight: 700; }
+        #etaScreen .eta-results-table td:last-child { color: var(--text-muted); font-size: 12px; }
         #etaScreen .eta-results-table th,
         #etaScreen .eta-results-table td {
             padding: 9px 5px; vertical-align: middle; overflow-wrap: anywhere;
@@ -1321,6 +1348,11 @@
             width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse;
             white-space: normal; font-variant-numeric: tabular-nums;
         }
+        #waypointScreen .wp-results-table td[data-label="Waypoint"] strong,
+        #waypointScreen .wp-results-table td[data-label="ETA"] {
+            color: var(--text-bright); font-weight: 700;
+        }
+        #waypointScreen .wp-results-table tbody tr.total-row { border-top: 2px solid var(--accent-color); }
         #waypointScreen .wp-results-table th,
         #waypointScreen .wp-results-table td { padding: 7px 4px; vertical-align: middle; overflow-wrap: anywhere; }
         #waypointScreen .wp-results-table th { font-size: 11px; line-height: 1.3; }
@@ -1770,6 +1802,14 @@
         </div>
 
         <div class="card eta-results-card">
+            <div class="eta-results-heading">
+                <div>
+                    <h3>Speed interval results</h3>
+                    <p>Estimated arrival by speed</p>
+                </div>
+                <span id="etaUpdateStatus" class="eta-update-status" role="status" aria-live="polite"></span>
+            </div>
+            <p id="etaEmptyState" class="eta-empty-state">Enter the voyage details and speed range to see estimated arrival times.</p>
             <div class="table-wrap">
                 <table class="eta-results-table" aria-label="ETA results">
                     <thead>
@@ -1835,6 +1875,14 @@
         </div>
 
         <div class="card wp-results-card">
+            <div class="wp-results-heading">
+                <div>
+                    <h3>Route schedule</h3>
+                    <p>Arrival time and steaming time by leg</p>
+                </div>
+                <span id="wpUpdateStatus" class="wp-update-status" role="status" aria-live="polite"></span>
+            </div>
+            <p id="wpEmptyState" class="wp-empty-state">Add a waypoint and enter its distance and speed to build the route schedule.</p>
             <div class="table-wrap"><table class="wp-results-table" aria-label="Waypoint ETA results">
                 <thead>
                     <tr>
@@ -2658,7 +2706,11 @@
 
     function calculateETA() {
         const tbody = document.getElementById('etaResultsBody');
+        const emptyState = document.getElementById('etaEmptyState');
+        const updateStatus = document.getElementById('etaUpdateStatus');
         tbody.innerHTML = '';
+        if (emptyState) emptyState.hidden = false;
+        if (updateStatus) updateStatus.textContent = '';
         const notice = document.getElementById('etaNotice');
         notice.textContent = '';
 
@@ -2743,10 +2795,14 @@
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td data-label="Speed">${speed.toFixed(2)} kts</td>
-                <td data-label="ETA">${etaString}</td>
+                <td data-label="ETA"><strong>${etaString}</strong></td>
                 <td data-label="Steaming time">${steamingTimeString}</td>
             `;
             tbody.appendChild(tr);
+        }
+        if (emptyState) emptyState.hidden = tbody.children.length > 0;
+        if (updateStatus && tbody.children.length > 0) {
+            updateStatus.textContent = tbody.children.length + (tbody.children.length === 1 ? ' estimate updated' : ' estimates updated');
         }
     }
     // ETA inputs
@@ -3112,7 +3168,11 @@
 
     function calculateWaypointETA() {
         const tbody = document.getElementById('wpResultsBody');
+        const emptyState = document.getElementById('wpEmptyState');
+        const updateStatus = document.getElementById('wpUpdateStatus');
         tbody.innerHTML = '';
+        if (emptyState) emptyState.hidden = false;
+        if (updateStatus) updateStatus.textContent = '';
         const notice = document.getElementById('waypointNotice');
         notice.textContent = '';
 
@@ -3215,6 +3275,10 @@
                 <td colspan="2"><strong style="color:var(--accent-light);">${totalDuration.days}d ${totalDuration.hrs}h ${totalDuration.mins}m</strong></td>
             `;
             tbody.appendChild(tr);
+        }
+        if (emptyState) emptyState.hidden = tbody.children.length > 0;
+        if (updateStatus && waypoints.length > 0) {
+            updateStatus.textContent = waypoints.length + (waypoints.length === 1 ? ' leg updated' : ' legs updated');
         }
     }
     // Waypoint inputs listener
