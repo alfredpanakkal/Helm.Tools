@@ -34,8 +34,7 @@ test('ETA input grids align field groups consistently at their top edges', () =>
 });
 
 test('ETA inputs have explicit visible keyboard focus styling', () => {
-  assert.match(etaCss, /#etaScreen \.eta-section input:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent-light\)/);
-  assert.match(etaCss, /#etaScreen \.eta-section input:focus-visible\s*\{[^}]*outline-offset:\s*2px/);
+  assert.match(etaCss, /#etaScreen \.eta-section input:focus-visible,\s*#waypointScreen \.wp-section input:focus-visible,\s*#waypointScreen \.wp-leg input:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent-light\)[^}]*outline-offset:\s*2px[^}]*border-color:\s*var\(--accent-color\)/);
 });
 
 
