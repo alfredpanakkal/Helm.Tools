@@ -501,3 +501,10 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - RED test commit adds source assertions for compact NM/KTS tokens, a fixed-control/flexible-name grid, and narrow viewport behaviour.
 - Verification: focused source assertions and the browser flow at 360px and 390px will run in CI; the test-only push is expected to fail before implementation.
 - Current status: test-first commit pending implementation.
+
+
+### Phase 2 — Waypoint ETA dynamic-leg craft
+
+- **RED evidence:** Test-first commit a5e3fa1f8fd6d5d19c2314c82c142e44b0b5db99 added source-level assertions and a Playwright long-name viewport test. Push CI [#51951079382](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951079382) failed at the regression-test step as expected; the browser job was skipped.
+- **Implementation:** Updated only the dynamic waypoint row template and Waypoint ETA-scoped CSS. Existing IDs, input handlers, waypoint ordering, remove/undo behaviour, calculation function, and ten-waypoint limit remain unchanged.
+- **Current status:** Implementation pushed; focused/full CI and preview verification pending.

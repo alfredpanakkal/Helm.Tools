@@ -1296,10 +1296,23 @@
         #waypointScreen .wp-route-card .section-title { margin-bottom: 10px; }
         #waypointScreen .wp-leg { margin: 0; padding: 10px 0; border-top: 1px solid var(--border-color); }
         #waypointScreen .wp-leg:first-child { border-top: 0; padding-top: 2px; }
-        #waypointScreen .wp-leg .dynamic-row-header { gap: 8px; margin-bottom: 8px; }
+        #waypointScreen .wp-leg .dynamic-row-header {
+            display: grid; grid-template-columns: auto minmax(0, 1fr) 44px;
+            align-items: end; gap: 8px; margin-bottom: 8px;
+        }
         #waypointScreen .wp-leg .dynamic-name-field { min-width: 0; }
-        #waypointScreen .wp-leg label { margin-bottom: 4px; font-size: 12px; }
-        #waypointScreen .wp-leg input { min-height: 44px; padding: 8px 10px; }
+        #waypointScreen .wp-leg label {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            min-width: 0; margin-bottom: 4px; font-size: 12px;
+        }
+        #waypointScreen .wp-unit {
+            display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+            min-height: 18px; padding: 2px 6px; border: 1px solid var(--border-color);
+            border-radius: 5px; background: var(--bg-card-hover); color: var(--text-muted);
+            font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .04em;
+        }
+        #waypointScreen .wp-leg input { min-width: 0; min-height: 44px; padding: 8px 10px; }
+        #waypointScreen .wp-leg .input-row > div { min-width: 0; }
         #waypointScreen .wp-leg .input-row { gap: 9px 10px; }
         #waypointScreen .wp-leg .dynamic-row-badge { flex: 0 0 auto; min-width: 42px; padding: 7px 8px; }
         #waypointScreen .wp-leg .remove-row-btn { flex: 0 0 44px; width: 44px; min-width: 44px; min-height: 44px; }
@@ -3057,11 +3070,11 @@
             </div>
             <div class="input-row">
                 <div>
-                    <label for="wpDist${wpNum}">Distance (Nm)</label>
+                    <label for="wpDist${wpNum}">Distance <span class="wp-unit">NM</span></label>
                     <input type="number" id="wpDist${wpNum}" value="${escapeHtml(wpDist)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
                 <div>
-                    <label for="wpSpeed${wpNum}">Speed (kts)</label>
+                    <label for="wpSpeed${wpNum}">Speed <span class="wp-unit">KTS</span></label>
                     <input type="number" id="wpSpeed${wpNum}" value="${escapeHtml(wpSpeed)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
             </div>
