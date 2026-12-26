@@ -93,3 +93,11 @@ The earlier calculator validation, safety, and compact-layout phases are complet
 - Implementation plan: `docs/superpowers/plans/2026-12-24-eta-calculators-polish.md`
 
 The follow-up must preserve calculation behaviour, IDs, event handlers, timezone and time-format preferences, and existing limits. It must not modify CPA/TCPA or other calculators, add dependencies, or deploy production before all gates pass.
+
+
+### ETA calculator polish status
+
+- Phases 0–4 are complete on build/integration.
+- Phase 5 adds exact baseline calculation comparisons, the six-viewport/two-theme responsive matrix, and a corrected Cloudflare preview verification gate.
+- Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) is intentionally left open and unmerged pending final review and owner release instructions.
+- No production deployment or production configuration change is included.

@@ -15,3 +15,15 @@ test('browser screenshot baseline resolves for pull requests, pushes and manual 
 test('browser screenshot baseline replaces the all-zero initial-push SHA', () => {
   assert.match(workflow, /if \[\[ "\$BASE_SHA" =~ \^0\+\$ \]\]; then/);
 });
+
+
+test('Cloudflare preview verification runs for every release PR to main', () => {
+  const conditions = workflow.match(/if: \$\{\{ github\.event_name == 'pull_request'[^}]+\}\}/g) ?? [];
+  assert.equal(conditions.length, 3, 'resolve, wait and deployed-browser steps share the release PR gate');
+  for (const condition of conditions) assert.match(condition, /github\.base_ref == 'main'/);
+  assert.doesNotMatch(workflow, /phase\/12-clear-preserve-time-format/);
+  assert.match(workflow, /row\?\.commit_hash !== process\.env\.EXPECTED_COMMIT/);
+  assert.match(workflow, /EXPECTED_COMMIT: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/);
+  assert.match(workflow, /id="etaEmptyState"/);
+  assert.match(workflow, /id="wpEmptyState"/);
+});

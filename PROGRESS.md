@@ -541,3 +541,19 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 - Browser CI [#51951700837](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951700837) passed all 15 preceding browser tests and failed the new combined results-flow test at its attempt to click the Waypoint ETA home-card while still inside the ETA screen.
 - The application correctly hides the home catalogue while a calculator is open. Updated the test to use the existing `#backBtn` navigation before opening Waypoint ETA. No application behaviour or test assertion was weakened.
+
+
+### Phase 4 — shared controls and theme consistency completed
+
+- Phase implementation PR [#31](https://github.com/alfredpanakkal/Helm.Tools/pull/31) merged into build/integration as 598876ca2c531faaf4ecce37c074cd53831b0b62.
+- Final Phase 4 CI [#51952663470](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51952663470) passed the full Node regression suite and Playwright browser suite.
+- Waypoint ETA local and arrival timezone labels now show the same compact UTC unit tokens as ETA by Speed Interval. Label alignment and focus styling are shared across the two ETA screens.
+- The 12H/24H control continues to use the existing setEtaTimeFormat() function and helmEtaTimeFormat localStorage key. Browser checks cover selected state, focus visibility and WCAG AA text contrast in Light and Bridge Dark.
+- Calculation functions, timezone conversion, quarter-hour offsets, IDs, event handlers, and result limits were not changed in Phase 4.
+
+### Phase 5 — responsive verification and handoff
+
+- Added a fixed-fixture browser comparison that requires ETA and Waypoint ETA result rows and route totals to exactly match the PR base revision.
+- Added an ETA-specific responsive/theme matrix for 360, 390, 412, 430, 768 and 1440px in Light and Bridge Dark, checking overflow, clipped result cells, remove-control visibility, keyboard focus and browser errors.
+- Corrected the Cloudflare preview CI gate to run on release PRs targeting main instead of one historical phase branch. The workflow now verifies the preview commit matches the PR head and checks the deployed ETA/Waypoint empty-state, timezone-unit and focus-style markers before running Playwright against the deployed preview.
+- Phase 5 CI and final PR #30 Cloudflare preview verification are pending.

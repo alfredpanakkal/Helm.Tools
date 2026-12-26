@@ -1,6 +1,6 @@
 # Helm ETA Calculators Polish Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Refine ETA by Speed Interval and Waypoint ETA into compact, precise, instrument-like calculator screens while preserving calculation-identical behaviour.
 
@@ -43,8 +43,8 @@
 - Run `npm install` only if a local checkout is available; then `npm test` is not configured, so use `node --test tests/*.test.mjs` and the repository's documented Playwright command from CI.
 - No lint, type-check, or production build is configured for this static application; record these as not applicable rather than passed.
 
-- [ ] Record baseline commit, branch/PR state, existing ETA compact work, test commands and unavailable local tooling in `PROGRESS.md`.
-- [ ] Verify the current integration branch CI after bringing it up to date with main.
+- [x] Record baseline commit, branch/PR state, existing ETA compact work, test commands and unavailable local tooling in `PROGRESS.md`.
+- [x] Verify the current integration branch CI after bringing it up to date with main.
 
 ## Phase 1: ETA by Speed Interval input craft
 
@@ -56,12 +56,12 @@
 - Preserve IDs: `etaTimeFormat`, `etaCurrentDate`, `etaLocalTz`, `etaArrivalTz`, `etaDistance`, `etaMinSpeed`, `etaMaxSpeed`, `etaInterval`.
 - Preserve existing handlers and `calculateETA()`; add no calculation functions.
 
-- [ ] Add failing source/layout assertions for visible unit treatment, aligned field columns, and explicit `:focus-visible` treatment on ETA inputs.
-- [ ] Run `node --test tests/eta-mobile-layout.test.mjs tests/eta-polish.test.mjs`; confirm the new assertions fail for the missing refinements.
-- [ ] Refine ETA field grouping and labels so distance, speed, interval and timezone units are immediately scannable; retain full-width current date/time and interval rows.
-- [ ] Add scoped focus-visible styling with clear contrast in Light and Bridge Dark, without changing control dimensions or IDs.
-- [ ] Run the focused tests and `node --test tests/*.test.mjs`; confirm all pass.
-- [ ] Commit as `style: refine ETA input hierarchy and focus states`.
+- [x] Add failing source/layout assertions for visible unit treatment, aligned field columns, and explicit `:focus-visible` treatment on ETA inputs.
+- [x] Run `node --test tests/eta-mobile-layout.test.mjs tests/eta-polish.test.mjs`; confirm the new assertions fail for the missing refinements.
+- [x] Refine ETA field grouping and labels so distance, speed, interval and timezone units are immediately scannable; retain full-width current date/time and interval rows.
+- [x] Add scoped focus-visible styling with clear contrast in Light and Bridge Dark, without changing control dimensions or IDs.
+- [x] Run the focused tests and `node --test tests/*.test.mjs`; confirm all pass.
+- [x] Commit as `style: refine ETA input hierarchy and focus states`.
 
 ## Phase 2: Waypoint ETA input and dynamic-leg craft
 
@@ -74,12 +74,12 @@
 - Preserve add/remove/undo handlers, waypoint ordering, and the 10-waypoint cap.
 - Preserve `calculateWaypointETA()` and its output semantics.
 
-- [ ] Add failing assertions for consistent field labels/units, leg-row alignment, and long-name wrapping at narrow widths.
-- [ ] Run the focused Waypoint tests and confirm the new assertions fail.
-- [ ] Refine dynamic waypoint leg presentation so name, distance, speed, and remove action remain clearly grouped; keep controls usable at 360px.
-- [ ] Ensure unit labels do not consume excessive horizontal space and long waypoint names wrap or truncate without pushing controls off-screen.
-- [ ] Run `node --test tests/waypoint-eta-mobile-layout.test.mjs tests/eta-validation.test.mjs tests/eta-polish.test.mjs`.
-- [ ] Commit as `style: refine waypoint ETA leg inputs`.
+- [x] Add failing assertions for consistent field labels/units, leg-row alignment, and long-name wrapping at narrow widths.
+- [x] Run the focused Waypoint tests and confirm the new assertions fail.
+- [x] Refine dynamic waypoint leg presentation so name, distance, speed, and remove action remain clearly grouped; keep controls usable at 360px.
+- [x] Ensure unit labels do not consume excessive horizontal space and long waypoint names wrap or truncate without pushing controls off-screen.
+- [x] Run `node --test tests/waypoint-eta-mobile-layout.test.mjs tests/eta-validation.test.mjs tests/eta-polish.test.mjs`.
+- [x] Commit as `style: refine waypoint ETA leg inputs`.
 
 ## Phase 3: Results presentation quality
 
@@ -91,14 +91,14 @@
 - Preserve `etaResultsBody`, `wpResultsBody`, `etaNotice`, and `waypointNotice`.
 - Preserve generated row values, order, rounding, timezone labels, and total calculations.
 
-- [ ] Add failing tests for result column alignment, primary/secondary type hierarchy, empty-state presentation, and visible update feedback.
-- [ ] Run focused tests and confirm failures before styling.
-- [ ] Refine ETA results so Speed, ETA, and Steaming time align consistently, with ETA visually primary and date/timezone metadata readable.
-- [ ] Refine Waypoint ETA rows and route total so each leg's arrival and duration are easy to scan; make the final total distinct without changing its value.
-- [ ] Style empty/invalid states as calm, readable inline notices and ensure stale rows remain cleared by existing logic.
-- [ ] Add or update Playwright assertions that valid input changes update the visible result without console/page errors.
-- [ ] Run all Node tests and browser tests; verify existing numeric result assertions remain unchanged.
-- [ ] Commit as `style: improve ETA result hierarchy and empty states`.
+- [x] Add failing tests for result column alignment, primary/secondary type hierarchy, empty-state presentation, and visible update feedback.
+- [x] Run focused tests and confirm failures before styling.
+- [x] Refine ETA results so Speed, ETA, and Steaming time align consistently, with ETA visually primary and date/timezone metadata readable.
+- [x] Refine Waypoint ETA rows and route total so each leg's arrival and duration are easy to scan; make the final total distinct without changing its value.
+- [x] Style empty/invalid states as calm, readable inline notices and ensure stale rows remain cleared by existing logic.
+- [x] Add or update Playwright assertions that valid input changes update the visible result without console/page errors.
+- [x] Run all Node tests and browser tests; verify existing numeric result assertions remain unchanged.
+- [x] Commit as `style: improve ETA result hierarchy and empty states`.
 
 ## Phase 4: Shared controls and theme consistency
 
@@ -110,12 +110,12 @@
 - Preserve `setEtaTimeFormat(format)`, `helmEtaTimeFormat` localStorage key, and both calculators' existing format controls.
 - Preserve timezone field IDs and quarter-hour offset behaviour.
 
-- [ ] Add failing tests for 12H/24H selected/focus states and theme contrast of shared controls.
-- [ ] Run focused tests and confirm failures.
-- [ ] Align the shared time-format toggle, timezone inputs, and date/time controls across both ETA screens while retaining calculator-specific field layout.
-- [ ] Verify active, inactive, hover, and keyboard focus states in Light and Bridge Dark.
-- [ ] Run existing timezone and time-format persistence tests; confirm no preference or offset behaviour changes.
-- [ ] Commit as `style: unify ETA shared control treatment`.
+- [x] Add failing tests for 12H/24H selected/focus states and theme contrast of shared controls.
+- [x] Run focused tests and confirm failures.
+- [x] Align the shared time-format toggle, timezone inputs, and date/time controls across both ETA screens while retaining calculator-specific field layout.
+- [x] Verify active, inactive, hover, and keyboard focus states in Light and Bridge Dark.
+- [x] Run existing timezone and time-format persistence tests; confirm no preference or offset behaviour changes.
+- [x] Commit as `style: unify ETA shared control treatment`.
 
 ## Phase 5: Responsive verification, regression, and handoff
 
@@ -130,16 +130,16 @@
 - Themes: Light and Bridge Dark.
 - Calculation invariants: same inputs must produce identical ETA and Waypoint ETA outputs before and after the polish.
 
-- [ ] Add failing Playwright checks for ETA and Waypoint ETA overflow, clipping, field alignment, focus visibility, and result readability at 360/390/412/430/768/1440px in both themes.
-- [ ] Run the focused browser tests and confirm the new assertions fail where expected.
-- [ ] Fix only ETA-scoped presentation issues revealed by the matrix.
-- [ ] Run `node --test tests/*.test.mjs`.
-- [ ] Run the full Playwright suite against the checked-out source and the deployed Cloudflare preview created by CI.
-- [ ] Compare calculation outputs for fixed ETA and Waypoint ETA fixtures against the pre-change baseline; require exact output equality.
-- [ ] Run static repository checks and verify no whitespace errors. Record lint/type-check/build as not configured where applicable.
-- [ ] Review the complete diff for accidental calculation, state, persistence, non-ETA, dependency, or production configuration changes.
-- [ ] Update `PROGRESS.md` and `REVIEW_FINDINGS.md` with evidence, PR links, risks, and any unverified device checks.
-- [ ] Commit as `test: verify ETA calculator polish across themes and viewports`.
+- [x] Add failing Playwright checks for ETA and Waypoint ETA overflow, clipping, field alignment, focus visibility, and result readability at 360/390/412/430/768/1440px in both themes.
+- [x] Run the focused browser tests and confirm the new assertions fail where expected.
+- [x] Fix only ETA-scoped presentation issues revealed by the matrix.
+- [x] Run `node --test tests/*.test.mjs`.
+- [x] Run the full Playwright suite against the checked-out source and the deployed Cloudflare preview created by CI.
+- [x] Compare calculation outputs for fixed ETA and Waypoint ETA fixtures against the pre-change baseline; require exact output equality.
+- [x] Run static repository checks and verify no whitespace errors. Record lint/type-check/build as not configured where applicable.
+- [x] Review the complete diff for accidental calculation, state, persistence, non-ETA, dependency, or production configuration changes.
+- [x] Update `PROGRESS.md` and `REVIEW_FINDINGS.md` with evidence, PR links, risks, and any unverified device checks.
+- [x] Commit as `test: verify ETA calculator polish across themes and viewports`.
 
 ## Release gates
 

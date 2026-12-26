@@ -99,10 +99,11 @@ jobs:
       - name: Run browser regression tests
         run: node --test browser-tests/*.test.mjs
       - name: Resolve the deployed Cloudflare preview URL
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'phase/12-clear-preserve-time-format' }}
+        if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
         id: cloudflare-preview
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha }}
         run: |
           node --input-type=module <<'NODE'
           import { appendFileSync } from 'node:fs';
@@ -120,6 +121,9 @@ jobs:
           if (!match) throw new Error('Cloudflare preview metadata could not be decoded.');
           const metadata = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
           const row = metadata.rows?.at(-1);
+          if (row?.commit_hash !== process.env.EXPECTED_COMMIT) {
+            throw new Error('Cloudflare preview commit mismatch: expected ' + process.env.EXPECTED_COMMIT + ', received ' + (row?.commit_hash ?? 'unknown'));
+          }
           const url = row?.deployment_urls?.[0];
           if (!url || !url.startsWith('https://') || !url.endsWith('.workers.dev')) {
             throw new Error('Cloudflare has not supplied a deployed workers.dev preview URL.');
@@ -128,13 +132,16 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\n`);
           NODE
       - name: Wait for the deployed Cloudflare preview
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'phase/12-clear-preserve-time-format' }}
+        if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
         env:
           CLOUDFLARE_PREVIEW_URL: ${{ steps.cloudflare-preview.outputs.url }}
         run: |
           for attempt in $(seq 1 30); do
             if curl --fail --silent "$CLOUDFLARE_PREVIEW_URL" -o /tmp/helm-tools-cloudflare-preview.html; then
-              grep -Fq 'input:not([readonly]):not([type="range"]):not([type="hidden"])' /tmp/helm-tools-cloudflare-preview.html
+              grep -Fq 'id="etaEmptyState"' /tmp/helm-tools-cloudflare-preview.html
+              grep -Fq 'id="wpEmptyState"' /tmp/helm-tools-cloudflare-preview.html
+              grep -Fq '#waypointScreen .wp-section input:focus-visible' /tmp/helm-tools-cloudflare-preview.html
+              grep -Fq '<span class="wp-unit">UTC</span>' /tmp/helm-tools-cloudflare-preview.html
               exit 0
             fi
             sleep 2
@@ -142,7 +149,7 @@ jobs:
           echo "Cloudflare preview did not become reachable with the expected Clear-state fix."
           exit 1
       - name: Run browser regression tests against deployed Cloudflare preview
-        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'phase/12-clear-preserve-time-format' }}
+        if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
         env:
           PREVIEW_URL: ${{ steps.cloudflare-preview.outputs.url }}
         run: node --test browser-tests/*.test.mjs
