@@ -130,7 +130,7 @@ Upgrade the existing Speed calculator into one three-mode calculator so a user c
 - Keep nautical miles (NM), knots (kn) and elapsed time (days, hours, minutes) as the default units and input conventions.
 - Preserve the existing Speed calculation formula, validation, rounding/formatting and valid baseline output exactly.
 - Add the standard navigation relationships: Speed = Distance ÷ Time; Time = Distance ÷ Speed; Distance = Speed × Time.
-- Convert elapsed time consistently to/from total hours internally; display calculated time as days, hours and minutes. Do not silently round away meaningful minutes.
+- Convert elapsed time consistently to/from integer total minutes internally; display calculated time as days, hours and minutes. Do not silently round away meaningful minutes.
 - Retain relevant input values when switching modes; do not clear shared values unnecessarily. Keep independent mode-specific values where needed to avoid surprising overwrites.
 - Reject missing, non-finite, negative and mathematically undefined inputs. Treat zero distance as valid where mathematically meaningful; reject zero time when calculating speed and zero speed when calculating time.
 - Keep the app local-first with no backend, account, database or runtime dependency.
@@ -167,4 +167,4 @@ Upgrade the existing Speed calculator into one three-mode calculator so a user c
 - Commit in small logical steps with messages beginning Phase X:; push after each commit and monitor CI/preview.
 - Run node --test tests/*.test.mjs, node --test browser-tests/*.test.mjs where the required Playwright environment is available, and the repository's full configured CI workflow. Record unavailable checks exactly; do not claim they passed.
 - Review the entire codebase, not only the diff. Obtain an independent fresh-context review if an independent reviewer is available. Record review gaps honestly.
-- Do not merge the final PR or deploy production without the owner's explicit instruction. Production configuration and deployment remain protected.
+- Merge the final PR with a merge commit only when every final-review gate in the owner's autonomous execution instructions is satisfied; otherwise leave the PR open and record the unmet gates. After an authorized merge, verify the existing production deployment, logs and live flows. Do not change production Worker configuration, routes, domains, secrets or DNS.
