@@ -798,3 +798,54 @@ test('ETA and Waypoint ETA results remain readable across all supported viewport
     await browser.close();
   }
 });
+
+
+test('Speed mode selector switches the visible inputs and retains entered values', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.locator('.calc-card').nth(2).click();
+
+    await page.locator('#speedDistance').fill('1340');
+    await page.locator('#speedDays').fill('5');
+    await page.locator('#speedHours').fill('12');
+    await page.locator('#speedMinutes').fill('0');
+    assert.match(await page.locator('#speedResult').innerText(), /10\.15/);
+
+    const timeMode = page.locator('[data-speed-mode="time"]');
+    await timeMode.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await timeMode.getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#speedDistanceGroup').isVisible(), true);
+    assert.equal(await page.locator('#speedRateGroup').isVisible(), true);
+    assert.equal(await page.locator('#speedTimeGroup').isVisible(), false);
+    assert.equal((await page.locator('#speedResultLabel').innerText()).trim(), 'Required Time');
+    await page.locator('#speedRate').fill('10');
+    assert.equal(await page.locator('#speedDistance').inputValue(), '1340');
+
+    await page.locator('[data-speed-mode="distance"]').click();
+    assert.equal(await page.locator('#speedDistanceGroup').isVisible(), false);
+    assert.equal(await page.locator('#speedRateGroup').isVisible(), true);
+    assert.equal(await page.locator('#speedTimeGroup').isVisible(), true);
+    assert.equal((await page.locator('#speedResultLabel').innerText()).trim(), 'Calculated Distance');
+    assert.equal(await page.locator('#speedRate').inputValue(), '10');
+    assert.equal(await page.locator('#speedDays').inputValue(), '5');
+    assert.equal(await page.locator('#speedHours').inputValue(), '12');
+    assert.equal(await page.locator('#speedMinutes').inputValue(), '0');
+
+    await page.locator('[data-speed-mode="speed"]').click();
+    assert.equal(await page.locator('#speedDistanceGroup').isVisible(), true);
+    assert.equal(await page.locator('#speedRateGroup').isVisible(), false);
+    assert.equal(await page.locator('#speedTimeGroup').isVisible(), true);
+    assert.equal((await page.locator('#speedResultLabel').innerText()).trim(), 'Required Speed');
+    assert.match(await page.locator('#speedResult').innerText(), /10\.15/);
+    assert.deepEqual(pageErrors, []);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
