@@ -7,10 +7,8 @@ const start = html.indexOf('<div class="scrollable-content calc-screen" id="etaS
 const end = html.indexOf('<!-- ============================================\n         WAYPOINT ETA CALCULATOR', start);
 assert.ok(start >= 0 && end > start, 'ETA screen boundaries exist');
 const etaMarkup = html.slice(start, end);
-
 const wpStart = html.indexOf('<div class="scrollable-content calc-screen" id="waypointScreen">');
-const wpEnd = html.indexOf('<!-- ============================================
-         SPEED CALCULATOR', wpStart);
+const wpEnd = html.indexOf('<!-- ============================================\n         SPEED CALCULATOR', wpStart);
 assert.ok(wpStart >= 0 && wpEnd > wpStart, 'Waypoint screen boundaries exist');
 const wpMarkup = html.slice(wpStart, wpEnd);
 const etaCssStart = html.indexOf('/* Helm ETA compact layout');
