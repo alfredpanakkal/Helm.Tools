@@ -60,6 +60,46 @@ test('all calculator screens fit the supported viewports and themes', async () =
             `${calculator.title} has a button below 48px at ${width}px in ${theme}: ${JSON.stringify(buttonHeights)}`
           );
 
+          if (calculator.card === 'Speed') {
+            for (const mode of ['speed', 'time', 'distance']) {
+              const modeButton = page.locator(`[data-speed-mode="${mode}"]`);
+              await modeButton.click();
+              assert.equal(await modeButton.getAttribute('aria-pressed'), 'true');
+
+              const modeLayout = await page.evaluate(() => {
+                const screen = document.querySelector('#speedScreen');
+                const fields = [...screen.querySelectorAll('.input-group:not([hidden]) input')].map(input => {
+                  const rect = input.getBoundingClientRect();
+                  return { left: rect.left, right: rect.right };
+                });
+                const buttons = [...screen.querySelectorAll('.speed-mode-option')].map(button => {
+                  const rect = button.getBoundingClientRect();
+                  return { left: rect.left, right: rect.right, height: rect.height };
+                });
+                return {
+                  viewport: innerWidth,
+                  document: document.documentElement.scrollWidth,
+                  screen: screen.scrollWidth,
+                  client: screen.clientWidth,
+                  fields,
+                  buttons
+                };
+              });
+              assert.ok(
+                modeLayout.document <= width && modeLayout.screen <= modeLayout.client + 1,
+                `Speed ${mode} mode overflows at ${width}px in ${theme}: ${JSON.stringify(modeLayout)}`
+              );
+              assert.ok(
+                modeLayout.fields.every(field => field.left >= 0 && field.right <= width + 1),
+                `Speed ${mode} inputs are clipped at ${width}px in ${theme}: ${JSON.stringify(modeLayout)}`
+              );
+              assert.ok(
+                modeLayout.buttons.every(button => button.left >= 0 && button.right <= width + 1 && button.height >= 48),
+                `Speed ${mode} selector is clipped or too small at ${width}px in ${theme}: ${JSON.stringify(modeLayout)}`
+              );
+            }
+          }
+
           if (calculator.card === 'Wind' && width === 360) {
             const side = page.locator('#appWindSide');
             assert.ok(await side.isVisible(), 'Apparent wind side selector must be visible at 360px');
