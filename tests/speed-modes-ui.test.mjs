@@ -39,3 +39,8 @@ test('Speed mode switch handler is defined and calculator IDs remain stable', ()
   assert.match(html, /id="speedScreen"/);
   assert.match(html, /id="speedResult"/);
 });
+
+test('Speed share summary follows the active mode and suppresses invalid results', () => {
+  assert.match(html, /const speedValue = readText\('speedResult'\)/);
+  assert.match(html, /speedScreen: speedValue && speedValue !== '—' \? `\$\{readText\('speedResultLabel'\)\}: \$\{speedValue\}` : ''/);
+});
