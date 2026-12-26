@@ -105,7 +105,7 @@ test('Distance mode calculates nautical miles from speed and elapsed time', () =
     distance: '', speed: '12', days: '1', hours: '2', minutes: '30'
   });
   assert.equal(result.valid, true);
-  assert.equal(result.value, 306);
+  assert.equal(result.value, 318);
   assert.equal(result.unit, 'NM');
 });
 
