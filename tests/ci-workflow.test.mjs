@@ -30,10 +30,10 @@ test('Cloudflare preview verification runs for every release PR to main', () => 
 
 
 test('Cloudflare preview may be reused only when commits differ by docs, tests or CI files', () => {
-  assert.match(workflow, /git diff', '\\-\\-name-only'/);
-  assert.match(workflow, /runtimeChanges\.length/);
-  assert.match(workflow, /path\.startsWith\('docs\/'\)/);
-  assert.match(workflow, /path\.startsWith\('tests\/'\)/);
-  assert.match(workflow, /path\.startsWith\('\.github\/'\)/);
-  assert.match(workflow, /source is unchanged since deployed commit/);
+  assert.ok(workflow.includes("execFileSync('git', ['diff', '--name-only'"));
+  assert.ok(workflow.includes('runtimeChanges.length'));
+  assert.ok(workflow.includes("!path.startsWith('docs/')"));
+  assert.ok(workflow.includes("!path.startsWith('tests/')"));
+  assert.ok(workflow.includes("!path.startsWith('.github/')"));
+  assert.ok(workflow.includes('source is unchanged since deployed commit'));
 });
