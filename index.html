@@ -2863,6 +2863,97 @@
     // ============================================
     // SPEED CALCULATOR
     // ============================================
+    function calculateSpeedMode(mode, raw = {}) {
+        const invalid = error => ({ valid: false, error });
+        const readNumber = (key, label, allowZero = true) => {
+            const input = String(raw[key] ?? '').trim();
+            if (input === '') return { valid: false, error: `Enter ${label}.` };
+            const value = Number(input);
+            if (!Number.isFinite(value) || value < 0 || (!allowZero && value === 0)) {
+                return { valid: false, error: allowZero ? `Enter a valid ${label} (zero or greater).` : `Enter ${label} greater than zero.` };
+            }
+            return { valid: true, value };
+        };
+        const readElapsedMinutes = () => {
+            const parts = [
+                { key: 'days', label: 'a valid number of days (zero or greater)', max: Number.MAX_SAFE_INTEGER },
+                { key: 'hours', label: 'hours from 0 to 23', max: 23 },
+                { key: 'minutes', label: 'minutes from 0 to 59', max: 59 }
+            ];
+            const values = {};
+            for (const part of parts) {
+                const input = String(raw[part.key] ?? '').trim();
+                if (input === '') return { valid: false, error: `Enter ${part.label}.` };
+                const value = Number(input);
+                if (!Number.isSafeInteger(value) || value < 0 || value > part.max) {
+                    return { valid: false, error: `Enter ${part.label}.` };
+                }
+                values[part.key] = value;
+            }
+            const totalMinutes = values.days * 1440 + values.hours * 60 + values.minutes;
+            if (!Number.isSafeInteger(totalMinutes)) {
+                return { valid: false, error: 'The entered time is too large to calculate safely.' };
+            }
+            return { valid: true, totalMinutes };
+        };
+
+        if (!['speed', 'time', 'distance'].includes(mode)) {
+            return invalid('Choose Speed, Time or Distance.');
+        }
+
+        let distance;
+        let speed;
+        let elapsed;
+        if (mode === 'speed' || mode === 'time') {
+            distance = readNumber('distance', mode === 'speed' ? 'a distance' : 'a distance', mode !== 'speed');
+            if (!distance.valid) {
+                if (mode === 'speed' && distance.error === 'Enter a distance greater than zero.') {
+                    return invalid('Enter a distance greater than zero.');
+                }
+                return invalid(distance.error);
+            }
+        }
+        if (mode === 'time' || mode === 'distance') {
+            speed = readNumber('speed', 'a speed', mode === 'distance');
+            if (!speed.valid) {
+                if (mode === 'time' && speed.error === 'Enter a speed greater than zero.') {
+                    return invalid('Enter a speed greater than zero.');
+                }
+                return invalid(speed.error);
+            }
+        }
+        if (mode === 'speed' || mode === 'distance') {
+            elapsed = readElapsedMinutes();
+            if (!elapsed.valid) return invalid(elapsed.error);
+        }
+
+        if (mode === 'speed') {
+            if (elapsed.totalMinutes <= 0) return invalid('Enter a total time greater than zero.');
+            const value = distance.value / (elapsed.totalMinutes / 60);
+            return Number.isFinite(value) ? { valid: true, value, unit: 'knots' } : invalid('The calculated speed is outside the supported range.');
+        }
+
+        if (mode === 'time') {
+            const calculatedMinutes = (distance.value / speed.value) * 60;
+            if (!Number.isFinite(calculatedMinutes) || calculatedMinutes > Number.MAX_SAFE_INTEGER) {
+                return invalid('The calculated time is outside the supported range.');
+            }
+            const totalMinutes = Math.round(calculatedMinutes);
+            if (!Number.isSafeInteger(totalMinutes)) return invalid('The calculated time is outside the supported range.');
+            return {
+                valid: true,
+                totalMinutes,
+                days: Math.floor(totalMinutes / 1440),
+                hours: Math.floor((totalMinutes % 1440) / 60),
+                minutes: totalMinutes % 60,
+                unit: 'time'
+            };
+        }
+
+        const value = speed.value * (elapsed.totalMinutes / 60);
+        return Number.isFinite(value) ? { valid: true, value, unit: 'NM' } : invalid('The calculated distance is outside the supported range.');
+    }
+
     let speedCalcMode = 'speed';
 
     function setSpeedMode(mode) {
@@ -2885,10 +2976,7 @@
         document.getElementById('speedRateGroup').hidden = mode === 'speed';
         document.getElementById('speedTimeGroup').hidden = mode === 'time';
         document.getElementById('speedResultLabel').textContent = labels[mode];
-        document.getElementById('speedResult').textContent = '—';
-        document.getElementById('speedNotice').textContent = '';
-
-        if (mode === 'speed') calculateSpeed();
+        calculateSpeed();
     }
 
     function calculateSpeed() {
@@ -2897,40 +2985,27 @@
         result.innerHTML = '—';
         notice.textContent = '';
 
-        if (typeof speedCalcMode !== 'undefined' && speedCalcMode !== 'speed') return;
-
+        const mode = typeof speedCalcMode === 'undefined' ? 'speed' : speedCalcMode;
         const raw = {
-            distance: document.getElementById('speedDistance').value.trim(),
-            days: document.getElementById('speedDays').value.trim(),
-            hours: document.getElementById('speedHours').value.trim(),
-            minutes: document.getElementById('speedMinutes').value.trim()
+            distance: document.getElementById('speedDistance')?.value ?? '',
+            speed: document.getElementById('speedRate')?.value ?? '',
+            days: document.getElementById('speedDays')?.value ?? '',
+            hours: document.getElementById('speedHours')?.value ?? '',
+            minutes: document.getElementById('speedMinutes')?.value ?? ''
         };
-        const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, Number(value)]));
-
-        if (raw.distance === '' || !Number.isFinite(values.distance) || values.distance <= 0) {
-            notice.textContent = 'Enter a distance greater than zero.';
-            return;
-        }
-        if (raw.days === '' || !Number.isInteger(values.days) || values.days < 0) {
-            notice.textContent = 'Enter a valid number of days (zero or greater).';
-            return;
-        }
-        if (raw.hours === '' || !Number.isInteger(values.hours) || values.hours < 0 || values.hours > 23) {
-            notice.textContent = 'Enter hours from 0 to 23.';
-            return;
-        }
-        if (raw.minutes === '' || !Number.isInteger(values.minutes) || values.minutes < 0 || values.minutes > 59) {
-            notice.textContent = 'Enter minutes from 0 to 59.';
+        const calculation = calculateSpeedMode(mode, raw);
+        if (!calculation.valid) {
+            notice.textContent = calculation.error;
             return;
         }
 
-        const totalHours = (values.days * 24) + values.hours + (values.minutes / 60);
-        if (totalHours <= 0) {
-            notice.textContent = 'Enter a total time greater than zero.';
-            return;
+        if (mode === 'speed') {
+            result.innerHTML = calculation.value.toFixed(2) + ' <span class="unit-suffix">knots</span>';
+        } else if (mode === 'time') {
+            result.textContent = `${calculation.days}d ${calculation.hours}h ${calculation.minutes}m`;
+        } else {
+            result.innerHTML = calculation.value.toFixed(2) + ' <span class="unit-suffix">NM</span>';
         }
-        const speed = values.distance / totalHours;
-        result.innerHTML = speed.toFixed(2) + ' <span class="unit-suffix">knots</span>';
     }
     // ============================================
     // INTERPOLATION CALCULATOR
