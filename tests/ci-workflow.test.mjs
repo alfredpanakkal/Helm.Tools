@@ -45,3 +45,9 @@ test('stale Cloudflare bot metadata falls back only to byte-verified index.html 
   assert.match(workflow, /readFileSync\('index\.html', 'utf8'\)/);
   assert.match(workflow, /deployedHtml !== sourceHtml/);
 });
+
+test('Cloudflare preview resolver reads PR comments with a read-only token', () => {
+  assert.match(workflow, /^\\s+issues:\\s+read$/m);
+  assert.match(workflow, /GITHUB_TOKEN: \\$\\{\\{ github\\.token \\}\\}/);
+  assert.ok(workflow.includes('authorization: `Bearer ${process.env.GITHUB_TOKEN}`'));
+});
