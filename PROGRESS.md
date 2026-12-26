@@ -721,3 +721,33 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The same run failed only at Cloudflare preview resolution: the PR metadata reported a preview build for older commit `73adddfa`, while the current head was `a111e9de`. CI rejected it because `index.html` had changed since that deployment (`Cloudflare preview is stale for runtime files: index.html`). The deployed-preview browser test was therefore skipped; no preview pass is claimed for this head.
 - Root cause is a stale Cloudflare branch preview, not a failing calculation or local browser test. A new source commit will trigger a current preview; CI will then verify exact commit matching and run the deployed-preview suite.
 - Phase 1 and Phase 3 implementation checks are green. Phase 2 remains Partial pending deployed-preview browser verification. Phase 4 has not started.
+
+
+### Phase 3 closeout and preview verification blocker — 2026-12-27
+
+**Plan decision:** `PLAN.md` now explicitly defines Time-mode rounding: convert to integer total minutes, round once to the nearest whole minute (positive half-minute values round up), and display as `Dd Hh Mm`.
+
+**Current verification evidence:**
+- The new pure calculation helper passes the full Node regression suite, including the legacy 10.15-knot case, all three formulas, zero-value rules, validation, safe-range checks, multi-day time and minute rounding.
+- Local Playwright passes the mode-switch keyboard/input-retention test and the existing calculator browser suite.
+- Workflow [#52000722394](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52000722394): Static repository checks passed; local browser regression tests passed; Cloudflare preview resolution passed, including the byte-for-byte `index.html` comparison against the stable branch preview. The following “Wait for the deployed Cloudflare preview” step remained in progress when this entry was written; deployed-preview Playwright has not yet run.
+- Cloudflare Build API read-only evidence: preview build `08fc3eda-f426-4caf-86e5-ecd79c9b1005` for source commit `b00f9785` completed successfully and reported the branch preview URL `https://build-integration-helm-tools.alfredpanakkal.workers.dev`. Later commits changed only documentation, tests and CI, not `index.html`.
+- The preview resolver now uses the workflow's built-in token with `issues: read`; its tests verify the permission, token and exact-source fallback. The first unauthenticated request hit HTTP 403; this is corrected in the current workflow.
+- A workflow syntax indentation error and an overly escaped metadata regex were found and corrected; the authenticated resolver now passes its static regression tests.
+- No local checkout, local test command, lint, type-check or production-build command is claimed. CI runs the configured Node and Playwright suites; lint/type-check/build scripts remain unconfigured.
+
+**Phase status:**
+
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| 0. Repository baseline | Done | Baseline CI, local browser and preview evidence from the pre-implementation baseline recorded above. |
+| 1. Behaviour specification and regression tests | Done | RED verified in #51998845609; full Node suite is green in #52000722394. |
+| 2. Three-mode interface | Partial | Accessible mode control and local Playwright keyboard/input-retention test pass; deployed-preview browser verification remains pending. |
+| 3. Calculation modes | Done | Pure helper, formulas, validation, zero rules, integer-minute conversion and regression tests pass. |
+| 4. State and validation | Not started | Complete value-retention, stale-result, recovery and share-summary handling. |
+| 5. Responsive and theme verification | Not started | Exercise Speed modes across the plan's viewport/theme matrix. |
+| 6. Whole-codebase review and documentation | Not started | Complete fresh-context review attempt, security review, findings and fixes. |
+
+**Preview pipeline handling:** three distinct corrections were applied: (1) byte-verified stable branch-preview fallback for stale Cloudflare bot metadata; (2) correct metadata-marker parsing; (3) authenticated PR-comment lookup with minimal read-only permission. The resolver now passes, but the HTTP readiness step has not returned a result. No fourth preview-pipeline fix will be attempted unless new evidence identifies a distinct cause; finish independent implementation/review work and leave PR #35 unmerged if preview verification remains blocked.
+
+**PR:** #35 remains the single open draft implementation PR. PR #34 remains merged and untouched. No production Worker settings, secrets, DNS, domain or deployment configuration were changed.
