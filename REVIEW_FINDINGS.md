@@ -163,6 +163,7 @@ R-003 remains open: the original author-context review is not an independent fre
 | ID | Severity | File / line | Problem | Fix | Status |
 |---|---|---|---|---|---|
 | R-022 | Minor | `.github/workflows/ci.yml:82–85` — Browser regression checks / “Serve integration baseline for ETA screenshot comparison” | The browser job populated `BASE_SHA` only from `github.event.pull_request.base.sha`. On push events the field is empty, causing the baseline step to fail before Playwright runs. A manual `workflow_dispatch` run also has no PR base SHA. An initial push can supply an all-zero `github.event.before` SHA, which is not a valid Git object. | Resolve from PR base SHA, push `github.event.before`, or repository default branch; when the selected SHA is all zeroes, fall back to the default branch. Added test-first coverage in `tests/ci-workflow.test.mjs`. | **Fixed and merged in PR #21; PR and push CI passed.** |
+| R-023 | Minor | .github/workflows/ci.yml — Cloudflare preview gate | Deployed-preview checks were restricted to one obsolete phase branch, so the final release PR could skip browser verification against its deployed Worker preview. | Run preview resolution, commit matching, readiness checks and deployed-browser tests for every pull request targeting main. | **Fixed in PR #32 — final PR #30 run #51954043605 passed both local and deployed-preview Playwright suites on exact head 5dae9a0.** |
 
 ### Root-cause and verification evidence
 
@@ -224,3 +225,28 @@ No functional or calculation findings were identified in the icon-only change.
 | Behaviour | Hover/focus styling, accessible names and theme toggle logic retained. |
 
 **Verification boundary:** Pending CI for this exact commit; no manual device verification claimed.
+
+
+## ETA calculator polish — review and release gates
+
+| Area | Review result | Evidence |
+|---|---|---|
+| ETA and Waypoint ETA presentation | Scoped to the two ETA screens; shared date/time, timezone, time-format and results styling. | Final PR diff and the 6-width × 2-theme browser matrix. |
+| Calculation invariants | No formula, rounding, row-order, timestamp, timezone conversion or route-total change is intended. | Fixed-fixture comparison against the PR base requires exact visible result equality. |
+| Existing interfaces | Existing input IDs, handlers, localStorage key, 12H/24H preference, 200-row ETA cap and 10-waypoint cap retained. | Node regression suite and Playwright flows. |
+| Theme and accessibility | UTC tokens, selected time-format state, visible focus ring and active-state contrast verified in Light and Bridge Dark. | Phase 4 browser test and Phase 5 responsive matrix. |
+| Cloudflare preview CI | The previous preview gate was tied to an obsolete phase branch. It now runs for PRs targeting main and verifies the preview commit matches the release PR head. | Phase 5 workflow regression test and final PR #30 CI. |
+| Production | No production Worker, route, domain, secret or environment setting changed. | GitHub diff scope and deployment workflow. |
+
+**Review boundary:** This is an author-context review, not an independent fresh-context code/security review. Existing release blockers R-018 (independent review), R-020 (physical-device checks), and R-019 (production live/log verification) remain open. Do not merge PR #30 or deploy production until the required owner/reviewer gates are resolved.
+
+
+## Final ETA polish verification — 2026-12-26
+
+- Implementation phases 0–5 are complete on build/integration at 90feded3239559b3bbc2ed435cb9002da6329dc1.
+- Phase 5 CI [#51953094310](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953094310) passed the Node and local Playwright suites, including exact baseline output comparisons and the six-viewport/two-theme matrix.
+- Final release PR #30 CI [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) passed the Node suite, local Playwright suite, Cloudflare preview resolution/readiness checks, and the full Playwright suite against the deployed branch preview.
+- The final tested Cloudflare preview was tied to exact commit 5dae9a01ed450da01f375f05add1ed81aedb9d94 at https://e6922ff0-helm-tools.alfredpanakkal.workers.dev/. No production Worker deployment or configuration change occurred.
+- No new application Critical/Major finding was identified in this author-context diff review. Calculation, timezone, state, persistence, IDs, handlers, result limits and unrelated calculators remain unchanged.
+- R-023 is fixed. R-018 (independent fresh-context review), R-020 (physical-device checks), and R-019 (production live/version/log verification) remain open release gates. This review does not claim those gates passed.
+- Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) remains draft, open, mergeable and unmerged pending the owner's next instruction.

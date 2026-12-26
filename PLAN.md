@@ -84,3 +84,20 @@ This is a visual-only change. Calculator formulas, state, persistence, navigatio
 - Visible text labels were removed from these two header controls while accessible names and 44 × 44 px touch targets remain.
 - The theme glyph indicates the destination theme (moon in light mode, sun in dark mode). Existing system preference and theme persistence logic is unchanged.
 - Verification is recorded in the follow-up progress and review entries.
+
+## Follow-up workstream — ETA calculator polish (2026-12-24)
+
+The earlier calculator validation, safety, and compact-layout phases are complete or separately recorded in the progress history. The next approved workstream is limited to visual and usability refinement of **ETA by Speed Interval** and **Waypoint ETA**. Its detailed specification and task-by-task verification plan are:
+
+- Design: `docs/superpowers/specs/2026-12-24-eta-calculators-polish-design.md`
+- Implementation plan: `docs/superpowers/plans/2026-12-24-eta-calculators-polish.md`
+
+The follow-up must preserve calculation behaviour, IDs, event handlers, timezone and time-format preferences, and existing limits. It must not modify CPA/TCPA or other calculators, add dependencies, or deploy production before all gates pass.
+
+
+### ETA calculator polish status
+
+- Phases 0–5 are complete on build/integration at 90feded3239559b3bbc2ed435cb9002da6329dc1.
+- CI run [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) verified exact baseline calculation equality, the six-viewport/two-theme responsive matrix, and the deployed Cloudflare preview for the exact release PR head 5dae9a0. See PROGRESS.md and REVIEW_FINDINGS.md for details.
+- Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) remains draft, open, mergeable and unmerged pending independent review, owner device checks, and the owner's release instruction.
+- No production deployment or production configuration change is included.

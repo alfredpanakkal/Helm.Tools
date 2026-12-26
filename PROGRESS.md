@@ -461,3 +461,129 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Both About and theme controls now use explicit two-axis grid centering inside fixed 44 × 44 px square buttons.
 - SVGs are fixed 22 × 22 px non-shrinking blocks; the theme icon wrapper is also explicitly centered. Button line-height and padding are normalized to prevent baseline or inherited-style offsets.
 - Standardized the button corner radius to 8 px. No interaction, theme state or calculator logic changed.
+
+## 2026-12-26 — GitHub API branch synchronization
+
+- **Synchronization method:** GitHub Git database API; no local checkout was required.
+- **Pre-sync refs:** `main` at `545d2aca60b0110197fee1d9eaf2621ba3f88503`; `build/integration` at `ea2a0d3aa0570a5e1922bda8025c9f6cd1feb22d`.
+- **Divergence:** 11 integration-only commits and 35 main-only commits; common ancestor `16b2fe9202ba3b83125802773834642c43060dbf`.
+- **PR #26:** closed without merging; it attempted the reverse direction (main into integration) and GitHub marked it unmergeable. No open PR existed at the start of this synchronization.
+- **Merge policy:** preserve both histories using a two-parent merge commit, with latest main as the base tree. Retain the integration-only ETA polish specification and implementation plan; combine the integration agent/Claude guidance and ETA workstream into the latest main documentation. Main application source, including the merged icon/header refinements, remains intact.
+- **Verification baseline:** main push CI run [#51754572087](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51754572087) passed; integration push CI run [#51662969080](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51662969080) passed on their respective earlier heads. A new CI run is required for the synchronization merge commit.
+- **Execution limitation:** no local checkout is used. Dependency installation and local Node/Playwright commands have not been run in this environment; CI will provide the fresh executable verification. No lint, type-check, or production-build scripts are configured for this static app.
+- **Production boundary:** no Worker settings, routes, domains, secrets, or production deployment were changed.
+
+
+### Phase 0 — synchronization verification completed
+
+- Two-parent merge commit `bbf78df5d68186a868aff5f1406eea02d8611df4` preserves the previous `build/integration` and latest `main` histories.
+- Draft PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) is open from `build/integration` to `main`; GitHub reports it mergeable.
+- Fresh push CI [#51950451644](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950451644) completed successfully: static repository checks and the full Playwright browser regression job both passed.
+- Cloudflare Workers Builds reported the branch preview as deployed for the synchronization commit. Preview URL reported by Cloudflare: https://55923ff7-helm-tools.alfredpanakkal.workers.dev/. The workflow does not automatically execute its Playwright suite against this preview for the current branch name; deployed-preview browser verification remains outstanding.
+- Phase 0 is complete. No local checkout, local dependency installation, or local test command was used or claimed.
+
+
+### Phase 1 — ETA by Speed Interval input craft
+
+- **RED evidence:** Test-first commit `27228f93bce29a8278809452752bc860f0e70e8f` added `tests/eta-polish.test.mjs`. CI run [#51950695206](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950695206) failed at the regression-test step as expected; the browser job was skipped because the static suite failed. The intended missing refinements were compact unit tokens, consistent top-aligned field grids, and explicit input keyboard-focus styling.
+- **Implementation:** Updated only ETA screen labels and ETA-scoped CSS in `index.html`. Existing IDs, event handlers, values, formulas, state, persistence, and non-ETA screens are unchanged.
+- **Current status:** Implementation pushed; focused/full CI and preview verification pending.
+
+
+### Phase 1 — ETA by Speed Interval input craft completed
+
+- Implementation commit: 9522eca0efb2d918bb627ce313eb83e071869f46.
+- Push CI [#51950787693](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950787693) passed the full Node regression suite and Playwright browser regression suite. PR CI [#51950792121](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950792121) also passed.
+- Phase 1 is complete. Calculation output, existing input IDs, event handlers, state, and preferences remain unchanged.
+
+### Phase 2 — Waypoint ETA dynamic-leg craft
+
+- RED test commit adds source assertions for compact NM/KTS tokens, a fixed-control/flexible-name grid, and narrow viewport behaviour.
+- Verification: focused source assertions and the browser flow at 360px and 390px will run in CI; the test-only push is expected to fail before implementation.
+- Current status: test-first commit pending implementation.
+
+
+### Phase 2 — Waypoint ETA dynamic-leg craft
+
+- **RED evidence:** Test-first commit a5e3fa1f8fd6d5d19c2314c82c142e44b0b5db99 added source-level assertions and a Playwright long-name viewport test. Push CI [#51951079382](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951079382) failed at the regression-test step as expected; the browser job was skipped.
+- **Implementation:** Updated only the dynamic waypoint row template and Waypoint ETA-scoped CSS. Existing IDs, input handlers, waypoint ordering, remove/undo behaviour, calculation function, and ten-waypoint limit remain unchanged.
+- **Current status:** Implementation pushed; focused/full CI and preview verification pending.
+
+
+### Phase 2 — Waypoint ETA dynamic-leg craft completed
+
+- Implementation commit: a8c0577f53da75464581f369bc9b9568284a6090.
+- Push CI [#51951149821](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951149821) and PR CI [#51951156151](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951156151) passed the full Node and Playwright suites, including the new 360px/390px long-name test.
+- Phase 2 is complete. Dynamic row inputs retain their existing IDs and handlers; waypoint calculation and remove/undo logic are unchanged.
+
+### Phase 3 — Results presentation quality
+
+- RED test commit adds source and browser assertions for meaningful empty states, accessible live update feedback, ETA-first visual hierarchy, and result refresh after input changes.
+- The browser test covers both ETA calculators and verifies invalid input clears stale results.
+- Current status: test-first commit pending implementation.
+
+
+### Phase 3 — Results presentation quality
+
+- **RED evidence:** Test-first commit 94e32dbbd0b540bd7c110a263adc4a793c87450a added source and browser assertions for empty states, accessible update status, primary ETA hierarchy, and live refresh. Push CI [#51951448453](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951448453) failed at the regression-test step as expected; the browser job was skipped.
+- **Implementation:** Adds concise result headings, calm empty states, live update status, and clearer primary ETA emphasis to both ETA calculators. Calculation functions only toggle presentation state and update status text; formulas, rounding, row order, timestamps, and timezone calculations are unchanged.
+- **Current status:** Implementation pushed; focused/full CI and preview verification pending.
+
+
+### Phase 3 — test assertion correction
+
+- Implementation CI [#51951598788](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951598788) failed in the Node regression step. Static inspection reproduced the two failing assertions: both required CSS declarations to appear in a particular property order, although CSS declaration order is semantically irrelevant.
+- Corrected the ETA and Waypoint ETA style assertions to check both declarations independently of order. No production code or test coverage was weakened.
+- Re-running CI on the corrected assertions before continuing.
+
+
+### Phase 3 — browser navigation test correction
+
+- Browser CI [#51951700837](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951700837) passed all 15 preceding browser tests and failed the new combined results-flow test at its attempt to click the Waypoint ETA home-card while still inside the ETA screen.
+- The application correctly hides the home catalogue while a calculator is open. Updated the test to use the existing `#backBtn` navigation before opening Waypoint ETA. No application behaviour or test assertion was weakened.
+
+
+### Phase 4 — shared controls and theme consistency completed
+
+- Phase implementation PR [#31](https://github.com/alfredpanakkal/Helm.Tools/pull/31) merged into build/integration as 598876ca2c531faaf4ecce37c074cd53831b0b62.
+- Final Phase 4 CI [#51952663470](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51952663470) passed the full Node regression suite and Playwright browser suite.
+- Waypoint ETA local and arrival timezone labels now show the same compact UTC unit tokens as ETA by Speed Interval. Label alignment and focus styling are shared across the two ETA screens.
+- The 12H/24H control continues to use the existing setEtaTimeFormat() function and helmEtaTimeFormat localStorage key. Browser checks cover selected state, focus visibility and WCAG AA text contrast in Light and Bridge Dark.
+- Calculation functions, timezone conversion, quarter-hour offsets, IDs, event handlers, and result limits were not changed in Phase 4.
+
+### Phase 5 — responsive verification and handoff
+
+- Added a fixed-fixture browser comparison that requires ETA and Waypoint ETA result rows and route totals to exactly match the PR base revision.
+- Added an ETA-specific responsive/theme matrix for 360, 390, 412, 430, 768 and 1440px in Light and Bridge Dark, checking overflow, clipped result cells, remove-control visibility, keyboard focus and browser errors.
+- Corrected the Cloudflare preview CI gate to run on release PRs targeting main instead of one historical phase branch. The workflow now verifies the preview commit matches the PR head and checks the deployed ETA/Waypoint empty-state, timezone-unit and focus-style markers before running Playwright against the deployed preview.
+- Phase 5 CI and final PR #30 Cloudflare preview verification are pending.
+
+
+### Phase 5 — final verification completed
+
+- Phase implementation PR [#32](https://github.com/alfredpanakkal/Helm.Tools/pull/32) merged into build/integration as 90feded3239559b3bbc2ed435cb9002da6329dc1.
+- Phase 5 CI [#51953094310](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953094310) passed static repository checks, the full Node suite, and the Playwright suite. Fixed ETA and Waypoint ETA fixtures produced exactly equal visible result rows and totals against the integration base. The 360/390/412/430/768/1440px × Light/Bridge Dark matrix passed.
+- Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) CI [#51953355289](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953355289) passed static checks, the full Node suite, the complete Playwright suite against the checked-out source, and the complete Playwright suite against the deployed Cloudflare branch preview.
+- Cloudflare preview resolution verified the deployed commit exactly matched PR #30 head 90feded3239559b3bbc2ed435cb9002da6329dc1. Preview URL: https://c6daf915-helm-tools.alfredpanakkal.workers.dev/. Preview deployment ID: c6daf915-245c-4870-8b43-7980c230249b. The ETA before/after screenshot artifact was uploaded by CI.
+- The preview CI gate now applies to release PRs targeting main, rather than a single historical branch. It waits for the matching preview and verifies the ETA/Waypoint empty-state, UTC-unit and focus-style markers before browser testing.
+- Final diff review found changes limited to ETA/Waypoint presentation, tests, CI verification and project documentation. No calculation formula, timezone conversion, preference key, existing input ID, non-ETA calculator, dependency, or production configuration was changed.
+- Phase 5 is complete. PR #30 remains a draft, open and unmerged. No production deployment was performed.
+- Release gates still open: R-018 independent fresh-context code/security review; R-020 owner verification on a physical Android device (iPhone Safari if available); R-019 production live-site/version/log verification, which must wait until an explicitly authorized release. Playwright emulation and branch preview are not represented as substitutes for these checks.
+- All repository changes were made through the GitHub API. No local checkout, local dependency installation or local test execution was used or claimed; executable verification came from GitHub Actions.
+
+
+### Documentation-only verification follow-up
+
+- The final PR #30 run [#51953355289](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51953355289) passed against exact application commit 90feded3239559b3bbc2ed435cb9002da6329dc1.
+- The subsequent documentation-only handoff commit 893a74d004f5893b1e5da597cfc9dfc82dd36291 changes only Markdown plans/review/progress records. It does not change the application source deployed in the successful preview.
+- The Cloudflare preview gate now permits reuse of the prior deployed preview only when the Git diff between its commit and the PR head contains documentation, tests or CI files exclusively. Any runtime/source/config file difference still fails the guard. The updated workflow has its own regression test.
+- Final CI run [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) passed on head 5dae9a01ed450da01f375f05add1ed81aedb9d94, including the source-equivalence guard and deployed-preview browser suite.
+
+
+### Final CI confirmation — handoff head 5dae9a0
+
+- Final release PR #30 run [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) completed successfully on the current integration head.
+- Static repository checks, all Node regression tests, the full Playwright suite against the checked-out source, Cloudflare preview resolution/readiness, and the full Playwright suite against the deployed preview all passed.
+- Cloudflare deployed the exact PR head 5dae9a0. Preview: https://e6922ff0-helm-tools.alfredpanakkal.workers.dev/. No source-equivalence fallback was needed because the preview commit matched exactly.
+- The before/after ETA screenshot artifact was uploaded. No production Worker or configuration was changed.
+- Current release PR #30 is draft, open, mergeable and unmerged. Await owner instruction; R-018, R-020 and R-019 remain open release gates.

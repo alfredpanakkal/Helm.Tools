@@ -1156,7 +1156,7 @@
         #etaScreen .eta-section:not([open]) .eta-section-heading::after { transform: rotate(-45deg); }
         #etaScreen .eta-voyage-grid {
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px 12px; margin-top: 10px;
+            align-items: start; gap: 10px 12px; margin-top: 10px;
         }
         #etaScreen .eta-format-toggle,
         #waypointScreen .eta-format-toggle {
@@ -1188,19 +1188,62 @@
         #etaScreen .eta-speed-interval { grid-column: 1 / -1; }
         #etaScreen .eta-timezone-fields,
         #etaScreen .eta-speed-grid {
-            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start; gap: 10px 12px;
         }
         #etaScreen .eta-timezone-fields > div { min-width: 0; }
         #etaScreen .eta-speed-grid { margin-top: 10px; }
         #etaScreen .eta-section .label-accent { margin-bottom: 5px; font-size: 12px; }
-        #etaScreen .eta-section label { margin-bottom: 4px; font-size: 12px; }
+        #etaScreen .eta-section label {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            min-width: 0; margin-bottom: 4px; font-size: 12px;
+        }
+        #etaScreen .eta-unit {
+            display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+            min-height: 18px; padding: 2px 6px; border: 1px solid var(--border-color);
+            border-radius: 5px; background: var(--bg-card-hover); color: var(--text-muted);
+            font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .04em;
+        }
+        #etaScreen .eta-section input:focus-visible,
+        #waypointScreen .wp-section input:focus-visible,
+        #waypointScreen .wp-leg input:focus-visible {
+            outline: 2px solid var(--accent-light); outline-offset: 2px;
+            border-color: var(--accent-color);
+        }
         #etaScreen .eta-section input { min-height: 46px; padding: 8px 10px; }
         #etaScreen .eta-section .time-row { gap: 8px; }
         #etaScreen .eta-section .btn-now { flex: 0 0 49px; min-width: 49px; min-height: 49px; }
+        #etaScreen .eta-results-heading,
+        #waypointScreen .wp-results-heading {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            margin-bottom: 10px;
+        }
+        #etaScreen .eta-results-heading h3,
+        #waypointScreen .wp-results-heading h3 {
+            margin: 0; color: var(--text-bright); font-size: 13px; font-weight: 700; line-height: 1.35;
+        }
+        #etaScreen .eta-results-heading p,
+        #waypointScreen .wp-results-heading p {
+            margin: 2px 0 0; color: var(--text-muted); font-size: 11px; line-height: 1.35;
+        }
+        #etaScreen .eta-update-status,
+        #waypointScreen .wp-update-status {
+            flex: 0 0 auto; color: var(--accent-light); font-size: 11px;
+            font-weight: 650; text-align: right; white-space: nowrap;
+        }
+        #etaScreen .eta-empty-state,
+        #waypointScreen .wp-empty-state {
+            margin: 0 0 10px; padding: 12px; border: 1px dashed var(--border-color);
+            border-radius: 7px; background: var(--bg-card-hover); color: var(--text-muted);
+            font-size: 12px; line-height: 1.45;
+        }
         #etaScreen .eta-results-table {
             width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse;
             white-space: normal; font-variant-numeric: tabular-nums;
         }
+        #etaScreen .eta-results-table td:first-child { color: var(--text-muted); font-weight: 600; }
+        #etaScreen .eta-results-table td:nth-child(2) { color: var(--text-bright); font-weight: 700; }
+        #etaScreen .eta-results-table td:last-child { color: var(--text-muted); font-size: 12px; }
         #etaScreen .eta-results-table th,
         #etaScreen .eta-results-table td {
             padding: 9px 5px; vertical-align: middle; overflow-wrap: anywhere;
@@ -1274,7 +1317,10 @@
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
         }
         #waypointScreen .wp-timezone-fields > div { min-width: 0; }
-        #waypointScreen .wp-voyage-grid label,
+        #waypointScreen .wp-voyage-grid label {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            min-width: 0; margin-bottom: 4px; font-size: 12px;
+        }
         #waypointScreen .wp-voyage-grid .label-accent { margin-bottom: 4px; font-size: 12px; }
         #waypointScreen .wp-voyage-grid input { min-height: 46px; padding: 8px 10px; }
         #waypointScreen .wp-voyage-grid .time-row { gap: 8px; }
@@ -1282,10 +1328,23 @@
         #waypointScreen .wp-route-card .section-title { margin-bottom: 10px; }
         #waypointScreen .wp-leg { margin: 0; padding: 10px 0; border-top: 1px solid var(--border-color); }
         #waypointScreen .wp-leg:first-child { border-top: 0; padding-top: 2px; }
-        #waypointScreen .wp-leg .dynamic-row-header { gap: 8px; margin-bottom: 8px; }
+        #waypointScreen .wp-leg .dynamic-row-header {
+            display: grid; grid-template-columns: auto minmax(0, 1fr) 44px;
+            align-items: end; gap: 8px; margin-bottom: 8px;
+        }
         #waypointScreen .wp-leg .dynamic-name-field { min-width: 0; }
-        #waypointScreen .wp-leg label { margin-bottom: 4px; font-size: 12px; }
-        #waypointScreen .wp-leg input { min-height: 44px; padding: 8px 10px; }
+        #waypointScreen .wp-leg label {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            min-width: 0; margin-bottom: 4px; font-size: 12px;
+        }
+        #waypointScreen .wp-unit {
+            display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+            min-height: 18px; padding: 2px 6px; border: 1px solid var(--border-color);
+            border-radius: 5px; background: var(--bg-card-hover); color: var(--text-muted);
+            font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .04em;
+        }
+        #waypointScreen .wp-leg input { min-width: 0; min-height: 44px; padding: 8px 10px; }
+        #waypointScreen .wp-leg .input-row > div { min-width: 0; }
         #waypointScreen .wp-leg .input-row { gap: 9px 10px; }
         #waypointScreen .wp-leg .dynamic-row-badge { flex: 0 0 auto; min-width: 42px; padding: 7px 8px; }
         #waypointScreen .wp-leg .remove-row-btn { flex: 0 0 44px; width: 44px; min-width: 44px; min-height: 44px; }
@@ -1294,6 +1353,11 @@
             width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse;
             white-space: normal; font-variant-numeric: tabular-nums;
         }
+        #waypointScreen .wp-results-table td[data-label="Waypoint"] strong,
+        #waypointScreen .wp-results-table td[data-label="ETA"] {
+            color: var(--text-bright); font-weight: 700;
+        }
+        #waypointScreen .wp-results-table tbody tr.total-row { border-top: 2px solid var(--accent-color); }
         #waypointScreen .wp-results-table th,
         #waypointScreen .wp-results-table td { padding: 7px 4px; vertical-align: middle; overflow-wrap: anywhere; }
         #waypointScreen .wp-results-table th { font-size: 11px; line-height: 1.3; }
@@ -1696,7 +1760,7 @@
                         </div>
                     </div>
                     <div class="input-group eta-distance">
-                        <label for="etaDistance">Distance to go (Nm)</label>
+                        <label for="etaDistance">Distance to go <span class="eta-unit">NM</span></label>
                         <input type="number" id="etaDistance" placeholder="e.g. 1340" step="0.1">
                     </div>
                     <div class="input-group eta-current-time">
@@ -1710,11 +1774,11 @@
                         <div class="label-accent">Timezone</div>
                         <div class="eta-timezone-fields">
                             <div>
-                                <label for="etaLocalTz">Local</label>
+                                <label for="etaLocalTz">Local <span class="eta-unit">UTC</span></label>
                                 <input type="number" id="etaLocalTz" min="-12" max="14" step="0.25">
                             </div>
                             <div>
-                                <label for="etaArrivalTz">Arrival</label>
+                                <label for="etaArrivalTz">Arrival <span class="eta-unit">UTC</span></label>
                                 <input type="number" id="etaArrivalTz" min="-12" max="14" step="0.25">
                             </div>
                         </div>
@@ -1727,15 +1791,15 @@
                 <summary class="eta-section-heading">Speed settings</summary>
                 <div class="eta-speed-grid">
                     <div class="input-group">
-                        <label for="etaMinSpeed">Minimum speed (kts)</label>
+                        <label for="etaMinSpeed">Minimum speed <span class="eta-unit">KTS</span></label>
                         <input type="number" id="etaMinSpeed" placeholder="e.g. 10.50" step="0.1">
                     </div>
                     <div class="input-group">
-                        <label for="etaMaxSpeed">Maximum speed (kts)</label>
+                        <label for="etaMaxSpeed">Maximum speed <span class="eta-unit">KTS</span></label>
                         <input type="number" id="etaMaxSpeed" placeholder="e.g. 12.00" step="0.1">
                     </div>
                     <div class="input-group eta-speed-interval">
-                        <label for="etaInterval">Speed interval (kts)</label>
+                        <label for="etaInterval">Speed interval <span class="eta-unit">KTS</span></label>
                         <input type="number" id="etaInterval" placeholder="e.g. 0.50" step="0.1">
                     </div>
                 </div>
@@ -1743,6 +1807,14 @@
         </div>
 
         <div class="card eta-results-card">
+            <div class="eta-results-heading">
+                <div>
+                    <h3>Speed interval results</h3>
+                    <p>Estimated arrival by speed</p>
+                </div>
+                <span id="etaUpdateStatus" class="eta-update-status" role="status" aria-live="polite"></span>
+            </div>
+            <p id="etaEmptyState" class="eta-empty-state">Enter the voyage details and speed range to see estimated arrival times.</p>
             <div class="table-wrap">
                 <table class="eta-results-table" aria-label="ETA results">
                     <thead>
@@ -1785,11 +1857,11 @@
                         <div class="label-accent">Timezone</div>
                         <div class="wp-timezone-fields">
                             <div>
-                                <label for="wpLocalTz">Local</label>
+                                <label for="wpLocalTz">Local <span class="wp-unit">UTC</span></label>
                                 <input type="number" id="wpLocalTz" min="-12" max="14" step="0.25">
                             </div>
                             <div>
-                                <label for="wpArrivalTz">Arrival</label>
+                                <label for="wpArrivalTz">Arrival <span class="wp-unit">UTC</span></label>
                                 <input type="number" id="wpArrivalTz" min="-12" max="14" step="0.25">
                             </div>
                         </div>
@@ -1808,6 +1880,14 @@
         </div>
 
         <div class="card wp-results-card">
+            <div class="wp-results-heading">
+                <div>
+                    <h3>Route schedule</h3>
+                    <p>Arrival time and steaming time by leg</p>
+                </div>
+                <span id="wpUpdateStatus" class="wp-update-status" role="status" aria-live="polite"></span>
+            </div>
+            <p id="wpEmptyState" class="wp-empty-state">Add a waypoint and enter its distance and speed to build the route schedule.</p>
             <div class="table-wrap"><table class="wp-results-table" aria-label="Waypoint ETA results">
                 <thead>
                     <tr>
@@ -2631,7 +2711,11 @@
 
     function calculateETA() {
         const tbody = document.getElementById('etaResultsBody');
+        const emptyState = document.getElementById('etaEmptyState');
+        const updateStatus = document.getElementById('etaUpdateStatus');
         tbody.innerHTML = '';
+        if (emptyState) emptyState.hidden = false;
+        if (updateStatus) updateStatus.textContent = '';
         const notice = document.getElementById('etaNotice');
         notice.textContent = '';
 
@@ -2716,10 +2800,14 @@
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td data-label="Speed">${speed.toFixed(2)} kts</td>
-                <td data-label="ETA">${etaString}</td>
+                <td data-label="ETA"><strong>${etaString}</strong></td>
                 <td data-label="Steaming time">${steamingTimeString}</td>
             `;
             tbody.appendChild(tr);
+        }
+        if (emptyState) emptyState.hidden = tbody.children.length > 0;
+        if (updateStatus && tbody.children.length > 0) {
+            updateStatus.textContent = tbody.children.length + (tbody.children.length === 1 ? ' estimate updated' : ' estimates updated');
         }
     }
     // ETA inputs
@@ -3043,11 +3131,11 @@
             </div>
             <div class="input-row">
                 <div>
-                    <label for="wpDist${wpNum}">Distance (Nm)</label>
+                    <label for="wpDist${wpNum}">Distance <span class="wp-unit">NM</span></label>
                     <input type="number" id="wpDist${wpNum}" value="${escapeHtml(wpDist)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
                 <div>
-                    <label for="wpSpeed${wpNum}">Speed (kts)</label>
+                    <label for="wpSpeed${wpNum}">Speed <span class="wp-unit">KTS</span></label>
                     <input type="number" id="wpSpeed${wpNum}" value="${escapeHtml(wpSpeed)}" step="0.1" min="0" oninput="calculateWaypointETA()">
                 </div>
             </div>
@@ -3085,7 +3173,11 @@
 
     function calculateWaypointETA() {
         const tbody = document.getElementById('wpResultsBody');
+        const emptyState = document.getElementById('wpEmptyState');
+        const updateStatus = document.getElementById('wpUpdateStatus');
         tbody.innerHTML = '';
+        if (emptyState) emptyState.hidden = false;
+        if (updateStatus) updateStatus.textContent = '';
         const notice = document.getElementById('waypointNotice');
         notice.textContent = '';
 
@@ -3188,6 +3280,10 @@
                 <td colspan="2"><strong style="color:var(--accent-light);">${totalDuration.days}d ${totalDuration.hrs}h ${totalDuration.mins}m</strong></td>
             `;
             tbody.appendChild(tr);
+        }
+        if (emptyState) emptyState.hidden = tbody.children.length > 0;
+        if (updateStatus && waypoints.length > 0) {
+            updateStatus.textContent = waypoints.length + (waypoints.length === 1 ? ' leg updated' : ' legs updated');
         }
     }
     // Waypoint inputs listener

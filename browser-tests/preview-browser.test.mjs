@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright';
 
 const PREVIEW_URL = process.env.PREVIEW_URL;
+const BASELINE_URL = process.env.BASELINE_URL;
 const CALCULATORS = [
   { card: 'ETA', title: 'ETA' },
   { card: 'Waypoint ETA', title: 'Waypoint ETA' },
@@ -518,6 +519,281 @@ test('Clear preserves the selected ETA 12H display preference', async () => {
       'true'
     );
     await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('Waypoint ETA long names keep leg controls inside narrow mobile viewports', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [360, 390]) {
+      const page = await browser.newPage({ viewport: { width, height: 915 } });
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+      await page.locator('.calc-card').nth(1).click();
+      await page.locator('#waypointScreen .btn-add').click();
+      await page.locator('#wpName1').fill('Outer Harbour Pilot Boarding Ground — North Approach');
+      await page.locator('#wpDist1').fill('12345.6');
+      await page.locator('#wpSpeed1').fill('18.5');
+
+      const metrics = await page.locator('#wp-1').evaluate(leg => {
+        const header = leg.querySelector('.dynamic-row-header');
+        const name = leg.querySelector('#wpName1');
+        const remove = leg.querySelector('.remove-row-btn');
+        return {
+          viewport: window.innerWidth,
+          document: document.documentElement.scrollWidth,
+          headerDisplay: getComputedStyle(header).display,
+          nameRight: name.getBoundingClientRect().right,
+          removeRight: remove.getBoundingClientRect().right,
+          removeVisible: remove.getBoundingClientRect().width > 0
+        };
+      });
+      assert.ok(metrics.document <= width, 'Waypoint leg overflows at ' + width + 'px: ' + JSON.stringify(metrics));
+      assert.equal(metrics.headerDisplay, 'grid', 'fixed controls and flexible name field use a grid header');
+      assert.ok(metrics.nameRight <= width, 'Waypoint name field exceeds viewport at ' + width + 'px');
+      assert.ok(metrics.removeRight <= width, 'Waypoint remove action exceeds viewport at ' + width + 'px');
+      assert.ok(metrics.removeVisible, 'remove action remains visible');
+      assert.deepEqual(pageErrors, []);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('ETA and Waypoint ETA show useful empty states and live result updates', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const pageErrors = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+
+    await page.locator('.calc-card').nth(0).click();
+    await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+    await page.locator('#etaLocalTz').fill('0');
+    await page.locator('#etaArrivalTz').fill('0');
+    await page.locator('#etaDistance').fill('100');
+    await page.locator('#etaMinSpeed').fill('10');
+    await page.locator('#etaMaxSpeed').fill('10');
+    await page.locator('#etaInterval').fill('1');
+
+    assert.equal(await page.locator('#etaResultsBody tr').count(), 1);
+    assert.equal(await page.locator('#etaEmptyState').isVisible(), false);
+    assert.match(await page.locator('#etaUpdateStatus').innerText(), /1 estimate updated/i);
+    assert.ok(await page.locator('#etaResultsBody tr td:nth-child(2) strong').count() === 1);
+    const firstEta = await page.locator('#etaResultsBody tr td:nth-child(2)').innerText();
+    await page.locator('#etaDistance').fill('200');
+    const secondEta = await page.locator('#etaResultsBody tr td:nth-child(2)').innerText();
+    assert.notEqual(secondEta, firstEta, 'ETA visibly refreshes when distance changes');
+    await page.locator('#etaCurrentDate').fill('');
+    assert.equal(await page.locator('#etaResultsBody tr').count(), 0);
+    assert.equal(await page.locator('#etaEmptyState').isVisible(), true);
+    assert.equal(await page.locator('#etaUpdateStatus').innerText(), '');
+
+    await page.locator('#backBtn').click();
+    await page.locator('.calc-card').nth(1).click();
+    await page.locator('#wpCurrentDate').fill('2026-12-24T12:30');
+    await page.locator('#wpLocalTz').fill('0');
+    await page.locator('#wpArrivalTz').fill('0');
+    await page.locator('#waypointScreen .btn-add').click();
+    await page.locator('#wpName1').fill('Pilot Station');
+    await page.locator('#wpDist1').fill('10');
+    await page.locator('#wpSpeed1').fill('10');
+
+    assert.equal(await page.locator('#wpResultsBody tr').count(), 2);
+    assert.equal(await page.locator('#wpEmptyState').isVisible(), false);
+    assert.match(await page.locator('#wpUpdateStatus').innerText(), /1 leg updated/i);
+    assert.ok(await page.locator('#wpResultsBody tr:first-child td[data-label="ETA"] strong').count() === 1);
+    const firstWaypointEta = await page.locator('#wpResultsBody tr:first-child td[data-label="ETA"]').innerText();
+    await page.locator('#wpDist1').fill('20');
+    const secondWaypointEta = await page.locator('#wpResultsBody tr:first-child td[data-label="ETA"]').innerText();
+    assert.notEqual(secondWaypointEta, firstWaypointEta, 'Waypoint ETA visibly refreshes when leg distance changes');
+    await page.locator('#wpDist1').fill('');
+    assert.equal(await page.locator('#wpResultsBody tr').count(), 0);
+    assert.equal(await page.locator('#wpEmptyState').isVisible(), true);
+    assert.equal(await page.locator('#wpUpdateStatus').innerText(), '');
+    assert.deepEqual(pageErrors, []);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('ETA shared controls remain consistent across both calculators and themes', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+      await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+      if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#themeToggle').click();
+      for (const calculator of [{ index: 0, screen: '#etaScreen', date: '#etaCurrentDate' }, { index: 1, screen: '#waypointScreen', date: '#wpCurrentDate' }]) {
+        await page.locator('.calc-card').nth(calculator.index).click();
+        const toggle12 = page.locator(calculator.screen + ' [data-time-format="12h"]');
+        await toggle12.click();
+        assert.equal(await toggle12.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator(calculator.screen + ' [data-time-format="24h"]').getAttribute('aria-pressed'), 'false');
+        const focus = page.locator(calculator.date);
+        await focus.focus();
+        const focusStyle = await focus.evaluate(el => {
+          const style = getComputedStyle(el);
+          return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineOffset: style.outlineOffset, outlineColor: style.outlineColor, backgroundColor: style.backgroundColor };
+        });
+        assert.equal(focusStyle.outlineStyle, 'solid');
+        assert.equal(focusStyle.outlineWidth, '2px');
+        assert.equal(focusStyle.outlineOffset, '2px');
+        assert.notEqual(focusStyle.outlineColor, focusStyle.backgroundColor, 'focus ring remains distinguishable from the input surface');
+        const timezone = page.locator(calculator.screen + ' input[type="number"]').first();
+        await timezone.focus();
+        const timezoneFocus = await timezone.evaluate(el => getComputedStyle(el).outlineWidth);
+        assert.equal(timezoneFocus, '2px');
+        const activeStyle = await toggle12.evaluate(el => {
+          const style = getComputedStyle(el);
+          return { foreground: style.color, background: style.backgroundColor };
+        });
+        const rgb = value => value.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
+        const luminance = color => {
+          const channels = rgb(color).map(channel => channel / 255).map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+        };
+        const values = [luminance(activeStyle.foreground), luminance(activeStyle.background)].sort((a, b) => b - a);
+        assert.ok((values[0] + 0.05) / (values[1] + 0.05) >= 4.5, 'selected time-format text meets WCAG AA contrast');
+        await page.locator('#backBtn').click();
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('ETA and Waypoint ETA calculation outputs exactly match the pre-change baseline', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the current checked-out revision');
+  assert.ok(BASELINE_URL, 'BASELINE_URL must point to the base revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const collectEta = async url => {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      await page.locator('.calc-card').nth(0).click();
+      await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+      await page.locator('#etaLocalTz').fill('0');
+      await page.locator('#etaArrivalTz').fill('10');
+      await page.locator('#etaDistance').fill('1340');
+      await page.locator('#etaMinSpeed').fill('10.5');
+      await page.locator('#etaMaxSpeed').fill('11.5');
+      await page.locator('#etaInterval').fill('0.5');
+      const rows = await page.locator('#etaResultsBody tr').allInnerTexts();
+      assert.equal(rows.length, 3);
+      await page.close();
+      return rows;
+    };
+    const collectWaypoint = async url => {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      await page.locator('.calc-card').nth(1).click();
+      await page.locator('#wpCurrentDate').fill('2026-12-24T12:30');
+      await page.locator('#wpLocalTz').fill('5.75');
+      await page.locator('#wpArrivalTz').fill('-3.5');
+      await page.locator('#waypointScreen .btn-add').click();
+      await page.locator('#wpName1').fill('Pilot Station');
+      await page.locator('#wpDist1').fill('50');
+      await page.locator('#wpSpeed1').fill('12');
+      await page.locator('#waypointScreen .btn-add').click();
+      await page.locator('#wpName2').fill('Port Entry');
+      await page.locator('#wpDist2').fill('20');
+      await page.locator('#wpSpeed2').fill('8');
+      const rows = await page.locator('#wpResultsBody tr').allInnerTexts();
+      assert.equal(rows.length, 3);
+      await page.close();
+      return rows;
+    };
+
+    assert.deepEqual(await collectEta(PREVIEW_URL), await collectEta(BASELINE_URL), 'ETA rows must remain exactly equal as visible text');
+    assert.deepEqual(await collectWaypoint(PREVIEW_URL), await collectWaypoint(BASELINE_URL), 'Waypoint ETA rows and total must remain exactly equal as visible text');
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('ETA and Waypoint ETA results remain readable across all supported viewports and themes', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the current checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      for (const width of [360, 390, 412, 430, 768, 1440]) {
+        const page = await browser.newPage({ viewport: { width, height: 915 } });
+        const pageErrors = [];
+        page.on('pageerror', error => pageErrors.push(error.message));
+        await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+        if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#themeToggle').click();
+        assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+
+        await page.locator('.calc-card').nth(0).click();
+        await page.locator('#etaCurrentDate').fill('2026-12-24T12:30');
+        await page.locator('#etaLocalTz').fill('0');
+        await page.locator('#etaArrivalTz').fill('10');
+        await page.locator('#etaDistance').fill('1340');
+        await page.locator('#etaMinSpeed').fill('10.5');
+        await page.locator('#etaMaxSpeed').fill('11.5');
+        await page.locator('#etaInterval').fill('0.5');
+        assert.equal(await page.locator('#etaResultsBody tr').count(), 3);
+        const etaMetrics = await page.evaluate(() => {
+          const table = document.querySelector('#etaScreen .eta-results-table');
+          const rect = table.getBoundingClientRect();
+          const cells = [...table.querySelectorAll('th, td')].map(cell => {
+            const cellRect = cell.getBoundingClientRect();
+            return { left: cellRect.left, right: cellRect.right };
+          });
+          return { viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth, left: rect.left, right: rect.right, cells };
+        });
+        assert.ok(etaMetrics.document <= width && etaMetrics.body <= width, 'ETA document overflows: ' + JSON.stringify(etaMetrics));
+        assert.ok(etaMetrics.left >= 0 && etaMetrics.right <= width + 1, 'ETA results are clipped: ' + JSON.stringify(etaMetrics));
+        assert.ok(etaMetrics.cells.every(cell => cell.left >= 0 && cell.right <= width + 1), 'ETA result cells are clipped: ' + JSON.stringify(etaMetrics));
+        await page.locator('#etaCurrentDate').focus();
+        assert.equal(await page.locator('#etaCurrentDate').evaluate(el => getComputedStyle(el).outlineWidth), '2px');
+        await page.locator('#backBtn').click();
+
+        await page.locator('.calc-card').nth(1).click();
+        await page.locator('#wpCurrentDate').fill('2026-12-24T12:30');
+        await page.locator('#wpLocalTz').fill('5.75');
+        await page.locator('#wpArrivalTz').fill('-3.5');
+        await page.locator('#waypointScreen .btn-add').click();
+        await page.locator('#wpName1').fill('Outer Harbour Pilot Boarding Ground — North Approach');
+        await page.locator('#wpDist1').fill('12345.6');
+        await page.locator('#wpSpeed1').fill('18.5');
+        assert.equal(await page.locator('#wpResultsBody tr').count(), 2);
+        const wpMetrics = await page.evaluate(() => {
+          const table = document.querySelector('#waypointScreen .wp-results-table');
+          const rect = table.getBoundingClientRect();
+          const remove = document.querySelector('#wp-1 .remove-row-btn').getBoundingClientRect();
+          const cells = [...table.querySelectorAll('td')].map(cell => {
+            const cellRect = cell.getBoundingClientRect();
+            return { left: cellRect.left, right: cellRect.right };
+          });
+          return { viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth, left: rect.left, right: rect.right, removeRight: remove.right, cells };
+        });
+        assert.ok(wpMetrics.document <= width && wpMetrics.body <= width, 'Waypoint document overflows: ' + JSON.stringify(wpMetrics));
+        assert.ok(wpMetrics.left >= 0 && wpMetrics.right <= width + 1, 'Waypoint results are clipped: ' + JSON.stringify(wpMetrics));
+        assert.ok(wpMetrics.removeRight <= width + 1, 'Waypoint remove control is clipped: ' + JSON.stringify(wpMetrics));
+        assert.ok(wpMetrics.cells.every(cell => cell.left >= 0 && cell.right <= width + 1), 'Waypoint result cells are clipped: ' + JSON.stringify(wpMetrics));
+        await page.locator('#wpCurrentDate').focus();
+        assert.equal(await page.locator('#wpCurrentDate').evaluate(el => getComputedStyle(el).outlineWidth), '2px');
+        assert.deepEqual(pageErrors, [], 'Browser errors at ' + width + 'px in ' + theme);
+        await page.close();
+      }
+    }
   } finally {
     await browser.close();
   }

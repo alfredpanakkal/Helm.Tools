@@ -45,3 +45,11 @@
 - Keep README setup and test commands accurate.
 - Preserve the upstream license and attribution notices for third-party assets in `THIRD_PARTY_NOTICES.md`.
 - `CLAUDE.md` points back to this file; keep one canonical set of engineering instructions.
+
+## Additional execution guardrails retained from integration guidance
+
+- For each active workstream, read its linked specification and implementation plan, and read `REVIEW_FINDINGS.md` before overlapping changes.
+- Do not introduce remote fonts, analytics, frameworks, build pipelines, or network dependencies without an explicit plan requirement.
+- For behaviour-sensitive changes, use RED → GREEN: add a focused regression test, observe the expected failure, implement the smallest change, then run focused and full suites.
+- Preserve the operational warning: navigation calculations are decision-support only and do not replace approved publications, vessel procedures, or bridge-team verification.
+- Use the existing integration branch as the staging target; preserve ancestry with merge commits where required. Never discard unmerged work or rewrite shared history.
