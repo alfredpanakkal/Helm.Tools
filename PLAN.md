@@ -101,3 +101,14 @@ The follow-up must preserve calculation behaviour, IDs, event handlers, timezone
 - CI run [#51954043605](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954043605) verified exact baseline calculation equality, the six-viewport/two-theme responsive matrix, and the deployed Cloudflare preview for the exact release PR head 5dae9a0. See PROGRESS.md and REVIEW_FINDINGS.md for details.
 - Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) remains draft, open, mergeable and unmerged pending independent review, owner device checks, and the owner's release instruction.
 - No production deployment or production configuration change is included.
+
+
+## 2026-12-26 — ETA calculator polish release completion
+
+**Status: implementation complete and merged to main.**
+
+- Final PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) merged on 2026-12-26.
+- Main merge commit: `7173784a6ce08ea268c46dc48d9607936417164e`.
+- Post-merge CI [#51976899701](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51976899701) passed static repository checks and Node regression tests. Its separate browser regression job was skipped on the push event; the final PR CI [#51954487728](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954487728) passed the local and deployed-preview Playwright suites.
+- The five ETA polish implementation phases are closed. No further merge is required for this workstream.
+- Physical-device verification, independent review and production live/version/log checks remain separately tracked in `PROGRESS.md` and `REVIEW_FINDINGS.md`; do not infer completion from merge status.

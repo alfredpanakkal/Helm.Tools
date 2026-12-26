@@ -1,6 +1,6 @@
 # Helm.Tools — Review Findings
 
-**Review date:** 2026-12-24
+**Review date:** 2026-12-26 (historical review evidence retained; post-merge status appended)
 **Reviewed ref:** build/integration (code merge `f3d3b4002504def965a594a84a6484e7e172f275`; final PR code head `577353806116a1b1448c4a5ccb31f99fcfecb9c7`)
 **Repository:** alfredpanakkal/Helm.Tools
 **Review type:** Whole-codebase self-review. This is not the required independent fresh-context review.
@@ -250,3 +250,23 @@ No functional or calculation findings were identified in the icon-only change.
 - No new application Critical/Major finding was identified in this author-context diff review. Calculation, timezone, state, persistence, IDs, handlers, result limits and unrelated calculators remain unchanged.
 - R-023 is fixed. R-018 (independent fresh-context review), R-020 (physical-device checks), and R-019 (production live/version/log verification) remain open release gates. This review does not claim those gates passed.
 - Final release PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) remains draft, open, mergeable and unmerged pending the owner's next instruction.
+
+
+## 2026-12-26 — Post-merge status correction
+
+The earlier “Final ETA polish verification” section correctly records the pre-merge review and CI evidence, but its final PR state is now superseded:
+
+- PR [#30](https://github.com/alfredpanakkal/Helm.Tools/pull/30) is **merged**, not open or draft.
+- Merge commit: `7173784a6ce08ea268c46dc48d9607936417164e`.
+- Main push CI [#51976899701](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51976899701) succeeded. The Static repository checks job, including Node regression tests and documentation/whitespace checks, passed. The separate Browser regression checks job was skipped on this push event.
+- Pre-merge PR CI [#51954487728](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51954487728) passed the full checked-out-source and deployed-Cloudflare-preview Playwright suites.
+
+### Remaining verification records
+
+| Gate | Current status | Interpretation |
+|---|---|---|
+| R-018 — independent fresh-context code/security review | **Not completed / not evidenced** | The existing review is author-context. Merge does not convert it into an independent review. |
+| R-020 — physical-device verification | **Not completed / not evidenced** | Playwright viewport emulation passed, but no physical Android/iPhone verification is recorded. Treat as post-merge device QA, not as a failed implementation phase. |
+| R-019 — production live/version/log verification | **Pending** | Confirm the production Worker deployment/version, inspect logs and exercise live calculator flows. A merged PR and green GitHub CI are not proof of production deployment. |
+
+No new application finding is introduced by this documentation update. Do not mark the remaining verification gates as passed without new evidence.
