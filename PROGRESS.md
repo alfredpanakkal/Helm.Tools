@@ -661,3 +661,51 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - No code changes beyond PLAN.md have been made at this baseline checkpoint.
 
 **Next:** complete the pending branch/PR CI baseline, then start Phase 1 with failing regression tests before changing application code.
+
+## 2026-12-27 — Unified Speed / Time / Distance: baseline reconciliation after PR #34 merge
+
+**Supersedes the pending baseline entries above.** PR [#34](https://github.com/alfredpanakkal/Helm.Tools/pull/34) was merged as `d05eff9eeab5f352b1a1548255c38d2663be1be6` on 2026-12-26. Its merge diff contains only `PLAN.md` and `PROGRESS.md`; it contains no application or regression-test changes. Per the execution instruction not to reopen or revert already-merged work, PR #34 remains merged. A separate implementation PR is required to deliver the actual calculator work; this is a documented deviation from the original one-PR handoff caused by the prior merge.
+
+### Current repository state
+
+- `main`: merge commit `d05eff9eeab5f352b1a1548255c38d2663be1be6`.
+- `build/integration`: safely fast-forwarded from `25f6d568625212dd8ffeb99c493cccb9c4e757bf` to `d05eff9eeab5f352b1a1548255c38d2663be1be6`; no force push or history rewrite.
+- PR #34 is closed and merged. No open PR exists for this implementation.
+- Speed calculator remains unchanged: `speedDistance`, `speedDays`, `speedHours`, `speedMinutes`; `calculateSpeed()` still calculates only speed.
+- No implementation changes have been made yet.
+
+### Verified baseline checks
+
+| Check | Result | Evidence / limitation |
+|---|---|---|
+| Node regression suite / static repository checks | Pass | PR workflow [#51984918886](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51984918886), Static repository checks job succeeded on plan head `25f6d568`. |
+| Checked-out-source Playwright suite | Pass | Same workflow, Browser regression checks job succeeded, including “Run browser regression tests”. |
+| Deployed Cloudflare preview Playwright suite | Pass | Same workflow, browser job completed “Resolve the deployed Cloudflare preview”, “Wait for the deployed Cloudflare preview” and “Run browser regression tests against deployed Cloudflare preview”. Preview URL: https://03415366-helm-tools.alfredpanakkal.workers.dev/ ; deployed commit `25f6d56`. |
+| Post-merge static / Node checks | Pass | Push workflow [#51998437564](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51998437564), Static repository checks succeeded on merge commit `d05eff9`. |
+| Post-merge browser job | Skipped | Workflow #51998437564 skips browser checks on push events; PR workflow #51984918886 already passed both local and deployed-preview browser suites on the exact pre-merge PR head. |
+| Dependency installation | Not run locally | No local checkout is used. CI installs the pinned Playwright development dependency; no runtime dependencies exist. |
+| Lint / type-check / production build | Not configured | No lint or type-check scripts/configuration; static HTML application has no bundler or production build step. |
+| Whitespace / documentation checks | Pass | Included in static repository checks in workflow #51984918886 and post-merge workflow #51998437564. |
+| Production deployment / live checks | Not run | Outside baseline; do not infer production status from a preview deployment or merge. |
+
+### Phase status after baseline reconciliation
+
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| 0. Repository baseline | Done | Repository docs, implementation, branch/PR state, baseline CI and preview evidence inspected. Current branch is aligned to main. |
+| 1. Behaviour specification and regression tests | Not started | Add tests first and verify they fail for missing modes. |
+| 2. Three-mode interface | Not started | No app markup or interaction changes. |
+| 3. Calculation modes | Not started | No Time or Distance calculation implementation. |
+| 4. State and validation | Not started | No mode state or input-retention implementation. |
+| 5. Responsive and theme verification | Not started | No new Speed UI to verify. |
+| 6. Whole-codebase review and documentation | Not started | Must follow implementation and include whole-codebase independent review attempt. |
+
+### Execution decisions
+
+- Preserve the merged PR #34; do not reopen, revert or rewrite it.
+- Use the existing `build/integration` branch. After the first implementation commit, open one draft implementation PR to `main` and keep all subsequent work on that branch.
+- Do not claim independent review, physical-device checks or production verification; none has been evidenced for this workstream.
+- No production Worker, route, domain, secret, DNS or deployment setting has been changed.
+- No local checkout or local test command is claimed; GitHub Actions remains the executable verification environment.
+
+**Next:** Phase 1 — add focused failing tests for all three modes, conversions, edge cases and the legacy 10.15-knot baseline before changing `index.html`.
