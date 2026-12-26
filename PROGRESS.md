@@ -709,3 +709,15 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - No local checkout or local test command is claimed; GitHub Actions remains the executable verification environment.
 
 **Next:** Phase 1 — add focused failing tests for all three modes, conversions, edge cases and the legacy 10.15-knot baseline before changing `index.html`.
+
+
+### Phase 1–3 implementation checkpoint — 2026-12-27
+
+- Phase 1 RED evidence: workflow [#51998845609](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51998845609) failed the new 11 calculation tests because `calculateSpeedMode()` was absent; the pre-existing tests passed.
+- Phase 2 interface: added the accessible three-mode switcher, preserved existing Speed input IDs, added a separate speed-rate input, and added a Playwright keyboard/mode-retention test.
+- Phase 3 calculation: implemented pure `calculateSpeedMode()` for Speed, Time and Distance. Elapsed time uses integer total minutes; Time mode rounds to the nearest minute and formats as days/hours/minutes. Legacy Speed remains 2-decimal knots.
+- Existing Speed unit tests were adapted to load the new pure helper with the UI function; no assertions were removed or weakened.
+- CI [#51999289305](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51999289305): static repository checks and the full Node suite passed; local Playwright browser regression tests passed.
+- The same run failed only at Cloudflare preview resolution: the PR metadata reported a preview build for older commit `73adddfa`, while the current head was `a111e9de`. CI rejected it because `index.html` had changed since that deployment (`Cloudflare preview is stale for runtime files: index.html`). The deployed-preview browser test was therefore skipped; no preview pass is claimed for this head.
+- Root cause is a stale Cloudflare branch preview, not a failing calculation or local browser test. A new source commit will trigger a current preview; CI will then verify exact commit matching and run the deployed-preview suite.
+- Phase 1 and Phase 3 implementation checks are green. Phase 2 remains Partial pending deployed-preview browser verification. Phase 4 has not started.
