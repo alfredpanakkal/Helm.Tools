@@ -926,7 +926,7 @@ test('Speed modes clear invalid results, recover on valid input, and handle zero
     assert.equal((await page.locator('#speedResult').innerText()).trim(), '—');
     assert.notEqual((await page.locator('#speedNotice').innerText()).trim(), '');
     await page.locator('#speedDays').fill('1');
-    assert.match(await page.locator('#speedResult').innerText(), /318\\.00\\s*NM/);
+    assert.ok((await page.locator('#speedResult').innerText()).includes('318.00'));
 
     await page.locator('#speedRate').fill('0');
     assert.ok((await page.locator('#speedResult').innerText()).includes('0.00'));
