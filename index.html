@@ -2897,7 +2897,7 @@
         result.innerHTML = '—';
         notice.textContent = '';
 
-        if (speedCalcMode !== 'speed') return;
+        if (typeof speedCalcMode !== 'undefined' && speedCalcMode !== 'speed') return;
 
         const raw = {
             distance: document.getElementById('speedDistance').value.trim(),
