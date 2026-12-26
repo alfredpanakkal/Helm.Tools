@@ -4740,11 +4740,12 @@
                 .map(row => [...row.querySelectorAll('th, td')].map(cell => cell.innerText.trim()).filter(Boolean).join(' · '))
                 .filter(Boolean).join('\n');
         };
+        const speedValue = readText('speedResult');
         const title = activeScreen.querySelector('.screen-heading')?.innerText || 'Helm Tools';
         const summaries = {
             etaScreen: readTable('etaResultsBody'),
             waypointScreen: readTable('wpResultsBody'),
-            speedScreen: `Required speed: ${readText('speedResult')}`,
+            speedScreen: speedValue && speedValue !== '—' ? `${readText('speedResultLabel')}: ${speedValue}` : '',
             interpolationScreen: [`Interpolated value: ${readVisibleText('interpResult')}`, readVisibleText('interpResultTime') ? `Interpolated time: ${readVisibleText('interpResultTime')}` : ''].filter(Boolean).join('\n'),
             anchorageScreen: `Swing radius: ${readText('swingMeters')} m\nChain: ${readText('swingCables')} cables`,
             windScreen: `Wind direction: ${readText('resultWindDir')}\nWind speed: ${readText('resultWindSpeed')}\nBeaufort force: ${readText('resultWindForce')}`,
