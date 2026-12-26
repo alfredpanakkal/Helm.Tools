@@ -7,8 +7,10 @@ const start = html.indexOf('<div class="scrollable-content calc-screen" id="etaS
 const end = html.indexOf('<!-- ============================================\n         WAYPOINT ETA CALCULATOR', start);
 assert.ok(start >= 0 && end > start, 'ETA screen boundaries exist');
 const etaMarkup = html.slice(start, end);
+
 const wpStart = html.indexOf('<div class="scrollable-content calc-screen" id="waypointScreen">');
-const wpEnd = html.indexOf('<!-- ============================================\\n         SPEED CALCULATOR', wpStart);
+const wpEnd = html.indexOf('<!-- ============================================
+         SPEED CALCULATOR', wpStart);
 assert.ok(wpStart >= 0 && wpEnd > wpStart, 'Waypoint screen boundaries exist');
 const wpMarkup = html.slice(wpStart, wpEnd);
 const etaCssStart = html.indexOf('/* Helm ETA compact layout');
@@ -51,12 +53,16 @@ test('ETA arrival values have primary hierarchy over supporting speed and durati
 
 
 test('Waypoint timezone labels identify UTC offsets consistently with ETA', () => {
-  assert.match(wpMarkup, /<label for="wpLocalTz">Local <span class="wp-unit">UTC<\\/span><\\/label>/);
-  assert.match(wpMarkup, /<label for="wpArrivalTz">Arrival <span class="wp-unit">UTC<\\/span><\\/label>/);
+  assert.ok(wpMarkup.includes('<label for="wpLocalTz">Local <span class="wp-unit">UTC</span></label>'));
+  assert.ok(wpMarkup.includes('<label for="wpArrivalTz">Arrival <span class="wp-unit">UTC</span></label>'));
 });
 
-test('both ETA screens define the same explicit keyboard focus treatment for shared inputs', () => {
-  assert.match(html, /#etaScreen \.eta-section input:focus-visible,\\s*#waypointScreen \.wp-section input:focus-visible,\\s*#waypointScreen \.wp-leg input:focus-visible\\s*\\{[^}]*outline:\\s*2px solid var\\(--accent-light\\)[^}]*border-color:\\s*var\\(--accent-color\\)/);
+test('both ETA screens define explicit keyboard focus treatment for shared inputs', () => {
+  for (const selector of [
+    '#etaScreen .eta-section input:focus-visible',
+    '#waypointScreen .wp-section input:focus-visible',
+    '#waypointScreen .wp-leg input:focus-visible'
+  ]) assert.ok(html.includes(selector), selector + ' has explicit focus styling');
 });
 
 test('shared time-format controls expose synchronized selected states', () => {

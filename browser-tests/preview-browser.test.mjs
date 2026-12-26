@@ -635,7 +635,7 @@ test('ETA shared controls remain consistent across both calculators and themes',
       const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
       await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
       if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#themeToggle').click();
-      for (const calculator of [{ index: 0, screen: '#etaScreen', date: '#etaCurrentDate', tz: '#etaLocalTz' }, { index: 1, screen: '#waypointScreen', date: '#wpCurrentDate', tz: '#wpLocalTz' }]) {
+      for (const calculator of [{ index: 0, screen: '#etaScreen', date: '#etaCurrentDate' }, { index: 1, screen: '#waypointScreen', date: '#wpCurrentDate' }]) {
         await page.locator('.calc-card').nth(calculator.index).click();
         const toggle12 = page.locator(calculator.screen + ' [data-time-format="12h"]');
         await toggle12.click();
