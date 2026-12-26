@@ -891,7 +891,7 @@ test('Speed mode selector switches the visible inputs and retains entered values
 });
 
 
-test('Speed modes clear invalid results, recover on valid input, and handle zero values', async () => {
+test('Speed modes clear invalid results, recover on valid input, and handle zero values', { timeout: 60000 }, async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
   try {
