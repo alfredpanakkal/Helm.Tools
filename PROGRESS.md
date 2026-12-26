@@ -406,89 +406,69 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The integration preview for application-equivalent commit `e505849` was reported Deployed at https://f7ad7221-helm-tools.alfredpanakkal.workers.dev/. Direct browser access remains unavailable.
 
 
-## 2026-12-24 ETA polish takeover baseline
+## 2026-12-24 — Pinned tools homepage refinement
 
-**Current plan:** `docs/superpowers/plans/2026-12-24-eta-calculators-polish.md` (design: `docs/superpowers/specs/2026-12-24-eta-calculators-polish-design.md`). This is a follow-up visual/usability workstream; the historical validation/release phases above remain historical records.
+**Implementation branch:** `feat/pinned-tools-homepage`
+**Pull request:** [#24 — Pinned tools and compact homepage catalogue](https://github.com/alfredpanakkal/Helm.Tools/pull/24)
+**Base:** `main` at `16b2fe9202ba3b83125802773834642c43060dbf`
 
-| Phase / gate | Status | Evidence / remaining work |
+| Work item | Status | Evidence / remaining work |
 |---|---|---|
-| Previous validation phases 1–5 | Done | Existing `PLAN.md` and merged PR history document the calculator validation, timezone, other-calculator, and Clear/Undo work. |
-| Existing compact ETA layout | Done | Existing `tests/eta-mobile-layout.test.mjs` and CI history cover the ETA compact grid, semantic result table, collapsible sections, and shared time-format toggle. |
-| Existing compact Waypoint ETA layout | Done | Existing `tests/waypoint-eta-mobile-layout.test.mjs` covers compact voyage fields, dynamic leg classes, and result table structure. |
-| Existing ETA calculation safety | Done | Existing `tests/eta-validation.test.mjs` covers date validation, incomplete routes, duration rounding, and the 200-row limit. |
-| New ETA polish Phase 1 — ETA input craft | Not started | Planned test-first work for unit treatment, alignment, and focus-visible states. |
-| New ETA polish Phase 2 — Waypoint input craft | Not started | Planned test-first work for dynamic leg grouping, unit treatment, and long-name behaviour. |
-| New ETA polish Phase 3 — Results presentation | Not started | Primary focus: alignment, type hierarchy, empty states, and visible update feedback. |
-| New ETA polish Phase 4 — Shared controls/theme | Not started | Verify time-format and timezone controls in Light and Bridge Dark. |
-| New ETA polish Phase 5 — Responsive/regression | Not started | Full 360/390/412/430/768/1440px matrix in both themes; exact calculation-output equivalence. |
-| Local checkout / install / test commands | Blocked | This execution environment has no repository checkout or git working tree (`/` is not a repository). The GitHub connector can inspect and write repository files, but cannot run local `npm install`, Node tests, lint, type-check, or build commands. Do not claim local checks passed. Use CI after changes; local checks remain unavailable unless a checkout/runtime is provided. |
-| Lint / type-check / production build | Not applicable | The repository is a static single-file HTML/CSS/JS app; no lint, TypeScript, or production build scripts are configured. |
-| Branch and PR state | Updated | `build/integration` was a direct ancestor of `main` and 4 commits behind. It was fast-forwarded safely to `main` at `16b2fe9202ba3b83125802773834642c43060dbf` using an expected-head check; no force-push or history rewrite. There were no open PRs at takeover. |
-| Baseline CI | Done (remote evidence) | Main push run [#51629408143](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51629408143) completed successfully on `16b2fe9`. Static repository checks passed; the browser regression job was skipped on this main push. The previous integration push run [#51627213222](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51627213222) passed on the old integration head before fast-forward. |
+| Baseline inspection | Done | Confirmed static single-file `index.html`, seven existing calculators, existing Helm Almanac logo sizing and system-aware Light / Bridge Dark theme. |
+| Compact category catalogue | Implemented | Passage: ETA, Waypoint ETA, Speed, Interpolation. Watch and anchor: Anchorage, Wind, CPA / TCPA. |
+| Pinned tools section | Implemented | Hidden when empty; pinned entries are copies, while all seven original category entries remain in place. |
+| Three-dot options | Implemented | Pin to top / Unpin from top on every original and pinned entry. |
+| Persistence | Implemented | Stable tool IDs in `helm-tools-pinned`; malformed/unknown IDs filtered, duplicates removed, insertion order retained, storage events synchronise tabs. |
+| Accessibility | Implemented | Native menu buttons, labels, expanded state, keyboard activation, Escape dismissal and focus restoration. |
+| Static regression tests | Added | `tests/pinned-tools.test.mjs`. |
+| Browser regression tests | Added | `browser-tests/pinned-tools.test.mjs`; covers pin/unpin, reload persistence, source catalogue retention, pinned navigation and keyboard dismissal. |
+| Existing calculations and theme | Preserved | No calculation functions or theme/logo implementation intentionally changed. |
+| Production configuration | Untouched | No Worker, domain, route, secret, hosting or production setting changed. |
+| CI / browser verification | Done | GitHub Actions run [#237](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51638146576): 85 Node tests passed, 12 Playwright tests passed, static app/docs checks passed, and `git diff --check` passed. |
+| Final diff review | Done | Five changed files only: homepage, two regression tests, plan and progress log. All seven calculator function blocks are unchanged from `main`; no package, backend, Worker or production configuration changes. |
 
-### Step 0 decisions and limitations
-
-- `README.md` confirms a single-page static app; `index.html` contains all calculator UI and calculation code.
-- `package.json` pins only development tools: Playwright 1.66.1 and Wrangler 4.177.0. The application has no runtime dependencies.
-- `AGENTS.md` and `CLAUDE.md` are absent on `main`.
-- Existing relevant tests are `tests/eta-mobile-layout.test.mjs`, `tests/waypoint-eta-mobile-layout.test.mjs`, `tests/eta-validation.test.mjs`, `tests/timezone.test.mjs`, and `browser-tests/preview-browser.test.mjs`.
-- `calculateETA()` begins near source offset 107758 and `calculateWaypointETA()` near 128184 in the 200,303-character `index.html` at baseline. Changes must remain presentation-only.
-- No source code, dependencies, production Worker settings, routes, domains, secrets, or environment settings have been changed in this takeover.
+**Cloudflare preview:** [Open preview](https://ab85fb80-helm-tools.alfredpanakkal.workers.dev) — deployed for the homepage implementation commit.\n\n**Release:** PR [#24](https://github.com/alfredpanakkal/Helm.Tools/pull/24) was squash-merged into `main` as `a821771ef4cf94b3fcf5c7027532c6aa1d84bd21` after both CI jobs passed. The preview is isolated; production Worker configuration was not changed by this PR.
 
 
-## Repository agent instructions added — 2026-12-24
+## 2026-12-25 — Tabler calculator icon refresh
 
-Created repository-level guidance because neither file existed at the baseline:
-- `AGENTS.md` — shared instructions for all coding agents: project architecture, plan authority, test-first workflow, verification commands, Git/PR rules, security/deployment boundaries, and evidence-based handoff.
-- `CLAUDE.md` — Claude Code entry point that requires reading `AGENTS.md` and adds concise execution-specific rules without duplicating or overriding repository-wide policy.
-
-Both files are intentionally aligned with the existing static architecture and the current ETA-only follow-up plan. They explicitly state that lint, type-check, and app production build are not configured, distinguish local browser checks from deployed preview verification, and prohibit unapproved production configuration changes. Added to the existing documentation PR #23; no application code or deployment settings changed.
-
-
-## 2026-12-25 autonomous takeover — Step 0 baseline
-
-### Authority and scope check
-- Authoritative plan: PLAN.md and its referenced ETA polish plan at docs/superpowers/plans/2026-12-24-eta-calculators-polish.md.
-- The repository plan authorizes only the ETA by Speed Interval and Waypoint ETA polish phases. It explicitly excludes a broad application redesign and unrelated calculator changes.
-- Open PR #25 (feat/ports-inspired-homepage) is a separate homepage/theme redesign. Its About icon and sun/moon icon requirements were discussed in chat but are not included in the authoritative plan files. Per the owner's plan-authority rule, those items are not treated as implementation scope in this takeover. The mismatch is recorded here; no PR #25 changes are merged or discarded.
-- README.md identifies the static single-file app, seven calculators, Node built-in test suite, Playwright browser tests, and Cloudflare Worker hosting.
-- AGENTS.md and CLAUDE.md are present on build/integration (they were absent from main at the initial check) and should be followed for integration work.
-
-### Branch and PR baseline
-- main latest inspected commit: 71a6411e1f8da0e6ca954f0e36294757c8932aba.
-- build/integration exists and was reused. GitHub compare reports it is 9 commits ahead and 2 commits behind main (diverged). Do not force-update or rewrite the integration branch. Bring it up to date through a normal merge PR after checking the two incoming commits and mergeability.
-- PR #25 is the only open PR returned by the repository open-PR search. It is not part of the authoritative ETA polish plan.
-- No PR was merged and no production deployment/configuration was changed during this baseline inspection.
-
-### Verification baseline and environment
-- Repository README documents node --test tests/*.test.mjs and Playwright browser checks.
-- The current execution container is not a Git checkout; local npm install, Node tests, Playwright, lint, type-check and production build cannot be run here. Do not report them as passed.
-- The repository is a static HTML/CSS/JavaScript application. No lint, TypeScript/type-check, or application production-build scripts are configured; these checks are not applicable unless repository configuration changes.
-- Latest documented integration verification in the existing progress history: CI run #51626810922 passed 78 regression tests and 10 browser tests on the earlier integration revision. This is historical evidence, not a fresh run for the current branch head.
-- A fresh CI run for the exact current integration head still needs to be triggered/confirmed after branch synchronization.
-
-### Phase status at takeover
-| Plan item | Status | Evidence / remaining work |
-|---|---|---|
-| Phase 0 — Baseline and branch setup | Partial | Repository docs, plan, branch names, open PRs and README inspected. Integration diverges from main by 9 ahead / 2 behind; fresh exact-head CI not yet confirmed; local execution unavailable. |
-| Phase 1 — ETA input craft | Not started | Add failing tests first; then scoped ETA input presentation changes. |
-| Phase 2 — Waypoint ETA input and dynamic-leg craft | Not started | Add failing tests first; then scoped waypoint presentation changes. |
-| Phase 3 — Results presentation | Not started | Test-first result hierarchy, empty states and update feedback. |
-| Phase 4 — Shared controls and theme consistency | Not started | Test-first 12H/24H and shared-control theme states; preserve timezone and persistence. |
-| Phase 5 — Responsive verification and handoff | Not started | Full six-width, two-theme matrix, exact calculation-output equivalence, full review and release gates. |
-| Independent fresh-context review | Open | No independent review evidence is available in this session. |
-| Physical-device verification | Open | Requires owner/device testing; do not claim completed. |
-| Production release | Blocked | No production changes permitted until all plan gates pass. |
-
-### Decisions
-- Preserve the existing build/integration branch and its unmerged work; do not force-push, reset, or rebase.
-- Before implementation, inspect the two commits present on main but absent from integration and synchronize through a normal PR/merge.
-- Execute only the authoritative ETA polish workstream unless the owner updates the repository plan to include PR #25 homepage/theme changes.
-- No source code or dependency changes were made as part of this baseline record.
+- **PR:** [#28 — Upgrade calculator badges to Tabler icons](https://github.com/alfredpanakkal/Helm.Tools/pull/28).
+- **Status:** Merged to `main`.
+- **Merge commit:** `82a4493acd516dbce197366c5fb7788e9e27443c`.
+- **Implementation commit:** `cab4011c1e1f966827caf3232c9eae2c16149680`.
+- **Files changed by implementation:** `index.html` only.
+- **Icon mapping:** ETA `clock-hour-4`; Waypoint ETA `route-2`; Speed `gauge`; Interpolation `chart-dots`; Anchorage `anchor`; Wind `wind`; CPA/TCPA `radar-2`.
+- **Visual contract:** 22 × 22 px icon, 1.75 stroke, currentColor; existing 40 × 40 px badge preserved. Theme-aware colors inherit from the existing badge CSS.
+- **Implementation choice:** inline SVG, not `@tabler/icons-react`; this repository remains a static HTML/Vanilla JavaScript application with no runtime package installation.
+- **CI:** [run #51752083363](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51752083363) completed successfully. Static repository checks, browser regression checks and the Cloudflare Workers preview build all passed.
+- **Production impact:** application source change is limited to homepage icon markup and icon CSS. No formulas, calculator behaviour, storage, Worker configuration, domains, routes or secrets were changed by the feature PR.
+- **License:** Tabler Icons MIT notice is included in `THIRD_PARTY_NOTICES.md`.
+- **Documentation follow-up:** `AGENTS.md`, `CLAUDE.md` and `DESIGN.md` added to document repository-specific engineering and visual conventions.
 
 
-### Step 0 follow-up — integration synchronization PR
-- Opened [PR #26 — Sync integration with latest main](https://github.com/alfredpanakkal/Helm.Tools/pull/26), with main as head and build/integration as base, to preserve integration-only work while bringing in the two missing main commits.
-- GitHub initially reports the PR as not mergeable. No PR review threads or review submissions are present, and no pull_request workflow run was returned for the main head SHA. Do not merge until GitHub reports a clean mergeable state and CI evidence is available.
-- PR #26 contains 2 commits and 5 changed files (498 additions, 17 deletions). Its conflicts/diff must be inspected and resolved without rewriting or discarding integration-only work. The available connector session does not provide a local checkout or merge-conflict resolution runtime.
-- Phase 0 remains Partial. The next safe action requires a repository checkout/CLI or a GitHub merge-conflict resolution path; do not proceed with implementation branches from the unsynchronized integration head.
+## Header action icon refinement
+
+- **Status:** Implemented on the documentation follow-up branch for verification.
+- **About:** Replaced the visible header text with an inline info-circle icon; retained an accessible name and title.
+- **Theme:** Removed the visible theme text and changed the control to a sun/moon icon-only toggle. Moon indicates switching to dark; sun indicates switching to light.
+- **Interaction/accessibility:** Preserved the existing system-theme detection, saved preference, theme switching, 44 × 44 px touch targets and accessible labels.
+- **Scope:** Header markup, related icon sizing and theme icon rendering only; calculator logic and About screen theme choices remain unchanged.
+
+
+### Header icon alignment refinement
+
+- **Status:** Applied on the documentation follow-up branch for CI verification.
+- Both About and theme controls now use explicit two-axis grid centering inside fixed 44 × 44 px square buttons.
+- SVGs are fixed 22 × 22 px non-shrinking blocks; the theme icon wrapper is also explicitly centered. Button line-height and padding are normalized to prevent baseline or inherited-style offsets.
+- Standardized the button corner radius to 8 px. No interaction, theme state or calculator logic changed.
+
+## 2026-12-26 — GitHub API branch synchronization
+
+- **Synchronization method:** GitHub Git database API; no local checkout was required.
+- **Pre-sync refs:** `main` at `545d2aca60b0110197fee1d9eaf2621ba3f88503`; `build/integration` at `ea2a0d3aa0570a5e1922bda8025c9f6cd1feb22d`.
+- **Divergence:** 11 integration-only commits and 35 main-only commits; common ancestor `16b2fe9202ba3b83125802773834642c43060dbf`.
+- **PR #26:** closed without merging; it attempted the reverse direction (main into integration) and GitHub marked it unmergeable. No open PR existed at the start of this synchronization.
+- **Merge policy:** preserve both histories using a two-parent merge commit, with latest main as the base tree. Retain the integration-only ETA polish specification and implementation plan; combine the integration agent/Claude guidance and ETA workstream into the latest main documentation. Main application source, including the merged icon/header refinements, remains intact.
+- **Verification baseline:** main push CI run [#51754572087](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51754572087) passed; integration push CI run [#51662969080](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51662969080) passed on their respective earlier heads. A new CI run is required for the synchronization merge commit.
+- **Execution limitation:** no local checkout is used. Dependency installation and local Node/Playwright commands have not been run in this environment; CI will provide the fresh executable verification. No lint, type-check, or production-build scripts are configured for this static app.
+- **Production boundary:** no Worker settings, routes, domains, secrets, or production deployment were changed.
