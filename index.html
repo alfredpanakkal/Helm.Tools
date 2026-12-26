@@ -510,6 +510,41 @@
             letter-spacing: 0.5px;
         }
 
+        /* Unified Speed / Time / Distance mode control. */
+        #speedScreen .speed-mode-switch {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+            margin-bottom: 16px;
+            padding: 4px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            background: var(--input-bg);
+        }
+        #speedScreen .speed-mode-option {
+            min-width: 0;
+            min-height: 49px;
+            padding: 8px 6px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        #speedScreen .speed-mode-option[aria-pressed="true"] {
+            background: var(--accent-color);
+            color: #fff;
+        }
+        #speedScreen .speed-mode-option:focus-visible {
+            outline: 2px solid var(--accent-light);
+            outline-offset: 2px;
+        }
+        #speedScreen [hidden] { display: none !important; }
+        #speedScreen .input-group { min-width: 0; }
+        #speedScreen .input-row > div { flex: 1 1 0; }
+
         /* ============================================
            TABLES
            ============================================ */
@@ -1910,34 +1945,44 @@
     <div class="scrollable-content calc-screen" id="speedScreen">
         <h2 class="screen-heading">Speed, distance and time</h2>
         <div class="card">
-            <div class="input-group">
-                <label>Distance (Nm)</label>
-                <input type="number" id="speedDistance" placeholder="e.g. 1340" step="0.1" oninput="calculateSpeed()">
+            <div class="speed-mode-switch" role="group" aria-label="Calculation mode">
+                <button type="button" class="speed-mode-option active" data-speed-mode="speed" aria-pressed="true" onclick="setSpeedMode('speed')">Speed</button>
+                <button type="button" class="speed-mode-option" data-speed-mode="time" aria-pressed="false" onclick="setSpeedMode('time')">Time</button>
+                <button type="button" class="speed-mode-option" data-speed-mode="distance" aria-pressed="false" onclick="setSpeedMode('distance')">Distance</button>
             </div>
 
-            <div class="section-title">Enter Time</div>
+            <div class="input-group" id="speedDistanceGroup">
+                <label for="speedDistance">Distance (NM)</label>
+                <input type="number" id="speedDistance" placeholder="e.g. 1340" step="any" inputmode="decimal" oninput="calculateSpeed()">
+            </div>
 
-            <div class="input-group">
+            <div class="input-group" id="speedRateGroup" hidden>
+                <label for="speedRate">Speed (knots)</label>
+                <input type="number" id="speedRate" placeholder="e.g. 10" step="any" min="0" inputmode="decimal" oninput="calculateSpeed()">
+            </div>
+
+            <div class="input-group" id="speedTimeGroup">
+                <div class="section-title" id="speedTimeTitle">Enter Time</div>
                 <div class="input-row">
                     <div>
-                        <label>Days</label>
-                        <input type="number" id="speedDays" placeholder="e.g. 5" min="0" oninput="calculateSpeed()">
+                        <label for="speedDays">Days</label>
+                        <input type="number" id="speedDays" placeholder="e.g. 5" min="0" step="1" inputmode="numeric" oninput="calculateSpeed()">
                     </div>
                     <div>
-                        <label>Hours</label>
-                        <input type="number" id="speedHours" placeholder="e.g. 12" min="0" max="23" oninput="calculateSpeed()">
+                        <label for="speedHours">Hours</label>
+                        <input type="number" id="speedHours" placeholder="e.g. 12" min="0" max="23" step="1" inputmode="numeric" oninput="calculateSpeed()">
                     </div>
                     <div>
-                        <label>Minutes</label>
-                        <input type="number" id="speedMinutes" placeholder="e.g. 0" min="0" max="59" oninput="calculateSpeed()">
+                        <label for="speedMinutes">Minutes</label>
+                        <input type="number" id="speedMinutes" placeholder="e.g. 0" min="0" max="59" step="1" inputmode="numeric" oninput="calculateSpeed()">
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="output-label">Required Speed</div>
-            <div class="output-field highlight" id="speedResult">0.00 <span class="unit-suffix">knots</span></div>
+            <div class="output-label" id="speedResultLabel">Required Speed</div>
+            <div class="output-field highlight" id="speedResult" aria-live="polite" aria-atomic="true">—</div>
             <p id="speedNotice" class="inline-status" role="status" aria-live="polite"></p>
         </div>
     </div>
@@ -2818,11 +2863,41 @@
     // ============================================
     // SPEED CALCULATOR
     // ============================================
+    let speedCalcMode = 'speed';
+
+    function setSpeedMode(mode) {
+        if (!['speed', 'time', 'distance'].includes(mode)) return;
+
+        speedCalcMode = mode;
+        const labels = {
+            speed: 'Required Speed',
+            time: 'Required Time',
+            distance: 'Calculated Distance'
+        };
+
+        document.querySelectorAll('#speedScreen [data-speed-mode]').forEach(button => {
+            const selected = button.dataset.speedMode === mode;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        });
+
+        document.getElementById('speedDistanceGroup').hidden = mode === 'distance';
+        document.getElementById('speedRateGroup').hidden = mode === 'speed';
+        document.getElementById('speedTimeGroup').hidden = mode === 'time';
+        document.getElementById('speedResultLabel').textContent = labels[mode];
+        document.getElementById('speedResult').textContent = '—';
+        document.getElementById('speedNotice').textContent = '';
+
+        if (mode === 'speed') calculateSpeed();
+    }
+
     function calculateSpeed() {
         const result = document.getElementById('speedResult');
         const notice = document.getElementById('speedNotice');
         result.innerHTML = '—';
         notice.textContent = '';
+
+        if (speedCalcMode !== 'speed') return;
 
         const raw = {
             distance: document.getElementById('speedDistance').value.trim(),

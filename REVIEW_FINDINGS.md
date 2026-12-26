@@ -270,3 +270,12 @@ The earlier “Final ETA polish verification” section correctly records the pr
 | R-019 — production live/version/log verification | **Pending** | Confirm the production Worker deployment/version, inspect logs and exercise live calculator flows. A merged PR and green GitHub CI are not proof of production deployment. |
 
 No new application finding is introduced by this documentation update. Do not mark the remaining verification gates as passed without new evidence.
+
+
+## 2026-12-27 — R-024: Unified calculator PR merged before implementation
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-024 | Minor | PR #34 / release process | PR #34 was merged while it contained only plan/progress documentation. The approved Speed/Time/Distance calculator implementation and its tests were not part of that merge, so the PR did not deliver the feature. | Preserve the merged history as instructed; record the deviation and continue implementation on the existing `build/integration` branch through one follow-up draft PR. Keep all implementation changes and verification in that PR. | **Open — implementation follow-up required** |
+
+The merge diff for `d05eff9eeab5f352b1a1548255c38d2663be1be6` contains only `PLAN.md` and `PROGRESS.md`. The merge did not change `index.html` or add tests. This is a delivery-process gap, not evidence of a regression in the existing calculator.
