@@ -276,6 +276,15 @@ No new application finding is introduced by this documentation update. Do not ma
 
 | ID | Severity | File / line | Problem | Fix | Status |
 |---|---|---|---|---|---|
-| R-024 | Minor | PR #34 / release process | PR #34 was merged while it contained only plan/progress documentation. The approved Speed/Time/Distance calculator implementation and its tests were not part of that merge, so the PR did not deliver the feature. | Preserve the merged history as instructed; record the deviation and continue implementation on the existing `build/integration` branch through one follow-up draft PR. Keep all implementation changes and verification in that PR. | **Open — implementation follow-up required** |
+| R-024 | Minor | PR #34 / release process | PR #34 was merged while it contained only plan/progress documentation. The approved Speed/Time/Distance calculator implementation and its tests were not part of that merge, so the PR did not deliver the feature. | Preserve the merged history as instructed; record the deviation and continue implementation on the existing `build/integration` branch through one follow-up draft PR. Keep all implementation changes and verification in that PR. | **In progress — implementation follow-up tracked in PR #35; final delivery pending** |
 
 The merge diff for `d05eff9eeab5f352b1a1548255c38d2663be1be6` contains only `PLAN.md` and `PROGRESS.md`. The merge did not change `index.html` or add tests. This is a delivery-process gap, not evidence of a regression in the existing calculator.
+
+
+## 2026-12-27 — R-025: Cloudflare preview readiness / metadata reliability
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-025 | Minor | `.github/workflows/ci.yml` — preview resolution/readiness steps | Cloudflare's PR bot metadata lagged behind the stable branch preview. The initial resolver rejected the stale metadata; subsequent attempts exposed an escaped-marker parsing issue and unauthenticated GitHub API rate limiting. | Added a stable branch-preview fallback restricted to the single changed runtime file `index.html`, and only accepts it after byte-for-byte comparison with the checked-out source. Added the workflow's built-in token with minimal `issues: read` permission and regression tests for the fallback/auth configuration. | **Partially fixed — resolver and exact-source comparison passed in workflow #52000722394; preview HTTP readiness and deployed-preview Playwright remain pending. No further resolver fixes planned without distinct new evidence.** |
+
+This is a preview verification pipeline issue, not evidence of a calculator runtime defect. Do not merge until the deployed-preview gate either passes or is explicitly reported as blocked.
