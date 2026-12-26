@@ -117,7 +117,7 @@ jobs:
             item.body?.includes('[cloudflare-bot-data]')
           );
           if (!comment) throw new Error('Cloudflare preview status comment was not found.');
-          const match = comment.body.match(/cloudflare-bot-data\\]: #([A-Za-z0-9+/=]+)/);
+          const match = comment.body.match(/cloudflare-bot-data\]: #([A-Za-z0-9+/=]+)/);
           if (!match) throw new Error('Cloudflare preview metadata could not be decoded.');
           const metadata = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
           const row = metadata.rows?.at(-1);
