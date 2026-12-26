@@ -289,6 +289,11 @@ The merge diff for `d05eff9eeab5f352b1a1548255c38d2663be1be6` contains only `PLA
 
 This is a preview verification pipeline issue, not evidence of a calculator runtime defect. Do not merge until the deployed-preview gate either passes or is explicitly reported as blocked.
 
+Latest evidence on current PR head:
+- Workflow #52002972004 passed static checks, the full Node suite, local Playwright and Cloudflare preview URL resolution.
+- Cloudflare Build API reports successful preview build `4dbae158-4eb4-4e14-9632-a058ce1294f7` for commit `601939e0baf35bdde858a49d941a7846e5054bda`, with unique preview URL `https://54baf8d5-helm-tools.alfredpanakkal.workers.dev`.
+- The workflow's HTTP readiness step remains in progress; deployed-preview Playwright has not run. The external web fetch tool also could not access the unique preview URL. No further preview resolver changes will be made under the three-fix limit.
+
 
 ## 2026-12-27 — Phase 4/5 review and manual security pass
 
