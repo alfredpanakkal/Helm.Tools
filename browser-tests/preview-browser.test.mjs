@@ -645,11 +645,27 @@ test('ETA shared controls remain consistent across both calculators and themes',
         await focus.focus();
         const focusStyle = await focus.evaluate(el => {
           const style = getComputedStyle(el);
-          return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineOffset: style.outlineOffset };
+          return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineOffset: style.outlineOffset, outlineColor: style.outlineColor, backgroundColor: style.backgroundColor };
         });
         assert.equal(focusStyle.outlineStyle, 'solid');
         assert.equal(focusStyle.outlineWidth, '2px');
         assert.equal(focusStyle.outlineOffset, '2px');
+        assert.notEqual(focusStyle.outlineColor, focusStyle.backgroundColor, 'focus ring remains distinguishable from the input surface');
+        const timezone = page.locator(calculator.screen + ' input[type="number"]').first();
+        await timezone.focus();
+        const timezoneFocus = await timezone.evaluate(el => getComputedStyle(el).outlineWidth);
+        assert.equal(timezoneFocus, '2px');
+        const activeStyle = await toggle12.evaluate(el => {
+          const style = getComputedStyle(el);
+          return { foreground: style.color, background: style.backgroundColor };
+        });
+        const rgb = value => value.match(/\\d+(?:\\.\\d+)?/g).slice(0, 3).map(Number);
+        const luminance = color => {
+          const channels = rgb(color).map(channel => channel / 255).map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+        };
+        const values = [luminance(activeStyle.foreground), luminance(activeStyle.background)].sort((a, b) => b - a);
+        assert.ok((values[0] + 0.05) / (values[1] + 0.05) >= 4.5, 'selected time-format text meets WCAG AA contrast');
         await page.locator('#backBtn').click();
       }
       await page.close();
