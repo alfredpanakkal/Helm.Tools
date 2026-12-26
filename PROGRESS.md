@@ -751,3 +751,13 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 **Preview pipeline handling:** three distinct corrections were applied: (1) byte-verified stable branch-preview fallback for stale Cloudflare bot metadata; (2) correct metadata-marker parsing; (3) authenticated PR-comment lookup with minimal read-only permission. The resolver now passes, but the HTTP readiness step has not returned a result. No fourth preview-pipeline fix will be attempted unless new evidence identifies a distinct cause; finish independent implementation/review work and leave PR #35 unmerged if preview verification remains blocked.
 
 **PR:** #35 remains the single open draft implementation PR. PR #34 remains merged and untouched. No production Worker settings, secrets, DNS, domain or deployment configuration were changed.
+
+
+### Phase 4 checkpoint — 2026-12-27
+
+- Added browser regression coverage for invalid-result clearing, recovery after valid input, zero speed/zero time in Distance mode, and zero distance in Time mode.
+- Added a static regression test requiring the Speed share summary to use the active result label and suppress an invalid `—` result.
+- RED evidence: workflow #52001493290 failed the new share-summary assertion against the previous hard-coded “Required speed” summary.
+- Implemented mode-aware sharing: the summary now uses `speedResultLabel` and the current result, and does not offer a blank/invalid result for sharing.
+- Workflow #52001557606: static repository checks and the full Node suite passed. Local Playwright job was still running when this checkpoint was recorded; no browser pass is claimed for the new Phase 4 invalid/recovery test yet.
+- The previous deployed-preview gate remains blocked as recorded under R-025. Continue Phase 4 and Phase 5 independently; do not make another preview-pipeline change without new distinct evidence.
