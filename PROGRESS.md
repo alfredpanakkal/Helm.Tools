@@ -535,3 +535,9 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Implementation CI [#51951598788](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951598788) failed in the Node regression step. Static inspection reproduced the two failing assertions: both required CSS declarations to appear in a particular property order, although CSS declaration order is semantically irrelevant.
 - Corrected the ETA and Waypoint ETA style assertions to check both declarations independently of order. No production code or test coverage was weakened.
 - Re-running CI on the corrected assertions before continuing.
+
+
+### Phase 3 — browser navigation test correction
+
+- Browser CI [#51951700837](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951700837) passed all 15 preceding browser tests and failed the new combined results-flow test at its attempt to click the Waypoint ETA home-card while still inside the ETA screen.
+- The application correctly hides the home catalogue while a calculator is open. Updated the test to use the existing `#backBtn` navigation before opening Waypoint ETA. No application behaviour or test assertion was weakened.

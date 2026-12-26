@@ -597,6 +597,7 @@ test('ETA and Waypoint ETA show useful empty states and live result updates', as
     assert.equal(await page.locator('#etaEmptyState').isVisible(), true);
     assert.equal(await page.locator('#etaUpdateStatus').innerText(), '');
 
+    await page.locator('#backBtn').click();
     await page.locator('.calc-card').nth(1).click();
     await page.locator('#wpCurrentDate').fill('2026-12-24T12:30');
     await page.locator('#wpLocalTz').fill('0');
