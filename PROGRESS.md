@@ -761,3 +761,29 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Implemented mode-aware sharing: the summary now uses `speedResultLabel` and the current result, and does not offer a blank/invalid result for sharing.
 - Workflow #52001557606: static repository checks and the full Node suite passed. Local Playwright job was still running when this checkpoint was recorded; no browser pass is claimed for the new Phase 4 invalid/recovery test yet.
 - The previous deployed-preview gate remains blocked as recorded under R-025. Continue Phase 4 and Phase 5 independently; do not make another preview-pipeline change without new distinct evidence.
+
+
+### Phase 4–6 checkpoint — 2026-12-27
+
+**Phase 4 complete (local verification):**
+- Mode changes retain their relevant input values; every calculation clears the previous result before validating, preventing stale output.
+- Invalid Time/Distance input clears the result and announces the reason; restoring valid input recalculates immediately.
+- Mode-specific zero rules are exercised in the browser: zero distance is valid in Time mode; zero speed and zero duration are valid in Distance mode.
+- Sharing now uses the active speedResultLabel and current result; invalid/empty results are omitted.
+- Added runtime unit tests for Speed/Time/Distance share labels and invalid-result suppression.
+- Browser RED evidence for the previous hard-coded share label is recorded in #52001217626; the updated static share contract and Node tests pass in #52002508482.
+
+**Phase 5 complete (local verification):**
+- Extended the existing 6-width / 2-theme browser matrix to exercise Speed, Time and Distance modes at every viewport/theme combination.
+- The matrix checks document/screen overflow, visible input clipping, selector clipping and 48px minimum button height.
+- Workflow #52002508482 passed the full local Playwright browser suite, including the Phase 4 recovery/zero tests and Phase 5 responsive mode matrix.
+- This is Playwright viewport emulation, not physical-device verification.
+
+**Phase 6 in progress:**
+- Updated README.md with the three-mode calculator, unit/rounding behaviour and exact Node/Playwright test commands.
+- Completed an author-context review of the complete changed-file set and rechecked the unchanged application architecture and prior whole-codebase review evidence.
+- No new Critical or Major application-code finding identified. The calculation helper is pure, finite/range-validated, dependency-free and does not alter other calculators.
+- The installed catalog has no fresh-context subagent, /code-review command or /security-review command. No independent reviewer response is available; R-003/R-018 remain open. Manual security review is recorded in REVIEW_FINDINGS.md.
+- The PR workflow's resolver succeeded in #52002508482; the HTTP readiness step was still running at this checkpoint. Deployed-preview Playwright has not run. R-025 remains a release blocker and no additional preview-pipeline fix is planned without new distinct evidence.
+
+**Updated phase status:** Phase 0 Done; Phase 1 Done; Phase 2 Partial (deployed-preview check outstanding); Phase 3 Done; Phase 4 Done; Phase 5 Done; Phase 6 Partial (final review record and independent-review limitation remain).
