@@ -224,3 +224,17 @@ No functional or calculation findings were identified in the icon-only change.
 | Behaviour | Hover/focus styling, accessible names and theme toggle logic retained. |
 
 **Verification boundary:** Pending CI for this exact commit; no manual device verification claimed.
+
+
+## ETA calculator polish — review and release gates
+
+| Area | Review result | Evidence |
+|---|---|---|
+| ETA and Waypoint ETA presentation | Scoped to the two ETA screens; shared date/time, timezone, time-format and results styling. | Final PR diff and the 6-width × 2-theme browser matrix. |
+| Calculation invariants | No formula, rounding, row-order, timestamp, timezone conversion or route-total change is intended. | Fixed-fixture comparison against the PR base requires exact visible result equality. |
+| Existing interfaces | Existing input IDs, handlers, localStorage key, 12H/24H preference, 200-row ETA cap and 10-waypoint cap retained. | Node regression suite and Playwright flows. |
+| Theme and accessibility | UTC tokens, selected time-format state, visible focus ring and active-state contrast verified in Light and Bridge Dark. | Phase 4 browser test and Phase 5 responsive matrix. |
+| Cloudflare preview CI | The previous preview gate was tied to an obsolete phase branch. It now runs for PRs targeting main and verifies the preview commit matches the release PR head. | Phase 5 workflow regression test and final PR #30 CI. |
+| Production | No production Worker, route, domain, secret or environment setting changed. | GitHub diff scope and deployment workflow. |
+
+**Review boundary:** This is an author-context review, not an independent fresh-context code/security review. Existing release blockers R-018 (independent review), R-020 (physical-device checks), and R-019 (production live/log verification) remain open. Do not merge PR #30 or deploy production until the required owner/reviewer gates are resolved.
