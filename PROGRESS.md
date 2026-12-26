@@ -528,3 +528,10 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **RED evidence:** Test-first commit 94e32dbbd0b540bd7c110a263adc4a793c87450a added source and browser assertions for empty states, accessible update status, primary ETA hierarchy, and live refresh. Push CI [#51951448453](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951448453) failed at the regression-test step as expected; the browser job was skipped.
 - **Implementation:** Adds concise result headings, calm empty states, live update status, and clearer primary ETA emphasis to both ETA calculators. Calculation functions only toggle presentation state and update status text; formulas, rounding, row order, timestamps, and timezone calculations are unchanged.
 - **Current status:** Implementation pushed; focused/full CI and preview verification pending.
+
+
+### Phase 3 — test assertion correction
+
+- Implementation CI [#51951598788](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51951598788) failed in the Node regression step. Static inspection reproduced the two failing assertions: both required CSS declarations to appear in a particular property order, although CSS declaration order is semantically irrelevant.
+- Corrected the ETA and Waypoint ETA style assertions to check both declarations independently of order. No production code or test coverage was weakened.
+- Re-running CI on the corrected assertions before continuing.
