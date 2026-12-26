@@ -488,3 +488,16 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **RED evidence:** Test-first commit `27228f93bce29a8278809452752bc860f0e70e8f` added `tests/eta-polish.test.mjs`. CI run [#51950695206](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950695206) failed at the regression-test step as expected; the browser job was skipped because the static suite failed. The intended missing refinements were compact unit tokens, consistent top-aligned field grids, and explicit input keyboard-focus styling.
 - **Implementation:** Updated only ETA screen labels and ETA-scoped CSS in `index.html`. Existing IDs, event handlers, values, formulas, state, persistence, and non-ETA screens are unchanged.
 - **Current status:** Implementation pushed; focused/full CI and preview verification pending.
+
+
+### Phase 1 — ETA by Speed Interval input craft completed
+
+- Implementation commit: 9522eca0efb2d918bb627ce313eb83e071869f46.
+- Push CI [#51950787693](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950787693) passed the full Node regression suite and Playwright browser regression suite. PR CI [#51950792121](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950792121) also passed.
+- Phase 1 is complete. Calculation output, existing input IDs, event handlers, state, and preferences remain unchanged.
+
+### Phase 2 — Waypoint ETA dynamic-leg craft
+
+- RED test commit adds source assertions for compact NM/KTS tokens, a fixed-control/flexible-name grid, and narrow viewport behaviour.
+- Verification: focused source assertions and the browser flow at 360px and 390px will run in CI; the test-only push is expected to fail before implementation.
+- Current status: test-first commit pending implementation.

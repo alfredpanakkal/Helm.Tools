@@ -40,3 +40,19 @@ test('Waypoint ETA compact CSS keeps mobile fields and results within the viewpo
   assert.match(html, /#waypointScreen \.wp-results-table tbody tr\s*\{[\s\S]*?grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(html, /#waypointScreen \.wp-results-table tbody td:nth-child\(4\)\s*\{\s*grid-column:\s*1\s*\/\s*-1/);
 });
+
+
+test('Waypoint ETA dynamic legs show compact distance and speed unit tokens', () => {
+  assert.match(html, /<label for="wpDist\$\{wpNum\}">Distance <span class="wp-unit">NM<\/span><\/label>/);
+  assert.match(html, /<label for="wpSpeed\$\{wpNum\}">Speed <span class="wp-unit">KTS<\/span><\/label>/);
+});
+
+test('Waypoint ETA dynamic leg header reserves a flexible name column between fixed controls', () => {
+  assert.match(html, /#waypointScreen \.wp-leg \.dynamic-row-header\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*auto minmax\(0,\s*1fr\)\s*44px/);
+  assert.match(html, /#waypointScreen \.wp-leg \.input-row > div\s*\{\s*min-width:\s*0/);
+});
+
+test('Waypoint ETA labels keep unit tokens aligned without squeezing the field text', () => {
+  assert.match(html, /#waypointScreen \.wp-leg label\s*\{[^}]*display:\s*flex[^}]*justify-content:\s*space-between/);
+  assert.match(html, /#waypointScreen \.wp-unit\s*\{[^}]*flex:\s*0 0 auto/);
+});

@@ -522,3 +522,45 @@ test('Clear preserves the selected ETA 12H display preference', async () => {
     await browser.close();
   }
 });
+
+
+test('Waypoint ETA long names keep leg controls inside narrow mobile viewports', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [360, 390]) {
+      const page = await browser.newPage({ viewport: { width, height: 915 } });
+      const pageErrors = [];
+      page.on('pageerror', error => pageErrors.push(error.message));
+      await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+      await page.locator('.calc-card').nth(1).click();
+      await page.locator('#waypointScreen .btn-add').click();
+      await page.locator('#wpName1').fill('Outer Harbour Pilot Boarding Ground — North Approach');
+      await page.locator('#wpDist1').fill('12345.6');
+      await page.locator('#wpSpeed1').fill('18.5');
+
+      const metrics = await page.locator('#wp-1').evaluate(leg => {
+        const header = leg.querySelector('.dynamic-row-header');
+        const name = leg.querySelector('#wpName1');
+        const remove = leg.querySelector('.remove-row-btn');
+        return {
+          viewport: window.innerWidth,
+          document: document.documentElement.scrollWidth,
+          headerDisplay: getComputedStyle(header).display,
+          nameRight: name.getBoundingClientRect().right,
+          removeRight: remove.getBoundingClientRect().right,
+          removeVisible: remove.getBoundingClientRect().width > 0
+        };
+      });
+      assert.ok(metrics.document <= width, 'Waypoint leg overflows at ' + width + 'px: ' + JSON.stringify(metrics));
+      assert.equal(metrics.headerDisplay, 'grid', 'fixed controls and flexible name field use a grid header');
+      assert.ok(metrics.nameRight <= width, 'Waypoint name field exceeds viewport at ' + width + 'px');
+      assert.ok(metrics.removeRight <= width, 'Waypoint remove action exceeds viewport at ' + width + 'px');
+      assert.ok(metrics.removeVisible, 'remove action remains visible');
+      assert.deepEqual(pageErrors, []);
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
