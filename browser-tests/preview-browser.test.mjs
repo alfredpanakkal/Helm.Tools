@@ -625,3 +625,36 @@ test('ETA and Waypoint ETA show useful empty states and live result updates', as
     await browser.close();
   }
 });
+
+
+test('ETA shared controls remain consistent across both calculators and themes', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
+      await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+      if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#themeToggle').click();
+      for (const calculator of [{ index: 0, screen: '#etaScreen', date: '#etaCurrentDate', tz: '#etaLocalTz' }, { index: 1, screen: '#waypointScreen', date: '#wpCurrentDate', tz: '#wpLocalTz' }]) {
+        await page.locator('.calc-card').nth(calculator.index).click();
+        const toggle12 = page.locator(calculator.screen + ' [data-time-format="12h"]');
+        await toggle12.click();
+        assert.equal(await toggle12.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator(calculator.screen + ' [data-time-format="24h"]').getAttribute('aria-pressed'), 'false');
+        const focus = page.locator(calculator.date);
+        await focus.focus();
+        const focusStyle = await focus.evaluate(el => {
+          const style = getComputedStyle(el);
+          return { outlineStyle: style.outlineStyle, outlineWidth: style.outlineWidth, outlineOffset: style.outlineOffset };
+        });
+        assert.equal(focusStyle.outlineStyle, 'solid');
+        assert.equal(focusStyle.outlineWidth, '2px');
+        assert.equal(focusStyle.outlineOffset, '2px');
+        await page.locator('#backBtn').click();
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
