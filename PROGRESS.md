@@ -481,3 +481,10 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Fresh push CI [#51950451644](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950451644) completed successfully: static repository checks and the full Playwright browser regression job both passed.
 - Cloudflare Workers Builds reported the branch preview as deployed for the synchronization commit. Preview URL reported by Cloudflare: https://55923ff7-helm-tools.alfredpanakkal.workers.dev/. The workflow does not automatically execute its Playwright suite against this preview for the current branch name; deployed-preview browser verification remains outstanding.
 - Phase 0 is complete. No local checkout, local dependency installation, or local test command was used or claimed.
+
+
+### Phase 1 — ETA by Speed Interval input craft
+
+- **RED evidence:** Test-first commit `27228f93bce29a8278809452752bc860f0e70e8f` added `tests/eta-polish.test.mjs`. CI run [#51950695206](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51950695206) failed at the regression-test step as expected; the browser job was skipped because the static suite failed. The intended missing refinements were compact unit tokens, consistent top-aligned field grids, and explicit input keyboard-focus styling.
+- **Implementation:** Updated only ETA screen labels and ETA-scoped CSS in `index.html`. Existing IDs, event handlers, values, formulas, state, persistence, and non-ETA screens are unchanged.
+- **Current status:** Implementation pushed; focused/full CI and preview verification pending.

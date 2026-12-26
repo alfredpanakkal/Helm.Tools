@@ -1156,7 +1156,7 @@
         #etaScreen .eta-section:not([open]) .eta-section-heading::after { transform: rotate(-45deg); }
         #etaScreen .eta-voyage-grid {
             display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px 12px; margin-top: 10px;
+            align-items: start; gap: 10px 12px; margin-top: 10px;
         }
         #etaScreen .eta-format-toggle,
         #waypointScreen .eta-format-toggle {
@@ -1188,12 +1188,26 @@
         #etaScreen .eta-speed-interval { grid-column: 1 / -1; }
         #etaScreen .eta-timezone-fields,
         #etaScreen .eta-speed-grid {
-            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px;
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start; gap: 10px 12px;
         }
         #etaScreen .eta-timezone-fields > div { min-width: 0; }
         #etaScreen .eta-speed-grid { margin-top: 10px; }
         #etaScreen .eta-section .label-accent { margin-bottom: 5px; font-size: 12px; }
-        #etaScreen .eta-section label { margin-bottom: 4px; font-size: 12px; }
+        #etaScreen .eta-section label {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            min-width: 0; margin-bottom: 4px; font-size: 12px;
+        }
+        #etaScreen .eta-unit {
+            display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+            min-height: 18px; padding: 2px 6px; border: 1px solid var(--border-color);
+            border-radius: 5px; background: var(--bg-card-hover); color: var(--text-muted);
+            font-size: 10px; font-weight: 700; line-height: 1; letter-spacing: .04em;
+        }
+        #etaScreen .eta-section input:focus-visible {
+            outline: 2px solid var(--accent-light); outline-offset: 2px;
+            border-color: var(--accent-color);
+        }
         #etaScreen .eta-section input { min-height: 46px; padding: 8px 10px; }
         #etaScreen .eta-section .time-row { gap: 8px; }
         #etaScreen .eta-section .btn-now { flex: 0 0 49px; min-width: 49px; min-height: 49px; }
@@ -1696,7 +1710,7 @@
                         </div>
                     </div>
                     <div class="input-group eta-distance">
-                        <label for="etaDistance">Distance to go (Nm)</label>
+                        <label for="etaDistance">Distance to go <span class="eta-unit">NM</span></label>
                         <input type="number" id="etaDistance" placeholder="e.g. 1340" step="0.1">
                     </div>
                     <div class="input-group eta-current-time">
@@ -1710,11 +1724,11 @@
                         <div class="label-accent">Timezone</div>
                         <div class="eta-timezone-fields">
                             <div>
-                                <label for="etaLocalTz">Local</label>
+                                <label for="etaLocalTz">Local <span class="eta-unit">UTC</span></label>
                                 <input type="number" id="etaLocalTz" min="-12" max="14" step="0.25">
                             </div>
                             <div>
-                                <label for="etaArrivalTz">Arrival</label>
+                                <label for="etaArrivalTz">Arrival <span class="eta-unit">UTC</span></label>
                                 <input type="number" id="etaArrivalTz" min="-12" max="14" step="0.25">
                             </div>
                         </div>
@@ -1727,15 +1741,15 @@
                 <summary class="eta-section-heading">Speed settings</summary>
                 <div class="eta-speed-grid">
                     <div class="input-group">
-                        <label for="etaMinSpeed">Minimum speed (kts)</label>
+                        <label for="etaMinSpeed">Minimum speed <span class="eta-unit">KTS</span></label>
                         <input type="number" id="etaMinSpeed" placeholder="e.g. 10.50" step="0.1">
                     </div>
                     <div class="input-group">
-                        <label for="etaMaxSpeed">Maximum speed (kts)</label>
+                        <label for="etaMaxSpeed">Maximum speed <span class="eta-unit">KTS</span></label>
                         <input type="number" id="etaMaxSpeed" placeholder="e.g. 12.00" step="0.1">
                     </div>
                     <div class="input-group eta-speed-interval">
-                        <label for="etaInterval">Speed interval (kts)</label>
+                        <label for="etaInterval">Speed interval <span class="eta-unit">KTS</span></label>
                         <input type="number" id="etaInterval" placeholder="e.g. 0.50" step="0.1">
                     </div>
                 </div>
