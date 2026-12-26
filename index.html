@@ -2934,6 +2934,7 @@
         }
 
         if (mode === 'time') {
+            // Keep the displayed duration minute-precise; round once to the nearest whole minute.
             const calculatedMinutes = (distance.value / speed.value) * 60;
             if (!Number.isFinite(calculatedMinutes) || calculatedMinutes > Number.MAX_SAFE_INTEGER) {
                 return invalid('The calculated time is outside the supported range.');
