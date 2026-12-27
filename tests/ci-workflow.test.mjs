@@ -51,3 +51,9 @@ test('Cloudflare preview resolver reads PR comments with a read-only token', () 
   assert.ok(workflow.includes('GITHUB_TOKEN: ${{ github.token }}'));
   assert.ok(workflow.includes('authorization: `Bearer ${process.env.GITHUB_TOKEN}`'));
 });
+
+test('Cloudflare preview output uses real newline delimiters', () => {
+  assert.match(workflow, /\.split\\('\\\\n'\\)/);
+  assert.match(workflow, /appendFileSync\\(process\\.env\\.GITHUB_OUTPUT, `url=\\$\\{url\\}\\\\n`\\);/);
+  assert.doesNotMatch(workflow, /\\.split\\('\\\\\\\\n'\\)/);
+});
