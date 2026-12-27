@@ -853,3 +853,43 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Follow-up branch fix/precision-slider-browser-assertion updates the Playwright test to inspect the authored WebKit track/thumb CSS rules while retaining viewport, overflow, hit-area, keyboard and progress checks.
 - Follow-up PR #38 is intended to verify the corrected browser assertion. Until its Playwright result is green, browser verification for the new slider remains incomplete. No physical-device test is claimed.
 - No production configuration, route, domain, secret or DNS change was made. The merge workflow reported a successful Cloudflare Workers build check; this record does not claim a production deployment or live-site verification.
+
+
+## 2026-12-28 — Mobile Bento Dashboard implementation
+
+**Authoritative plan:** [MOBILE_BENTO_DASHBOARD_PLAN.md](https://github.com/alfredpanakkal/Helm.Tools/blob/feat/mobile-bento-dashboard-plan/MOBILE_BENTO_DASHBOARD_PLAN.md) (approved for execution by the owner; planning PR #40 remains separate).
+**Implementation branch:** `build/integration`
+**Implementation PR:** to be created from `build/integration` to `main` after the first commit.
+**Baseline main:** `fe910d49bb48afdf45510bfdc5824cda38de4b67`
+**Branch reconciliation:** `build/integration` was 7 commits behind `main`, 0 commits ahead. It was fast-forwarded to the exact main head with an expected-SHA guard; no unique integration commits were discarded.
+
+### Phase status at baseline
+
+| Phase | Status | Evidence / next action |
+|---|---|---|
+| 0. Repository inspection and baseline | Done | Read the approved plan, AGENTS.md, CLAUDE.md, README.md, DESIGN.md, PROGRESS.md, REVIEW_FINDINGS.md, CI workflow, homepage markup/styles, and relevant catalogue/theme/pinning tests. Confirmed all seven stable tool IDs and current destinations. |
+| 1. Landing-page layout restructuring | Not started | Add failing structural/browser coverage first, then implement the two-column category grids and CPA full-width placement. |
+| 2. Card content and visual refinement | Not started | Apply concise descriptors, existing card treatment, centred icons, and remove the chevron while preserving essential existing pin actions. |
+| 3. Category differentiation | Not started | Add minimal theme-aware cyan/teal, blue/teal and amber icon badge tokens. |
+| 4. Responsive behaviour | Not started | Verify mobile two-column cards, tablet/desktop category layout, long-title wrapping, touch targets and no overflow. |
+| 5. Theme and interaction compatibility | Not started | Preserve Light, Bridge Dark, system preference, keyboard focus, About, theme controls and pinned-tool interactions. |
+| 6. Quality assurance | Not started | Run Node regression suite and Playwright browser suite through CI; verify routes, themes, viewport geometry, offline and console errors. |
+| 7. Documentation and delivery | Partial | This baseline record is added. Final phase requires implementation evidence, review findings, final progress and PR checklist. |
+
+### Baseline verification
+
+- Latest main push workflow: [run #52113329786](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52113329786) — completed successfully. Static repository checks passed, including the dependency-free Node regression suite and whitespace check.
+- Browser regression job in that push run was **skipped** by the workflow's event condition; no browser pass is inferred from this run.
+- The repository's latest configured CI workflow has a pull-request trigger for `main`; its browser job is enabled for pull requests targeting `main`.
+- The repository is a static HTML/vanilla JavaScript app. No lint, TypeScript or production-build scripts are configured. Applicable automated checks are the Node regression suite and Playwright browser suite described in README.md.
+- Local dependency installation and local command execution are unavailable because this execution environment has no mounted Git checkout. CI is the executable verification path; this limitation remains in force unless a repository checkout becomes available.
+- No application code, test code, production configuration or deployment was changed in Phase 0.
+
+### Repository findings and rulings
+
+- Homepage catalogue currently contains seven cards in stable IDs: `eta`, `waypoint`, `speed`, `interpolation`, `anchorage`, `wind`, `cpa`. Existing section order is Passage then Watch and anchor; Watch currently lists Anchorage, Wind, CPA/TCPA.
+- The current catalogue is one column on mobile despite a two-column rule in earlier CSS; later mobile overrides collapse it. The current watch order must be changed to CPA/TCPA, Anchorage, Wind to satisfy the approved plan.
+- Existing per-card overflow menus implement local pin/unpin persistence and are covered by Node and browser regression tests.
+- **Ruling:** Keep the existing pin/unpin menu controls and their behaviour. The plan only removes per-card menus where they have no essential action; pinning is an existing, tested feature. Removing it would violate the repository UX contract and the plan's instruction not to remove functionality. The card itself remains the primary navigation target, and the menu remains a separate accessible action. No new pinning feature or state will be added.
+- The plan requires category tool counts, but the current markup has descriptive subcopy and no counts. Implement the plan's explicit counts (4 tools and 3 tools) in the existing category header pattern and remove the redundant category subcopy and long home subtitle to reduce vertical height.
+- **Ruling:** Retain the existing category labels verbatim (`Passage`, `Watch and anchor`) because the plan says to keep existing headings; do not rename the section to “Watch & Anchor”.
