@@ -362,3 +362,17 @@ Latest evidence on current PR head:
 - Static regression tests and Playwright browser coverage have been added, including Light/Dark and five viewport widths.
 - GitHub Actions results are pending. No test pass, deployed-preview pass, physical-device check or independent review is claimed at this stage.
 - No production Worker, route, domain, secret, DNS or deployment setting was changed.
+
+
+## 2026-12-27 — R-027: Precision slider Playwright pseudo-track measurement
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-027 | Minor (test-only) | browser-tests/precision-slider.test.mjs | Chromium's getComputedStyle(slider, '::-webkit-slider-runnable-track').height returned the native range input's 44px host hit-area, not the authored 9px pseudo-track height. The test therefore failed despite the intended CSS rule being present. | Inspect the authored WebKit track/thumb CSSStyleRule declarations; keep runtime viewport, clipping, hit-area, keyboard and progress checks. | **Fix committed in follow-up branch; Playwright rerun pending.** |
+
+### PR #37 merge verification
+
+- PR #37 was merged into main at 258b4e110165de9ea619863086425562c3f1eac9.
+- Merge-triggered static repository checks passed, including 129 Node tests and documentation/whitespace checks.
+- The merge-triggered browser job was skipped. The earlier PR browser job failed at R-027; deployed-preview browser verification was skipped as a consequence.
+- No production deployment or live-site verification is claimed. No production configuration was changed.
