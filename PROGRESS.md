@@ -914,3 +914,11 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 - PR CI run [#52169890564](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52169890564) passed all 135 Node regression tests, then `git diff --check` reported one trailing-whitespace line at `index.html:1649`.
 - Removed only that whitespace. No application behaviour changed. Re-run CI before treating Phase 1 as verified.
+
+
+### Phase 1 browser regression alignment
+
+- Local Playwright run [#52169885202](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52169885202) found existing browser tests with positional assumptions for the former Watch and Anchor order.
+- Updated the full-catalogue expected order to CPA/TCPA, Anchorage, Wind and changed three CPA test entry points to select the stable `data-tool-id="cpa"` card rather than relying on its old index.
+- The existing CPA test timeouts were a consequence of clicking Anchorage/Wind after the approved reorder, not a CPA application defect. No calculator logic changed.
+- The new Bento-specific browser test did not appear among the failed subtests in this run; full browser rerun remains required.
