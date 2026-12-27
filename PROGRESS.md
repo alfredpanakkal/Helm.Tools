@@ -842,3 +842,14 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Implementation and test commits: 8e355975, ee6805b0, 85a5bb49, 173223c9.
 - **Verification pending:** GitHub Actions has not yet completed for this workstream. Do not claim Node, Playwright or Cloudflare preview checks passed until the PR workflow reports results.
 - **PR pending:** create one PR from build/integration to main after the documentation/review update. Keep open and unmerged. No production deployment performed.
+
+
+## 2026-12-27 — Precision slider merge and browser-test follow-up
+
+- **PR #37 merged** into main by the repository owner at 2026-12-27 05:36 UTC.
+- Merge commit: 258b4e110165de9ea619863086425562c3f1eac9.
+- Merge-triggered static repository checks passed: 129 Node tests, static app entry-point check, documentation check and git diff whitespace check.
+- The merge-triggered browser job was skipped by the push workflow. The earlier PR browser run failed only at the new Precision slider test assertion: Chromium returned the native input's 44px host height from getComputedStyle(slider, '::-webkit-slider-runnable-track'), rather than the authored 9px pseudo-track declaration. This is a test-measurement issue, not evidence of a visual or calculation regression.
+- Follow-up branch fix/precision-slider-browser-assertion updates the Playwright test to inspect the authored WebKit track/thumb CSS rules while retaining viewport, overflow, hit-area, keyboard and progress checks.
+- Follow-up PR #38 is intended to verify the corrected browser assertion. Until its Playwright result is green, browser verification for the new slider remains incomplete. No physical-device test is claimed.
+- No production configuration, route, domain, secret or DNS change was made. The merge workflow reported a successful Cloudflare Workers build check; this record does not claim a production deployment or live-site verification.

@@ -201,3 +201,11 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - Work only on build/integration, fast-forwarded from the latest main; do not create phase branches.
 - Deliver all changes in one PR to main; leave it open and unmerged for owner review.
 - Do not modify production Worker settings, routes, domains, secrets, DNS or deployment state.
+
+
+### Completion addendum — 2026-12-27
+
+- The implementation was merged in PR #37 at merge commit 258b4e110165de9ea619863086425562c3f1eac9.
+- The merge-triggered static repository checks passed, including 129 Node tests, documentation validation and patch-whitespace checks.
+- The earlier PR browser job exposed a test-harness issue: Chromium reports the range input's 44px host hit-area as the pseudo-element computed height. The intended 9px track is defined in the stylesheet rule. A follow-up corrects the test to inspect the authored WebKit track/thumb rules instead of the host computed style.
+- Follow-up PR #38 carries only this browser-test correction and the corresponding verification record. No application styling or calculator logic is changed by the follow-up.
