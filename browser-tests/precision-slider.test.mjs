@@ -18,18 +18,25 @@ test('Precision slider has subtle depth, responsive sizing and theme-aware styli
         await page.setViewportSize({ width, height: 844 });
         const metrics = await page.locator('#precisionSlider').evaluate(slider => {
           const rect = slider.getBoundingClientRect();
-          const track = getComputedStyle(slider, '::-webkit-slider-runnable-track');
-          const thumb = getComputedStyle(slider, '::-webkit-slider-thumb');
+          const rules = Array.from(document.styleSheets).flatMap(sheet => {
+            try {
+              return Array.from(sheet.cssRules);
+            } catch {
+              return [];
+            }
+          });
+          const track = rules.find(rule => rule.selectorText === 'input[type="range"]::-webkit-slider-runnable-track');
+          const thumb = rules.find(rule => rule.selectorText === 'input[type="range"]::-webkit-slider-thumb');
           return {
             viewport: document.documentElement.clientWidth,
             scrollWidth: document.documentElement.scrollWidth,
             left: rect.left,
             right: rect.right,
             height: rect.height,
-            trackHeight: track.height,
-            trackShadow: track.boxShadow,
-            thumbBackground: thumb.backgroundImage,
-            thumbShadow: thumb.boxShadow,
+            trackHeight: track?.style.height,
+            trackShadow: track?.style.boxShadow,
+            thumbBackground: thumb?.style.background,
+            thumbShadow: thumb?.style.boxShadow,
             progress: slider.style.getPropertyValue('--range-progress')
           };
         });
