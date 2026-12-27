@@ -4,7 +4,7 @@
 **Working branch:** build/integration
 **Historical integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
 **PR #13 merge commit:** f3d3b4002504def965a594a84a6484e7e172f275
-**Current feature-code head for PR #35:** 28279e916d3fdfd83ec8b9ad366c6e024a09809b
+**Current feature-code head for PR #35:** 841ab57ac87e735fa02d3a78a97d9d2c24f0525d
 **Documentation-only PR head verified:** cad49238c0eb5f52a90dc5186809cf6ccb04175e
 **Current follow-up PR:** [#35 — Unified Speed / Time / Distance calculator](https://github.com/alfredpanakkal/Helm.Tools/pull/35) — open, unmerged
 **PR #13 verified code head:** efeba209011a4e26f582cc6a763f68928794fcf9
@@ -12,6 +12,19 @@
 **PR #30 merge commit:** 7173784a6ce08ea268c46dc48d9607936417164e
 **Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
 **Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
+
+## 2026-12-27 — Display-name amendment
+
+Owner requested the existing Speed calculator be renamed **Speed - Time - Distance**. The authoritative plan amendment records this display-name requirement; the internal `data-tool-id="speed"`, `showCalculator('speed')`, calculation functions, stored/pinned identity and calculator state remain unchanged.
+
+- Updated homepage card title.
+- Updated homepage overflow-menu accessible labels.
+- Updated calculator screen heading.
+- Added a regression test in `tests/speed-modes-ui.test.mjs` asserting the visible and accessible labels.
+- Commits: `514ab8f` (UI label), `958555c` (regression test), `841ab57` (PLAN amendment).
+- Push CI run [#52061570500](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061570500): static repository checks passed, including regression tests. Browser job is still running; no browser pass is claimed yet.
+- PR CI run [#52061574112](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061574112): static repository checks passed; browser job has not yet been reported.
+- Current branch head: `841ab57ac87e735fa02d3a78a97d9d2c24f0525d`. PR #35 remains open and unmerged.
 
 ## Current status — Unified Speed / Time / Distance follow-up
 
