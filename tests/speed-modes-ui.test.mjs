@@ -44,3 +44,10 @@ test('Speed share summary follows the active mode and suppresses invalid results
   assert.match(html, /const speedValue = readText\('speedResult'\)/);
   assert.match(html, /speedScreen: speedValue && speedValue !== '—' \? `\$\{readText\('speedResultLabel'\)\}: \$\{speedValue\}` : ''/);
 });
+
+test('Speed tool is consistently named Speed - Time - Distance', () => {
+  assert.match(html, /<div class="calc-name">Speed - Time - Distance<\/div>/);
+  assert.match(html, /aria-label="Options for Speed - Time - Distance"/);
+  assert.match(html, /aria-label="Speed - Time - Distance options"/);
+  assert.match(html, /<h2 class="screen-heading">Speed - Time - Distance<\/h2>/);
+});
