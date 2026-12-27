@@ -5,6 +5,7 @@
 **Historical integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
 **PR #13 merge commit:** f3d3b4002504def965a594a84a6484e7e172f275
 **Current feature-code head for PR #35:** 28279e916d3fdfd83ec8b9ad366c6e024a09809b
+**Documentation-only PR head verified:** cad49238c0eb5f52a90dc5186809cf6ccb04175e
 **Current follow-up PR:** [#35 — Unified Speed / Time / Distance calculator](https://github.com/alfredpanakkal/Helm.Tools/pull/35) — open, unmerged
 **PR #13 verified code head:** efeba209011a4e26f582cc6a763f68928794fcf9
 **Final release PR:** [#30 — Helm.Tools ETA calculator polish and integration release](https://github.com/alfredpanakkal/Helm.Tools/pull/30) — merged 2026-12-26
@@ -24,12 +25,14 @@
 | 5. Responsive and theme verification | Done | Six widths and two themes tested locally and against the deployed preview; keyboard/focus/touch-size assertions pass. |
 | 6. Whole-codebase review and documentation | Partial | Author-context whole-codebase/security review and documentation are complete; independent fresh-context review is requested but has not yet responded. |
 
-**Latest PR verification:** GitHub Actions PR run [#52060112553](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060112553) passed all jobs:
+**Implementation-head verification:** GitHub Actions PR run [#52060112553](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060112553) passed all jobs:
 - Static repository checks and Node regression suite: **125 passed, 0 failed**.
 - Local Playwright browser suite: **21 passed, 0 failed**.
 - Deployed Cloudflare preview Playwright suite: **21 passed, 0 failed**.
 - Preview URL resolution, HTTP readiness and screenshot artifact upload: passed.
 - Push run [#52060106829](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060106829) also passed 125 Node tests and 21 local browser tests.
+
+**Latest documentation-head verification:** PR run [#52060615944](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060615944) passed all jobs on head `cad4923`: 125 Node tests, 21 local Playwright tests and 21 deployed-preview Playwright tests; preview resolution/readiness and screenshot artifact upload passed. The commits after the feature-code head changed documentation only.
 
 **TDD evidence for R-026:** regression test failed against the old workflow in run [#52060096915](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060096915); after correcting the newline handling, the 125-test suite and browser checks passed.
 
