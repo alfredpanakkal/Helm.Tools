@@ -125,6 +125,7 @@ Upgrade the existing Speed calculator into one three-mode calculator so a user c
 ### Scope and invariants
 
 - Keep the existing homepage calculator catalogue and stable calculator/tool ID. Do not add three separate homepage tools.
+- Display the existing tool as **Speed - Time - Distance** on the homepage and calculator screen, including matching accessible option labels; keep the internal `speed` tool ID unchanged.
 - Use a compact, accessible segmented mode switcher: Speed / Time / Distance.
 - Reuse the current single-file static HTML, CSS and vanilla JavaScript architecture.
 - Keep nautical miles (NM), knots (kn) and elapsed time (days, hours, minutes) as the default units and input conventions.
