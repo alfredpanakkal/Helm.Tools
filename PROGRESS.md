@@ -908,3 +908,9 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - CI run [#52169825615](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52169825615) reached the Node regression suite. The new Bento tests passed, but one existing assertion in `tests/pinned-tools.test.mjs` failed because it still expected the former Watch & Anchor order (Anchorage, Wind, CPA).
 - The observed actual order matches the approved plan (CPA, Anchorage, Wind). Updated the stale test expectation only; no application behaviour or pinning logic is changed.
 - This is an intentional plan-driven ordering change, not a calculation or persistence regression. Re-run the full suite and browser checks after this test alignment.
+
+
+### Phase 1 whitespace correction
+
+- PR CI run [#52169890564](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52169890564) passed all 135 Node regression tests, then `git diff --check` reported one trailing-whitespace line at `index.html:1649`.
+- Removed only that whitespace. No application behaviour changed. Re-run CI before treating Phase 1 as verified.
