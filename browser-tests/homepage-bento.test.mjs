@@ -36,6 +36,7 @@ test('Bento catalogue keeps two-column cards, full-width CPA and theme-aware acc
           const passageIcon = getComputedStyle(passageGrid.querySelector('.calc-icon'));
           const watchIcon = getComputedStyle(watchGrid.querySelector('[data-tool-id="anchorage"] .calc-icon'));
           const cpaIcon = getComputedStyle(watchGrid.querySelector('[data-tool-id="cpa"] .calc-icon'));
+          const menuTarget = watchGrid.querySelector('[data-tool-id="anchorage"] .tool-menu-trigger').getBoundingClientRect();
           const cardNamesFit = [...document.querySelectorAll('#toolCatalogue .calc-name')].every(el => el.scrollWidth <= el.clientWidth + 1);
           return {
             viewport: innerWidth,
@@ -52,6 +53,8 @@ test('Bento catalogue keeps two-column cards, full-width CPA and theme-aware acc
             passageBadge: passageIcon.backgroundColor,
             watchBadge: watchIcon.backgroundColor,
             cpaBadge: cpaIcon.backgroundColor,
+            menuWidth: menuTarget.width,
+            menuHeight: menuTarget.height,
             cardNamesFit
           };
         });
@@ -67,6 +70,7 @@ test('Bento catalogue keeps two-column cards, full-width CPA and theme-aware acc
         assert.notEqual(layout.passageBadge, 'rgba(0, 0, 0, 0)', 'Passage badge has a tinted surface');
         assert.notEqual(layout.watchBadge, 'rgba(0, 0, 0, 0)', 'Watch badge has a tinted surface');
         assert.notEqual(layout.cpaBadge, 'rgba(0, 0, 0, 0)', 'CPA badge has a tinted surface');
+        assert.ok(layout.menuWidth >= 44 && layout.menuHeight >= 44, 'Pin menu hit target must be at least 44px at ' + width + 'px');
         assert.ok(layout.cardNamesFit, 'Calculator titles must fit their card text area');
         assert.deepEqual(pageErrors, [], 'No browser errors at ' + width + 'px in ' + theme);
         await page.close();

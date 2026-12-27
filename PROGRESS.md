@@ -922,3 +922,9 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Updated the full-catalogue expected order to CPA/TCPA, Anchorage, Wind and changed three CPA test entry points to select the stable `data-tool-id="cpa"` card rather than relying on its old index.
 - The existing CPA test timeouts were a consequence of clicking Anchorage/Wind after the approved reorder, not a CPA application defect. No calculator logic changed.
 - The new Bento-specific browser test did not appear among the failed subtests in this run; full browser rerun remains required.
+
+
+### Phase 5 accessibility refinement — test-first
+
+- Manual review against `DESIGN.md` identified that the separate existing pin/unpin menu control had a 36–40 px hit area after the new card layout, below the preferred 44 px header-action scale and less comfortable for one-handed mobile use.
+- Added a Playwright assertion that the existing menu control remains at least 44 × 44 px at all supported widths. The test-first run will verify the current implementation fails before the CSS correction.
