@@ -132,7 +132,7 @@ jobs:
           if (row.commit_hash !== process.env.EXPECTED_COMMIT) {
             const { execFileSync } = await import('node:child_process');
             const changedFiles = execFileSync('git', ['diff', '--name-only', row.commit_hash + '..' + process.env.EXPECTED_COMMIT], { encoding: 'utf8' })
-              .split('\\n')
+              .split('\n')
               .filter(Boolean);
             const runtimeChanges = changedFiles.filter(path =>
               !path.startsWith('docs/') &&
@@ -169,7 +169,7 @@ jobs:
             throw new Error('Cloudflare has not supplied a deployed workers.dev preview URL.');
           }
           console.log(`Resolved Cloudflare preview for deployed commit ${row.commit_hash}: ${url}`);
-          appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\\n`);
+          appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\n`);
           NODE
       - name: Wait for the deployed Cloudflare preview
         if: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' }}
