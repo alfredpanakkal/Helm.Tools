@@ -1,9 +1,11 @@
 # Helm.Tools — Progress
 
 **Last updated:** 2026-12-27
-**Working branch:** main
-**Integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
+**Working branch:** build/integration
+**Historical integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
 **PR #13 merge commit:** f3d3b4002504def965a594a84a6484e7e172f275
+**Current feature-code head for PR #35:** 28279e916d3fdfd83ec8b9ad366c6e024a09809b
+**Current follow-up PR:** [#35 — Unified Speed / Time / Distance calculator](https://github.com/alfredpanakkal/Helm.Tools/pull/35) — open, unmerged
 **PR #13 verified code head:** efeba209011a4e26f582cc6a763f68928794fcf9
 **Final release PR:** [#30 — Helm.Tools ETA calculator polish and integration release](https://github.com/alfredpanakkal/Helm.Tools/pull/30) — merged 2026-12-26
 **PR #30 merge commit:** 7173784a6ce08ea268c46dc48d9607936417164e
@@ -14,7 +16,7 @@
 
 | Phase | Status | Current evidence / remaining gate |
 |---|---|---|
-| 0. Repository baseline | Done | `main` at `d05eff9`; `build/integration` at `28279e9`, 43 commits ahead and 0 behind; PR #35 reused. |
+| 0. Repository baseline | Done | `main` at `d05eff9`; `build/integration` remains based on main (0 commits behind); implementation head `28279e9`; PR #35 reused. |
 | 1. Behaviour specification and regression tests | Done | Test-first behaviour coverage exists; full Node regression suite passes. |
 | 2. Three-mode interface | Done | Local and deployed-preview Playwright suites both pass on exact PR head. |
 | 3. Calculation modes | Done | Speed, Time and Distance formulas, zero rules, minute rounding and legacy 10.15-knot baseline pass. |
