@@ -169,3 +169,35 @@ Upgrade the existing Speed calculator into one three-mode calculator so a user c
 - Run node --test tests/*.test.mjs, node --test browser-tests/*.test.mjs where the required Playwright environment is available, and the repository's full configured CI workflow. Record unavailable checks exactly; do not claim they passed.
 - Review the entire codebase, not only the diff. Obtain an independent fresh-context review if an independent reviewer is available. Record review gaps honestly.
 - Merge the final PR with a merge commit only when every final-review gate in the owner's autonomous execution instructions is satisfied; otherwise leave the PR open and record the unmet gates. After an authorized merge, verify the existing production deployment, logs and live flows. Do not change production Worker configuration, routes, domains, secrets or DNS.
+
+
+## Follow-up — Subtle 3D Precision slider (2026-12-27)
+
+**Approval:** Owner-approved visual refinement based on the approved subtle-depth slider mockup.
+
+### Objective and scope
+
+Refine only the existing Interpolation Precision range control to feel like a restrained premium instrument control. Use a softly recessed track, muted emerald progress, a lightly elevated thumb with a small green centre, and a diffuse shadow. Keep the effect understated: no metallic finish, heavy gloss, exaggerated neumorphism or gaming-style effects.
+
+### Invariants
+
+- Preserve the native HTML range input, precisionSlider ID, min/max/value, label, keyboard operation, touch interaction and existing oninput calculation call.
+- Preserve updatePrecision()'s displayed [n] value and all interpolation calculations, rounding and output formatting.
+- No new dependency, runtime script, external asset, framework or remote request.
+- Use existing theme variables so the control remains legible in Light and Bridge Dark/system themes.
+- Keep a 44px interaction area and visible keyboard focus; do not alter surrounding calculator layout or other sliders/inputs.
+
+### Single-PR phases
+
+| Phase | Work | Verification |
+|---|---|---|
+| 0. Baseline | Inspect current main/integration, open PRs, slider CSS/markup, theme tokens and test workflow. | Integration fast-forwarded from main; unrelated PR #36 left untouched. |
+| 1. Visual implementation | Replace flat range styling with subtle recessed track, green progress and raised thumb; update progress from the current native range value. | Preserve markup semantics, default 6/10 state, range endpoints and calculation callback. |
+| 2. Regression coverage | Add static and Playwright tests for native semantics, dynamic progress, keyboard changes, track/thumb depth and theme/viewport rendering. | Node and browser suites; 320, 360, 390, 768 and 1440px in Light and Dark. |
+| 3. Review and delivery | Review the full changed diff and neighbouring calculator styles, update progress/review evidence, and deliver one PR from build/integration to main. | CI checks recorded accurately; no merge or production deployment as part of this task. |
+
+### Delivery constraints
+
+- Work only on build/integration, fast-forwarded from the latest main; do not create phase branches.
+- Deliver all changes in one PR to main; leave it open and unmerged for owner review.
+- Do not modify production Worker settings, routes, domains, secrets, DNS or deployment state.

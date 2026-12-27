@@ -829,3 +829,16 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The PR workflow's resolver succeeded in #52002508482; the HTTP readiness step was still running at this checkpoint. Deployed-preview Playwright has not run. R-025 remains a release blocker and no additional preview-pipeline fix is planned without new distinct evidence.
 
 **Updated phase status:** Phase 0 Done; Phase 1 Done; Phase 2 Partial (deployed-preview check outstanding); Phase 3 Done; Phase 4 Done; Phase 5 Done; Phase 6 Partial (final review record and independent-review limitation remain).
+
+
+## 2026-12-27 — Subtle 3D Precision slider workstream
+
+- Approved scope: visual-only refinement of the existing Interpolation Precision range input, following the subtle-depth mockup. Preserve all interpolation calculations, range semantics, keyboard/touch operation and the displayed precision value.
+- Baseline: build/integration was fast-forwarded from main (e7e2772 → 2ed9096). Existing open documentation PR #36 was left unchanged.
+- Implemented in index.html: 44px native range interaction area; softly recessed 9px track; understated emerald progress fill; raised theme-aware thumb with a green centre and restrained shadow; focus-visible styling. Progress is updated from the actual min/max/value range.
+- No calculation, result formatting, navigation, state persistence, runtime dependency or production configuration changes.
+- Added tests/precision-slider.test.mjs for native range semantics, theme-aware depth styling and progress updates at 0/6/10.
+- Added browser-tests/precision-slider.test.mjs for Light/Dark at 320, 360, 390, 768 and 1440px, clipping, track/thumb depth and keyboard-driven progress updates.
+- Implementation and test commits: 8e355975, ee6805b0, 85a5bb49, 173223c9.
+- **Verification pending:** GitHub Actions has not yet completed for this workstream. Do not claim Node, Playwright or Cloudflare preview checks passed until the PR workflow reports results.
+- **PR pending:** create one PR from build/integration to main after the documentation/review update. Keep open and unmerged. No production deployment performed.

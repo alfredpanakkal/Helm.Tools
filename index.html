@@ -423,39 +423,98 @@
             -webkit-appearance: none;
             appearance: none;
             width: 100%;
-            height: 6px;
-            background: var(--input-border);
-            border-radius: 3px;
+            height: 44px;
+            margin: 0;
+            padding: 0 2px;
+            background: transparent;
+            border: 0;
+            border-radius: 999px;
             outline: none;
-            padding: 0;
-            border: none;
+            cursor: pointer;
+            touch-action: pan-y;
+            --range-progress: 60%;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 9px;
+            border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent);
+            border-radius: 999px;
+            background: linear-gradient(
+                90deg,
+                color-mix(in srgb, var(--accent-color) 88%, white) 0,
+                var(--accent-color) var(--range-progress, 60%),
+                color-mix(in srgb, var(--input-border) 58%, var(--bg-card)) var(--range-progress, 60%),
+                color-mix(in srgb, var(--input-border) 58%, var(--bg-card)) 100%
+            );
+            box-shadow:
+                inset 0 1px 2px rgba(15, 23, 42, .10),
+                0 1px 0 color-mix(in srgb, var(--bg-card) 85%, white);
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 9px;
+            border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent);
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--input-border) 58%, var(--bg-card));
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, .10);
+        }
+
+        input[type="range"]::-moz-range-progress {
+            height: 9px;
+            border-radius: 999px;
+            background: var(--accent-color);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, .16);
         }
 
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 22px;
-            height: 22px;
-            background: var(--accent-color);
+            width: 25px;
+            height: 25px;
+            margin-top: -9px;
+            border: 2px solid color-mix(in srgb, var(--bg-card) 82%, var(--border-color));
             border-radius: 50%;
-            cursor: pointer;
-            border: 3px solid var(--bg-card);
-            box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
-            transition: transform 0.2s;
+            background:
+                radial-gradient(circle at 50% 50%, var(--accent-color) 0 5px, transparent 5.5px),
+                linear-gradient(145deg, var(--bg-card), color-mix(in srgb, var(--bg-card) 82%, var(--border-color)));
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, .16),
+                0 2px 5px rgba(15, 23, 42, .08),
+                inset 0 1px 0 color-mix(in srgb, var(--bg-card) 65%, white);
+            cursor: grab;
+            transition: box-shadow .15s ease, transform .15s ease;
         }
 
         input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
+            transform: scale(1.04);
+        }
+
+        input[type="range"]:active::-webkit-slider-thumb {
+            cursor: grabbing;
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, .18),
+                0 1px 3px rgba(15, 23, 42, .08),
+                inset 0 1px 0 color-mix(in srgb, var(--bg-card) 65%, white);
         }
 
         input[type="range"]::-moz-range-thumb {
-            width: 22px;
-            height: 22px;
-            background: var(--accent-color);
+            width: 25px;
+            height: 25px;
+            border: 2px solid color-mix(in srgb, var(--bg-card) 82%, var(--border-color));
             border-radius: 50%;
-            cursor: pointer;
-            border: 3px solid var(--bg-card);
-            box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+            background:
+                radial-gradient(circle at 50% 50%, var(--accent-color) 0 5px, transparent 5.5px),
+                linear-gradient(145deg, var(--bg-card), color-mix(in srgb, var(--bg-card) 82%, var(--border-color)));
+            box-shadow:
+                0 1px 2px rgba(15, 23, 42, .16),
+                0 2px 5px rgba(15, 23, 42, .08),
+                inset 0 1px 0 color-mix(in srgb, var(--bg-card) 65%, white);
+            cursor: grab;
+        }
+
+        input[type="range"]:focus-visible {
+            outline: 2px solid var(--accent-light);
+            outline-offset: 3px;
         }
 
         /* ============================================
@@ -1031,7 +1090,6 @@
         .btn-add:hover { background: var(--bg-card-hover); border-color: var(--accent-color); color: var(--accent-light); transform: none; box-shadow: none; }
         .btn-now { background: transparent; }
         .refresh-btn { min-width: 44px; min-height: 44px; padding: 8px; border-radius: 6px; }
-        input[type="range"]::-webkit-slider-thumb, input[type="range"]::-moz-range-thumb { box-shadow: none; }
         .btn-add .icon { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; }
         .btn-add svg { width: 14px; height: 14px; display: block; vertical-align: 0; }
 
@@ -1999,7 +2057,7 @@
                     <label for="precisionSlider">Precision</label>
                     <span class="slider-value" id="precisionValue">[6]</span>
                 </div>
-                <input type="range" id="precisionSlider" min="0" max="10" value="6" oninput="updatePrecision(); calculateInterpolation()">
+                <input type="range" id="precisionSlider" min="0" max="10" value="6" style="--range-progress: 60%" oninput="updatePrecision(); calculateInterpolation()">
             </div>
 
             <div class="divider"></div>
@@ -3012,8 +3070,13 @@
     // INTERPOLATION CALCULATOR
     // ============================================
     function updatePrecision() {
-        const val = document.getElementById('precisionSlider').value;
-        document.getElementById('precisionValue').textContent = '[' + val + ']';
+        const slider = document.getElementById('precisionSlider');
+        const val = Number(slider.value);
+        const min = Number(slider.min);
+        const max = Number(slider.max);
+        const progress = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        slider.style.setProperty('--range-progress', progress + '%');
+        document.getElementById('precisionValue').textContent = '[' + slider.value + ']';
     }
 
     function onTypeChange() {
