@@ -345,3 +345,27 @@ Latest evidence on current PR head:
 - A fresh-context review was requested from Copilot on PR #35 (comment ID `8112462599`); no independent response has arrived yet. R-003/R-018 remain open until an actual independent review is received.
 - R-020 remains a historical physical-device QA gap for earlier merged calculator phases. The current unified Speed follow-up's browser matrix, keyboard, focus and touch-target assertions passed; no physical device was available here.
 - Production rollback baseline was recorded read-only: Worker `helm-tools`, deployment `a5e44b5b-58b8-47b9-8f78-faad621b6b7e`, version 15 `eb3f7da5-5b28-4624-ad6e-604963977fb6`. R-019 production live/log verification remains a post-merge task; production was not changed.
+
+
+## 2026-12-27 — Post-merge disposition: PR #35
+
+PR [#35](https://github.com/alfredpanakkal/Helm.Tools/pull/35) merged into `main` on 2026-12-27 as `2ed90969a7b39516f0a08b907112b73d6fd835df`. This post-merge record supersedes earlier instructions in this file that said PR #35 must remain open.
+
+| Finding / gate | Post-merge status | Evidence / action |
+|---|---|---|
+| R-024 — PR #34 merged before implementation | **Resolved** | Follow-up implementation and regression tests were delivered in merged PR #35. |
+| R-025 — Cloudflare preview metadata/readiness reliability | **Fix implemented; latest-head rerun needed** | Earlier PR CI #52060112553 passed preview resolution/readiness and deployed-preview Playwright. Rename-specific PR run #52061574112 later failed at preview URL resolution; investigate and rerun. |
+| R-026 — Cloudflare preview output newline escaping | **Fixed** | Regression test and earlier full PR CI #52060112553 passed after commit `28279e9`. |
+| R-003 / R-018 — independent fresh-context review | **Not evidenced at merge** | Copilot review was requested on PR #35 (comment #8112462599); no independent review response was recorded. Obtain and record an actual independent review; do not infer completion from merge. |
+| R-020 — physical-device verification | **Pending** | Playwright responsive/device emulation passed on earlier verified heads; no physical Android/iPhone session is recorded. |
+| R-019 — production live/version/log verification | **Pending** | Verify the production Worker deployment/version, inspect logs and test the live calculator flows. Merge and CI do not establish production status. |
+
+### Latest rename-specific CI failures
+
+- PR run [#52061574112](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061574112): static repository checks passed; browser regression job failed at **Resolve the deployed Cloudflare preview URL**.
+- Push run [#52061570500](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061570500): static repository checks passed; browser regression job failed at **Run browser regression tests**.
+- These are separate failures at different stages. Diagnose each independently, add regression coverage if a workflow defect is found, and rerun. Do not label the latest merged head's browser checks green until successful runs are recorded.
+
+### Review verdict after merge
+
+The implementation was merged. The remaining entries above are post-merge verification and review follow-ups, not a claim that the PR is still open. No production deployment or production configuration change is confirmed by this record.
