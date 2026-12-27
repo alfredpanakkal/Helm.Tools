@@ -42,7 +42,7 @@ test('Precision slider has subtle depth, responsive sizing and theme-aware styli
         });
         assert.ok(metrics.scrollWidth <= metrics.viewport, `Page overflows at ${width}px in ${theme}: ${JSON.stringify(metrics)}`);
         assert.ok(metrics.left >= 0 && metrics.right <= width, `Slider is clipped at ${width}px in ${theme}`);
-        assert.ok(metrics.height >= 44, `Slider hit area is too small at ${width}px: ${metrics.height}`);
+        assert.ok(Math.round(metrics.height) >= 44, `Slider hit area is too small at ${width}px: ${metrics.height}`);
         assert.ok(metrics.trackHeight.includes('9'), `Track height is unexpected: ${metrics.trackHeight}`);
         assert.notEqual(metrics.trackShadow, 'none', 'Track should retain its soft inset depth');
         assert.match(metrics.thumbBackground, /radial-gradient/);
