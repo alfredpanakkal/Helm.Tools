@@ -868,7 +868,7 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Phase | Status | Evidence / next action |
 |---|---|---|
 | 0. Repository inspection and baseline | Done | Read the approved plan, AGENTS.md, CLAUDE.md, README.md, DESIGN.md, PROGRESS.md, REVIEW_FINDINGS.md, CI workflow, homepage markup/styles, and relevant catalogue/theme/pinning tests. Confirmed all seven stable tool IDs and current destinations. |
-| 1. Landing-page layout restructuring | Not started | Add failing structural/browser coverage first, then implement the two-column category grids and CPA full-width placement. |
+| 1. Landing-page layout restructuring | Partial | Added first-pass failing structural/browser coverage in `tests/homepage-bento.test.mjs` and `browser-tests/homepage-bento.test.mjs`. Implementation has not started; expected RED results will be recorded from CI. |
 | 2. Card content and visual refinement | Not started | Apply concise descriptors, existing card treatment, centred icons, and remove the chevron while preserving essential existing pin actions. |
 | 3. Category differentiation | Not started | Add minimal theme-aware cyan/teal, blue/teal and amber icon badge tokens. |
 | 4. Responsive behaviour | Not started | Verify mobile two-column cards, tablet/desktop category layout, long-title wrapping, touch targets and no overflow. |
