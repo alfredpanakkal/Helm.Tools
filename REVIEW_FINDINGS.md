@@ -345,3 +345,20 @@ Latest evidence on current PR head:
 - A fresh-context review was requested from Copilot on PR #35 (comment ID `8112462599`); no independent response has arrived yet. R-003/R-018 remain open until an actual independent review is received.
 - R-020 remains a historical physical-device QA gap for earlier merged calculator phases. The current unified Speed follow-up's browser matrix, keyboard, focus and touch-target assertions passed; no physical device was available here.
 - Production rollback baseline was recorded read-only: Worker `helm-tools`, deployment `a5e44b5b-58b8-47b9-8f78-faad621b6b7e`, version 15 `eb3f7da5-5b28-4624-ad6e-604963977fb6`. R-019 production live/log verification remains a post-merge task; production was not changed.
+
+
+## 2026-12-27 — Subtle Precision slider review
+
+### Changed-scope review
+
+- The existing native input[type=range] remains the sole control; its precisionSlider ID, 0–10 range, initial value 6, associated label and existing oninput callback are preserved.
+- The visual change is limited to the range control's track/thumb CSS and updatePrecision() progress presentation. The function continues to display the same bracketed precision value and now derives the CSS progress percentage from the control's current min/max/value.
+- WebKit and Firefox receive explicit track/thumb styling. Keyboard focus remains visible; the interaction area is 44px high; reduced-motion preferences continue to be honoured by the existing global rule.
+- Theme colors are derived from existing CSS variables. No hard-coded theme switch, dependency, external asset, storage, network call or HTML injection surface was added.
+- Interpolation calculation and formatting functions were not modified.
+
+### Verification status at PR preparation
+
+- Static regression tests and Playwright browser coverage have been added, including Light/Dark and five viewport widths.
+- GitHub Actions results are pending. No test pass, deployed-preview pass, physical-device check or independent review is claimed at this stage.
+- No production Worker, route, domain, secret, DNS or deployment setting was changed.
