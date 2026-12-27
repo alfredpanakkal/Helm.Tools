@@ -868,7 +868,7 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Phase | Status | Evidence / next action |
 |---|---|---|
 | 0. Repository inspection and baseline | Done | Read the approved plan, AGENTS.md, CLAUDE.md, README.md, DESIGN.md, PROGRESS.md, REVIEW_FINDINGS.md, CI workflow, homepage markup/styles, and relevant catalogue/theme/pinning tests. Confirmed all seven stable tool IDs and current destinations. |
-| 1. Landing-page layout restructuring | Partial | Added first-pass failing structural/browser coverage in `tests/homepage-bento.test.mjs` and `browser-tests/homepage-bento.test.mjs`. Implementation has not started; expected RED results will be recorded from CI. |
+| 1. Landing-page layout restructuring | Partial | Implemented the two-column catalogue, CPA/TCPA full-width placement, category counts, compact introduction and concise card descriptions. Phase 1 RED evidence: CI run #52169708947 — 130 passed, 5 expected Bento assertions failed before implementation. GREEN verification is pending. |
 | 2. Card content and visual refinement | Not started | Apply concise descriptors, existing card treatment, centred icons, and remove the chevron while preserving essential existing pin actions. |
 | 3. Category differentiation | Not started | Add minimal theme-aware cyan/teal, blue/teal and amber icon badge tokens. |
 | 4. Responsive behaviour | Not started | Verify mobile two-column cards, tablet/desktop category layout, long-title wrapping, touch targets and no overflow. |
@@ -893,3 +893,11 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - **Ruling:** Keep the existing pin/unpin menu controls and their behaviour. The plan only removes per-card menus where they have no essential action; pinning is an existing, tested feature. Removing it would violate the repository UX contract and the plan's instruction not to remove functionality. The card itself remains the primary navigation target, and the menu remains a separate accessible action. No new pinning feature or state will be added.
 - The plan requires category tool counts, but the current markup has descriptive subcopy and no counts. Implement the plan's explicit counts (4 tools and 3 tools) in the existing category header pattern and remove the redundant category subcopy and long home subtitle to reduce vertical height.
 - **Ruling:** Retain the existing category labels verbatim (`Passage`, `Watch and anchor`) because the plan says to keep existing headings; do not rename the section to “Watch & Anchor”.
+
+
+### Phase 1 implementation commit
+
+- Commit: `[Phase 1: Implement responsive Bento calculator catalogue](https://github.com/alfredpanakkal/Helm.Tools/commit/)` (commit SHA recorded after push).
+- Changed application file: `index.html`.
+- Implemented the two-column category grids, full-width CPA/TCPA priority card, required watch order, 4/3 category counts, removed the repeated subtitle, shortened descriptions, preserved the existing pin/unpin controls, and added theme-aware category badge tokens.
+- Verification gate: CI on this commit must pass the Node and browser suites; the five failing assertions from the test-first run are the expected RED evidence.
