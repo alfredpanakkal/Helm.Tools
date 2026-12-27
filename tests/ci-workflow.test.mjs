@@ -53,8 +53,8 @@ test('Cloudflare preview resolver reads PR comments with a read-only token', () 
 });
 
 test('Cloudflare preview output uses real newline delimiters', () => {
-  assert.ok(workflow.includes(".split('\n')"));
-  assert.ok(workflow.includes("appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\n`);"));
-  assert.ok(!workflow.includes(".split('\\n')"));
-  assert.ok(!workflow.includes("appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\\n`);"));
+  assert.ok(workflow.includes(".split('\\n')"));
+  assert.ok(workflow.includes("appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\\n`);"));
+  assert.ok(!workflow.includes(".split('\\\\n')"));
+  assert.ok(!workflow.includes("appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\\\\n`);"));
 });
