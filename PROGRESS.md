@@ -681,7 +681,7 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Whitespace check | Included in CI | Workflow runs git diff --check for the checked-out change range. |
 | Preview deployment | Pending CI | PR #34 targets main, which is configured to run the Cloudflare preview verification gate. No preview success is claimed yet. |
 
-### Phase status at baseline
+### Phase status — latest verified state
 
 | Phase | Status | Reason |
 |---|---|---|
@@ -868,13 +868,13 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Phase | Status | Evidence / next action |
 |---|---|---|
 | 0. Repository inspection and baseline | Done | Read the approved plan, AGENTS.md, CLAUDE.md, README.md, DESIGN.md, PROGRESS.md, REVIEW_FINDINGS.md, CI workflow, homepage markup/styles, and relevant catalogue/theme/pinning tests. Confirmed all seven stable tool IDs and current destinations. |
-| 1. Landing-page layout restructuring | Partial | Implemented the two-column catalogue, CPA/TCPA full-width placement, category counts, compact introduction and concise card descriptions. Phase 1 RED evidence: CI run #52169708947 — 130 passed, 5 expected Bento assertions failed before implementation. GREEN verification is pending. |
-| 2. Card content and visual refinement | Not started | Apply concise descriptors, existing card treatment, centred icons, and remove the chevron while preserving essential existing pin actions. |
-| 3. Category differentiation | Not started | Add minimal theme-aware cyan/teal, blue/teal and amber icon badge tokens. |
-| 4. Responsive behaviour | Not started | Verify mobile two-column cards, tablet/desktop category layout, long-title wrapping, touch targets and no overflow. |
-| 5. Theme and interaction compatibility | Not started | Preserve Light, Bridge Dark, system preference, keyboard focus, About, theme controls and pinned-tool interactions. |
-| 6. Quality assurance | Not started | Run Node regression suite and Playwright browser suite through CI; verify routes, themes, viewport geometry, offline and console errors. |
-| 7. Documentation and delivery | Partial | This baseline record is added. Final phase requires implementation evidence, review findings, final progress and PR checklist. |
+| 1. Landing-page layout restructuring | Done | Two-column Passage/Watch grids, CPA/TCPA full-width priority placement, correct order, category counts and removed redundant intro; Node and browser verification passed. |
+| 2. Card content and visual refinement | Done | Concise descriptors, consistent card styling, centred icon badges, redundant chevrons removed, and existing pin/unpin menu actions preserved. |
+| 3. Category differentiation | Done | Added theme-aware Passage teal, Watch blue/teal and CPA amber icon badge tokens, readable in Light and Bridge Dark. |
+| 4. Responsive behaviour | Done | Browser-tested 360, 390, 412, 430, 768 and 1440 px widths in both themes; two-column cards, CPA span, title wrapping and no horizontal overflow passed. |
+| 5. Theme and interaction compatibility | Done | Preserved Light, Bridge Dark, system preference, About, keyboard focus and pinning. Added a 44 × 44 px minimum pin-menu hit-target assertion; existing CSS min-size already satisfies it. |
+| 6. Quality assurance | Partial | CI passed 135/135 Node tests and 23/23 local plus 23/23 deployed-preview Playwright tests. Manual author-context review found no new Critical/Major issue. Independent fresh-context review and physical-device QA remain open. |
+| 7. Documentation and delivery | Partial | Updated PROGRESS.md and REVIEW_FINDINGS.md and PR checklist. PR remains draft pending independent review; no production merge/deployment performed. |
 
 ### Baseline verification
 
@@ -897,10 +897,10 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 ### Phase 1 implementation commit
 
-- Commit: `[Phase 1: Implement responsive Bento calculator catalogue](https://github.com/alfredpanakkal/Helm.Tools/commit/)` (commit SHA recorded after push).
+- Commit: `[Phase 1: Implement responsive Bento calculator catalogue](https://github.com/alfredpanakkal/Helm.Tools/commit/8a4df83703b30c7580f970ab9cdce32ada4c55a9)` (commit SHA recorded after push).
 - Changed application file: `index.html`.
 - Implemented the two-column category grids, full-width CPA/TCPA priority card, required watch order, 4/3 category counts, removed the repeated subtitle, shortened descriptions, preserved the existing pin/unpin controls, and added theme-aware category badge tokens.
-- Verification gate: CI on this commit must pass the Node and browser suites; the five failing assertions from the test-first run are the expected RED evidence.
+- Verification: final PR CI passed 135/135 Node tests and 23/23 local plus 23/23 deployed-preview browser tests (runs #52170929714 and #52170934989).
 
 
 ### Phase 1 verification finding
@@ -921,10 +921,27 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Local Playwright run [#52169885202](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52169885202) found existing browser tests with positional assumptions for the former Watch and Anchor order.
 - Updated the full-catalogue expected order to CPA/TCPA, Anchorage, Wind and changed three CPA test entry points to select the stable `data-tool-id="cpa"` card rather than relying on its old index.
 - The existing CPA test timeouts were a consequence of clicking Anchorage/Wind after the approved reorder, not a CPA application defect. No calculator logic changed.
-- The new Bento-specific browser test did not appear among the failed subtests in this run; full browser rerun remains required.
+- Final verification subsequently passed the full 23-test browser suite locally and against the deployed Cloudflare PR preview.
 
 
 ### Phase 5 accessibility refinement — test-first
 
-- Manual review against `DESIGN.md` identified that the separate existing pin/unpin menu control had a 36–40 px hit area after the new card layout, below the preferred 44 px header-action scale and less comfortable for one-handed mobile use.
-- Added a Playwright assertion that the existing menu control remains at least 44 × 44 px at all supported widths. The test-first run will verify the current implementation fails before the CSS correction.
+- Manual review against `DESIGN.md` added a Playwright assertion that the existing pin/unpin menu control remains at least 44 × 44 px at all supported widths.
+- The new assertion passed without a CSS change: existing `min-width`/`min-height` rules already provide the required hit area. The 23-test local and deployed-preview browser runs both passed.
+
+
+### Final automated verification — PR #41
+
+- [Static CI + Node regression suite](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52170929714): passed; **135 tests passed, 0 failed**.
+- [Browser regression suite and deployed Cloudflare preview](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52170934989): passed; **23 local browser tests passed and 23 deployed-preview browser tests passed**.
+- The browser matrix covered 360, 390, 412, 430, 768 and 1440 px in Light and Dark themes. It verified card layout/order, full-width CPA/TCPA, category accents, title fit, no horizontal overflow, page errors and minimum pin-menu hit area.
+- No lint, TypeScript or production-build command is configured for this static application. The configured Node and Playwright suites are the applicable CI checks.
+- Cloudflare deployed the PR preview for the latest tested head. Production Worker, domains, routes, secrets and settings were not changed.
+
+### Whole-codebase review and remaining gates
+
+- Manually reviewed the full PR diff and relevant repository guidance, design conventions, test suites, security tests, workflow configuration, package manifest, and repository file inventory.
+- No new Critical or Major application-code finding was identified. The only implementation issues found were test expectations/positional selectors tied to the old calculator order and one trailing whitespace line; all were corrected and CI passed.
+- Requested an independent fresh-context whole-codebase review from Copilot in PR #41 comment [8130370798](https://github.com/alfredpanakkal/Helm.Tools/pull/41#issuecomment-8130370798). No independent response is evidenced yet.
+- Existing release gates R-003/R-018 (independent review), R-019 (production verification/log visibility) and R-020 (physical-device QA) remain open. They predate this UI-only change; this PR does not alter production or claim device verification.
+- Keep PR #41 in draft and do not merge until the independent review and any required owner/device gates are resolved. No production deployment is claimed.
