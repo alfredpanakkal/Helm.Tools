@@ -125,12 +125,13 @@ Upgrade the existing Speed calculator into one three-mode calculator so a user c
 ### Scope and invariants
 
 - Keep the existing homepage calculator catalogue and stable calculator/tool ID. Do not add three separate homepage tools.
+- Display the existing tool as **Speed - Time - Distance** on the homepage and calculator screen, including matching accessible option labels; keep the internal `speed` tool ID unchanged.
 - Use a compact, accessible segmented mode switcher: Speed / Time / Distance.
 - Reuse the current single-file static HTML, CSS and vanilla JavaScript architecture.
 - Keep nautical miles (NM), knots (kn) and elapsed time (days, hours, minutes) as the default units and input conventions.
 - Preserve the existing Speed calculation formula, validation, rounding/formatting and valid baseline output exactly.
 - Add the standard navigation relationships: Speed = Distance ÷ Time; Time = Distance ÷ Speed; Distance = Speed × Time.
-- Convert elapsed time consistently to/from integer total minutes internally; display calculated time as days, hours and minutes. Do not silently round away meaningful minutes.
+- Convert elapsed time consistently to/from integer total minutes internally. In Time mode, round the calculated duration once to the nearest whole minute (positive half-minute values round up), then display it compactly as days, hours and minutes (for example, `1d 3h 30m`).
 - Retain relevant input values when switching modes; do not clear shared values unnecessarily. Keep independent mode-specific values where needed to avoid surprising overwrites.
 - Reject missing, non-finite, negative and mathematically undefined inputs. Treat zero distance as valid where mathematically meaningful; reject zero time when calculating speed and zero speed when calculating time.
 - Keep the app local-first with no backend, account, database or runtime dependency.

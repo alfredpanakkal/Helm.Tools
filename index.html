@@ -510,6 +510,41 @@
             letter-spacing: 0.5px;
         }
 
+        /* Unified Speed / Time / Distance mode control. */
+        #speedScreen .speed-mode-switch {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 4px;
+            margin-bottom: 16px;
+            padding: 4px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            background: var(--input-bg);
+        }
+        #speedScreen .speed-mode-option {
+            min-width: 0;
+            min-height: 49px;
+            padding: 8px 6px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        #speedScreen .speed-mode-option[aria-pressed="true"] {
+            background: var(--accent-color);
+            color: #fff;
+        }
+        #speedScreen .speed-mode-option:focus-visible {
+            outline: 2px solid var(--accent-light);
+            outline-offset: 2px;
+        }
+        #speedScreen [hidden] { display: none !important; }
+        #speedScreen .input-group { min-width: 0; }
+        #speedScreen .input-row > div { flex: 1 1 0; }
+
         /* ============================================
            TABLES
            ============================================ */
@@ -1656,14 +1691,14 @@
                 <div class="tool-entry-main">
                     <div class="calc-card" role="button" tabindex="0" onclick="showCalculator('speed')">
                 <span class="calc-icon" aria-hidden="true"><svg class="tabler-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M13.41 10.59l2.59 -2.59" /><path d="M7 12a5 5 0 0 1 5 -5" /></svg></span>
-                <div class="calc-name">Speed</div>
+                <div class="calc-name">Speed - Time - Distance</div>
                 <div class="calc-desc">Distance and time conversion</div>
             </div>
-                    <button class="tool-menu-trigger" type="button" aria-label="Options for Speed" aria-haspopup="menu" aria-expanded="false">
+                    <button class="tool-menu-trigger" type="button" aria-label="Options for Speed - Time - Distance" aria-haspopup="menu" aria-expanded="false">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
                     </button>
                 </div>
-                <div class="tool-menu" role="menu" aria-label="Speed options" hidden>
+                <div class="tool-menu" role="menu" aria-label="Speed - Time - Distance options" hidden>
                     <button type="button" role="menuitem" data-tool-action="pin">Pin to top</button>
                 </div>
             </article>
@@ -1908,36 +1943,46 @@
          SPEED CALCULATOR
          ============================================ -->
     <div class="scrollable-content calc-screen" id="speedScreen">
-        <h2 class="screen-heading">Speed, distance and time</h2>
+        <h2 class="screen-heading">Speed - Time - Distance</h2>
         <div class="card">
-            <div class="input-group">
-                <label>Distance (Nm)</label>
-                <input type="number" id="speedDistance" placeholder="e.g. 1340" step="0.1" oninput="calculateSpeed()">
+            <div class="speed-mode-switch" role="group" aria-label="Calculation mode">
+                <button type="button" class="speed-mode-option active" data-speed-mode="speed" aria-pressed="true" onclick="setSpeedMode('speed')">Speed</button>
+                <button type="button" class="speed-mode-option" data-speed-mode="time" aria-pressed="false" onclick="setSpeedMode('time')">Time</button>
+                <button type="button" class="speed-mode-option" data-speed-mode="distance" aria-pressed="false" onclick="setSpeedMode('distance')">Distance</button>
             </div>
 
-            <div class="section-title">Enter Time</div>
+            <div class="input-group" id="speedDistanceGroup">
+                <label for="speedDistance">Distance (NM)</label>
+                <input type="number" id="speedDistance" placeholder="e.g. 1340" step="any" inputmode="decimal" oninput="calculateSpeed()">
+            </div>
 
-            <div class="input-group">
+            <div class="input-group" id="speedRateGroup" hidden>
+                <label for="speedRate">Speed (knots)</label>
+                <input type="number" id="speedRate" placeholder="e.g. 10" step="any" min="0" inputmode="decimal" oninput="calculateSpeed()">
+            </div>
+
+            <div class="input-group" id="speedTimeGroup">
+                <div class="section-title" id="speedTimeTitle">Enter Time</div>
                 <div class="input-row">
                     <div>
-                        <label>Days</label>
-                        <input type="number" id="speedDays" placeholder="e.g. 5" min="0" oninput="calculateSpeed()">
+                        <label for="speedDays">Days</label>
+                        <input type="number" id="speedDays" placeholder="e.g. 5" min="0" step="1" inputmode="numeric" oninput="calculateSpeed()">
                     </div>
                     <div>
-                        <label>Hours</label>
-                        <input type="number" id="speedHours" placeholder="e.g. 12" min="0" max="23" oninput="calculateSpeed()">
+                        <label for="speedHours">Hours</label>
+                        <input type="number" id="speedHours" placeholder="e.g. 12" min="0" max="23" step="1" inputmode="numeric" oninput="calculateSpeed()">
                     </div>
                     <div>
-                        <label>Minutes</label>
-                        <input type="number" id="speedMinutes" placeholder="e.g. 0" min="0" max="59" oninput="calculateSpeed()">
+                        <label for="speedMinutes">Minutes</label>
+                        <input type="number" id="speedMinutes" placeholder="e.g. 0" min="0" max="59" step="1" inputmode="numeric" oninput="calculateSpeed()">
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="card">
-            <div class="output-label">Required Speed</div>
-            <div class="output-field highlight" id="speedResult">0.00 <span class="unit-suffix">knots</span></div>
+            <div class="output-label" id="speedResultLabel">Required Speed</div>
+            <div class="output-field highlight" id="speedResult" aria-live="polite" aria-atomic="true">—</div>
             <p id="speedNotice" class="inline-status" role="status" aria-live="polite"></p>
         </div>
     </div>
@@ -2818,44 +2863,150 @@
     // ============================================
     // SPEED CALCULATOR
     // ============================================
+    function calculateSpeedMode(mode, raw = {}) {
+        const invalid = error => ({ valid: false, error });
+        const readNumber = (key, label, allowZero = true) => {
+            const input = String(raw[key] ?? '').trim();
+            if (input === '') return { valid: false, error: `Enter ${label}.` };
+            const value = Number(input);
+            if (!Number.isFinite(value) || value < 0 || (!allowZero && value === 0)) {
+                return { valid: false, error: allowZero ? `Enter a valid ${label} (zero or greater).` : `Enter a ${label} greater than zero.` };
+            }
+            return { valid: true, value };
+        };
+        const readElapsedMinutes = () => {
+            const parts = [
+                { key: 'days', label: 'a valid number of days (zero or greater)', max: Number.MAX_SAFE_INTEGER },
+                { key: 'hours', label: 'hours from 0 to 23', max: 23 },
+                { key: 'minutes', label: 'minutes from 0 to 59', max: 59 }
+            ];
+            const values = {};
+            for (const part of parts) {
+                const input = String(raw[part.key] ?? '').trim();
+                if (input === '') return { valid: false, error: `Enter ${part.label}.` };
+                const value = Number(input);
+                if (!Number.isSafeInteger(value) || value < 0 || value > part.max) {
+                    return { valid: false, error: `Enter ${part.label}.` };
+                }
+                values[part.key] = value;
+            }
+            const totalMinutes = values.days * 1440 + values.hours * 60 + values.minutes;
+            if (!Number.isSafeInteger(totalMinutes)) {
+                return { valid: false, error: 'The entered time is too large to calculate safely.' };
+            }
+            return { valid: true, totalMinutes };
+        };
+
+        if (!['speed', 'time', 'distance'].includes(mode)) {
+            return invalid('Choose Speed, Time or Distance.');
+        }
+
+        let distance;
+        let speed;
+        let elapsed;
+        if (mode === 'speed' || mode === 'time') {
+            distance = readNumber('distance', 'distance', mode !== 'speed');
+            if (!distance.valid) {
+                if (mode === 'speed' && distance.error === 'Enter a distance greater than zero.') {
+                    return invalid('Enter a distance greater than zero.');
+                }
+                return invalid(distance.error);
+            }
+        }
+        if (mode === 'time' || mode === 'distance') {
+            speed = readNumber('speed', 'speed', mode === 'distance');
+            if (!speed.valid) {
+                if (mode === 'time' && speed.error === 'Enter a speed greater than zero.') {
+                    return invalid('Enter a speed greater than zero.');
+                }
+                return invalid(speed.error);
+            }
+        }
+        if (mode === 'speed' || mode === 'distance') {
+            elapsed = readElapsedMinutes();
+            if (!elapsed.valid) return invalid(elapsed.error);
+        }
+
+        if (mode === 'speed') {
+            if (elapsed.totalMinutes <= 0) return invalid('Enter a total time greater than zero.');
+            const value = distance.value / (elapsed.totalMinutes / 60);
+            return Number.isFinite(value) ? { valid: true, value, unit: 'knots' } : invalid('The calculated speed is outside the supported range.');
+        }
+
+        if (mode === 'time') {
+            // Keep the displayed duration minute-precise; round once to the nearest whole minute.
+            const calculatedMinutes = (distance.value / speed.value) * 60;
+            if (!Number.isFinite(calculatedMinutes) || calculatedMinutes > Number.MAX_SAFE_INTEGER) {
+                return invalid('The calculated time is outside the supported range.');
+            }
+            const totalMinutes = Math.round(calculatedMinutes);
+            if (!Number.isSafeInteger(totalMinutes)) return invalid('The calculated time is outside the supported range.');
+            return {
+                valid: true,
+                totalMinutes,
+                days: Math.floor(totalMinutes / 1440),
+                hours: Math.floor((totalMinutes % 1440) / 60),
+                minutes: totalMinutes % 60,
+                unit: 'time'
+            };
+        }
+
+        const value = speed.value * (elapsed.totalMinutes / 60);
+        return Number.isFinite(value) ? { valid: true, value, unit: 'NM' } : invalid('The calculated distance is outside the supported range.');
+    }
+
+    let speedCalcMode = 'speed';
+
+    function setSpeedMode(mode) {
+        if (!['speed', 'time', 'distance'].includes(mode)) return;
+
+        speedCalcMode = mode;
+        const labels = {
+            speed: 'Required Speed',
+            time: 'Required Time',
+            distance: 'Calculated Distance'
+        };
+
+        document.querySelectorAll('#speedScreen [data-speed-mode]').forEach(button => {
+            const selected = button.dataset.speedMode === mode;
+            button.classList.toggle('active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        });
+
+        document.getElementById('speedDistanceGroup').hidden = mode === 'distance';
+        document.getElementById('speedRateGroup').hidden = mode === 'speed';
+        document.getElementById('speedTimeGroup').hidden = mode === 'time';
+        document.getElementById('speedResultLabel').textContent = labels[mode];
+        calculateSpeed();
+    }
+
     function calculateSpeed() {
         const result = document.getElementById('speedResult');
         const notice = document.getElementById('speedNotice');
         result.innerHTML = '—';
         notice.textContent = '';
 
+        const mode = typeof speedCalcMode === 'undefined' ? 'speed' : speedCalcMode;
         const raw = {
-            distance: document.getElementById('speedDistance').value.trim(),
-            days: document.getElementById('speedDays').value.trim(),
-            hours: document.getElementById('speedHours').value.trim(),
-            minutes: document.getElementById('speedMinutes').value.trim()
+            distance: document.getElementById('speedDistance')?.value ?? '',
+            speed: document.getElementById('speedRate')?.value ?? '',
+            days: document.getElementById('speedDays')?.value ?? '',
+            hours: document.getElementById('speedHours')?.value ?? '',
+            minutes: document.getElementById('speedMinutes')?.value ?? ''
         };
-        const values = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, Number(value)]));
-
-        if (raw.distance === '' || !Number.isFinite(values.distance) || values.distance <= 0) {
-            notice.textContent = 'Enter a distance greater than zero.';
-            return;
-        }
-        if (raw.days === '' || !Number.isInteger(values.days) || values.days < 0) {
-            notice.textContent = 'Enter a valid number of days (zero or greater).';
-            return;
-        }
-        if (raw.hours === '' || !Number.isInteger(values.hours) || values.hours < 0 || values.hours > 23) {
-            notice.textContent = 'Enter hours from 0 to 23.';
-            return;
-        }
-        if (raw.minutes === '' || !Number.isInteger(values.minutes) || values.minutes < 0 || values.minutes > 59) {
-            notice.textContent = 'Enter minutes from 0 to 59.';
+        const calculation = calculateSpeedMode(mode, raw);
+        if (!calculation.valid) {
+            notice.textContent = calculation.error;
             return;
         }
 
-        const totalHours = (values.days * 24) + values.hours + (values.minutes / 60);
-        if (totalHours <= 0) {
-            notice.textContent = 'Enter a total time greater than zero.';
-            return;
+        if (mode === 'speed') {
+            result.innerHTML = calculation.value.toFixed(2) + ' <span class="unit-suffix">knots</span>';
+        } else if (mode === 'time') {
+            result.textContent = `${calculation.days}d ${calculation.hours}h ${calculation.minutes}m`;
+        } else {
+            result.innerHTML = calculation.value.toFixed(2) + ' <span class="unit-suffix">NM</span>';
         }
-        const speed = values.distance / totalHours;
-        result.innerHTML = speed.toFixed(2) + ' <span class="unit-suffix">knots</span>';
     }
     // ============================================
     // INTERPOLATION CALCULATOR
@@ -4589,11 +4740,12 @@
                 .map(row => [...row.querySelectorAll('th, td')].map(cell => cell.innerText.trim()).filter(Boolean).join(' · '))
                 .filter(Boolean).join('\n');
         };
+        const speedValue = readText('speedResult');
         const title = activeScreen.querySelector('.screen-heading')?.innerText || 'Helm Tools';
         const summaries = {
             etaScreen: readTable('etaResultsBody'),
             waypointScreen: readTable('wpResultsBody'),
-            speedScreen: `Required speed: ${readText('speedResult')}`,
+            speedScreen: speedValue && speedValue !== '—' ? `${readText('speedResultLabel')}: ${speedValue}` : '',
             interpolationScreen: [`Interpolated value: ${readVisibleText('interpResult')}`, readVisibleText('interpResultTime') ? `Interpolated time: ${readVisibleText('interpResultTime')}` : ''].filter(Boolean).join('\n'),
             anchorageScreen: `Swing radius: ${readText('swingMeters')} m\nChain: ${readText('swingCables')} cables`,
             windScreen: `Wind direction: ${readText('resultWindDir')}\nWind speed: ${readText('resultWindSpeed')}\nBeaufort force: ${readText('resultWindForce')}`,

@@ -1,35 +1,77 @@
 # Helm.Tools — Progress
 
-**Last updated:** 2026-12-26
-**Working branch:** main
-**Integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
+**Last updated:** 2026-12-27
+**Working branch:** build/integration
+**Historical integration head after PR #13:** f3d3b4002504def965a594a84a6484e7e172f275
 **PR #13 merge commit:** f3d3b4002504def965a594a84a6484e7e172f275
+**Current feature-code head for PR #35:** 841ab57ac87e735fa02d3a78a97d9d2c24f0525d
+**Documentation-only PR head verified:** cad49238c0eb5f52a90dc5186809cf6ccb04175e
+**Current follow-up PR:** [#35 — Unified Speed / Time / Distance calculator](https://github.com/alfredpanakkal/Helm.Tools/pull/35) — open, unmerged
 **PR #13 verified code head:** efeba209011a4e26f582cc6a763f68928794fcf9
 **Final release PR:** [#30 — Helm.Tools ETA calculator polish and integration release](https://github.com/alfredpanakkal/Helm.Tools/pull/30) — merged 2026-12-26
 **PR #30 merge commit:** 7173784a6ce08ea268c46dc48d9607936417164e
 **Step A PR:** [#12 — Corrective fixes](https://github.com/alfredpanakkal/Helm.Tools/pull/12)
 **Review follow-up PR:** [#13 — CPA critical-target prioritization](https://github.com/alfredpanakkal/Helm.Tools/pull/13)
 
-## Current status
+## 2026-12-27 — Display-name amendment
 
-| Phase / gate | Status | Evidence / remaining work |
+Owner requested the existing Speed calculator be renamed **Speed - Time - Distance**. The authoritative plan amendment records this display-name requirement; the internal `data-tool-id="speed"`, `showCalculator('speed')`, calculation functions, stored/pinned identity and calculator state remain unchanged.
+
+- Updated homepage card title.
+- Updated homepage overflow-menu accessible labels.
+- Updated calculator screen heading.
+- Added a regression test in `tests/speed-modes-ui.test.mjs` asserting the visible and accessible labels.
+- Commits: `514ab8f` (UI label), `958555c` (regression test), `841ab57` (PLAN amendment).
+- Push CI run [#52061570500](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061570500): static repository checks passed, including regression tests. Browser job is still running; no browser pass is claimed yet.
+- PR CI run [#52061574112](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061574112): static repository checks passed; browser job has not yet been reported.
+- Current branch head: `841ab57ac87e735fa02d3a78a97d9d2c24f0525d`. PR #35 remains open and unmerged.
+
+## Current status — Unified Speed / Time / Distance follow-up
+
+| Phase | Status | Current evidence / remaining gate |
 |---|---|---|
-| 0. Baseline | Done | Read PLAN.md, PROGRESS.md, README, git history, branches and open PRs; AGENTS.md and CLAUDE.md are absent. Integration baseline run #51360107064 passed 51 regression tests. Latest PR #13 run #51419007451 passed 65 regression tests and 5 browser tests. Cloudflare Preview build succeeded for the verified head. No app build, lint or type-check scripts are configured; the static app has no production build step. |
-| 1. CPA/TCPA | Done | Strict HHMM and required-field validation; 60-minute maximum gap after midnight rollover. 2358→0004 remains valid; 0836→0830 is rejected with no result. |
-| 2. Time zones | Done | Device-derived editable local offset, blank arrival offset, quarter-hour support and explicit UTC labels. |
-| 3. ETA / Waypoint | Done | Date/input validation, incomplete-route suppression, duration rounding and 200-row ETA cap. |
-| 4. Other calculators | Done | Speed, Interpolation, Anchorage and Wind required-field/range validation. |
-| 5. Clear/Delete | Done | Confirmation before clearing, empty initial calculator fields and Undo for removed waypoints/targets. |
-| 6. Mobile usability | Partial | All visible buttons pass the 48px browser threshold using a 49px CSS minimum; Starboard is fully visible at 360px. Real-phone keypad, minus/decimal, Clear, Undo and Share checks remain owner-device tests. |
-| Step A corrective fixes | Done | Four fixes and four regression tests in PR #12. No calculation formulas changed. |
-| Whole-codebase review follow-up | Done in code; PR #13 merged | Fixed mixed-unit critical-target prioritisation and zero-range validation. PR #13 merged into integration as f3d3b4002504def965a594a84a6484e7e172f275. Integration run #51419348526 passed 65 regression tests and 5 browser tests. |
-| Separate preview Worker | Done | Isolated Worker helm-tools-preview-step-a, version eadbddf9-f103-4b10-836d-6760057a0a18. No custom domain or production route. |
-| Desktop browser verification | Done (CI) | Integration run #51419348526 passed all 5 Playwright browser tests against the checked-out integration revision served locally. Responsive matrix covers seven calculators, four viewport widths and two themes. Cloudflare Preview for the merged PR head succeeded separately; preview UI was not manually inspected in a connected browser session. |
-| Real phone / iPhone Safari | Not started | No attached Android/ADB device or iPhone Safari session is available in this environment. |
-| Independent review | Open | An @copilot independent whole-codebase review request is posted on PR #14 (comment 8006052290); no independent review response has arrived. This assistant's review is not independent. |
-| Additional CPA review findings | Fixed in PR #13 | Mixed-unit risk ranking corrected. Zero-range target observations are now accepted as valid close-contact data; negative ranges remain rejected. Test-first regression confirmed the old behaviour failed before the fix. |
-| Phase PR reviews / merging | Done | PRs #5–#13 are merged into build/integration. PR #13 used a merge commit; no force-push or history rewrite. Integration CI run #51419348526 passed 65 regression tests and 5 browser tests. |
-| Final PR / production release | In progress | Final PR #14 is open from build/integration to main. PR-triggered run #51419933577 passed 65 regression tests and 5 browser tests; Cloudflare Workers Builds reported the PR deployment as Deployed, but its metadata states `Preview URL unavailable`; the listed direct workers.dev URL has not been manually verified. Independent review and real-device gates remain open; do not merge. main remains at 45af9d4944fdae264bdec4b612bbf4f5d966c283. |
+| 0. Repository baseline | Done | `main` at `d05eff9`; `build/integration` remains based on main (0 commits behind); implementation head `28279e9`; PR #35 reused. |
+| 1. Behaviour specification and regression tests | Done | Test-first behaviour coverage exists; full Node regression suite passes. |
+| 2. Three-mode interface | Done | Local and deployed-preview Playwright suites both pass on exact PR head. |
+| 3. Calculation modes | Done | Speed, Time and Distance formulas, zero rules, minute rounding and legacy 10.15-knot baseline pass. |
+| 4. State and validation | Done | Input retention, stale-result clearing, valid recovery, zero cases and mode-aware sharing tested. |
+| 5. Responsive and theme verification | Done | Six widths and two themes tested locally and against the deployed preview; keyboard/focus/touch-size assertions pass. |
+| 6. Whole-codebase review and documentation | Partial | Author-context whole-codebase/security review and documentation are complete; independent fresh-context review is requested but has not yet responded. |
+
+**Implementation-head verification:** GitHub Actions PR run [#52060112553](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060112553) passed all jobs:
+- Static repository checks and Node regression suite: **125 passed, 0 failed**.
+- Local Playwright browser suite: **21 passed, 0 failed**.
+- Deployed Cloudflare preview Playwright suite: **21 passed, 0 failed**.
+- Preview URL resolution, HTTP readiness and screenshot artifact upload: passed.
+- Push run [#52060106829](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060106829) also passed 125 Node tests and 21 local browser tests.
+
+**Latest documentation-head verification:** PR run [#52060615944](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060615944) passed all jobs on head `cad4923`: 125 Node tests, 21 local Playwright tests and 21 deployed-preview Playwright tests; preview resolution/readiness and screenshot artifact upload passed. The commits after the feature-code head changed documentation only.
+
+**TDD evidence for R-026:** regression test failed against the old workflow in run [#52060096915](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060096915); after correcting the newline handling, the 125-test suite and browser checks passed.
+
+**Current PR:** [#35](https://github.com/alfredpanakkal/Helm.Tools/pull/35) is open, not draft, and unmerged. Current head: `28279e916d3fdfd83ec8b9ad366c6e024a09809b`. No production settings or deployment were changed.
+
+**Remaining gate:** independent fresh-context review (R-003/R-018). A `@copilot review` request was posted on PR #35 (comment ID `8112462599`); no response is recorded yet. No subagent or separate-session reviewer is available in this execution environment. The PR must remain open until this review gate is satisfied.
+
+**Historical QA gap:** R-020 records missing physical-device verification for earlier merged calculator phases. The current unified Speed follow-up plan's Phase 5 is covered by the six-width/two-theme Playwright matrix and keyboard/focus/touch-size tests; no physical phone is attached here. Do not claim physical-device testing. Owner manual device QA remains advisable.
+
+**Production verification:** R-019 is a post-merge check and has not been run. Rollback baseline captured read-only from Cloudflare for production Worker `helm-tools`: 100% deployment ID `a5e44b5b-58b8-47b9-8f78-faad621b6b7e`, version 15 ID `eb3f7da5-5b28-4624-ad6e-604963977fb6` (created 2026-12-26T19:39:36Z). Production logs/live flows remain unverified; no production change was made.
+
+**Tooling limitations:** this execution environment has no mounted repository checkout, so local dependency installation and direct local CLI execution were unavailable. CI installed its pinned browser dependency and ran the suites. The static HTML repository has no configured lint, TypeScript-check or production-build scripts; CI's static repository checks passed.
+
+## Historical baseline — prior Helm.Tools release
+
+The following status table records the earlier ETA calculator release work before the unified Speed / Time / Distance follow-up. It is retained as history and is superseded by the current status table above.
+
+| Phase | Status |
+|---|---|
+| 0. Baseline and plan reconciliation | Done |
+| 1. ETA baseline capture and regression tests | Done |
+| 2. Input validation and state handling | Done |
+| 3. Mobile compact layout | Done |
+| 4. Results presentation and accessibility | Done |
+| 5. Cross-viewport and theme verification | Done |
+| 6. Release readiness and documentation | Partial |
 
 ## Verified test evidence
 
@@ -661,3 +703,129 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - No code changes beyond PLAN.md have been made at this baseline checkpoint.
 
 **Next:** complete the pending branch/PR CI baseline, then start Phase 1 with failing regression tests before changing application code.
+
+## 2026-12-27 — Unified Speed / Time / Distance: baseline reconciliation after PR #34 merge
+
+**Supersedes the pending baseline entries above.** PR [#34](https://github.com/alfredpanakkal/Helm.Tools/pull/34) was merged as `d05eff9eeab5f352b1a1548255c38d2663be1be6` on 2026-12-26. Its merge diff contains only `PLAN.md` and `PROGRESS.md`; it contains no application or regression-test changes. Per the execution instruction not to reopen or revert already-merged work, PR #34 remains merged. A separate implementation PR is required to deliver the actual calculator work; this is a documented deviation from the original one-PR handoff caused by the prior merge.
+
+### Current repository state
+
+- `main`: merge commit `d05eff9eeab5f352b1a1548255c38d2663be1be6`.
+- `build/integration`: safely fast-forwarded from `25f6d568625212dd8ffeb99c493cccb9c4e757bf` to `d05eff9eeab5f352b1a1548255c38d2663be1be6`; no force push or history rewrite.
+- PR #34 is closed and merged. No open PR exists for this implementation.
+- Speed calculator remains unchanged: `speedDistance`, `speedDays`, `speedHours`, `speedMinutes`; `calculateSpeed()` still calculates only speed.
+- No implementation changes have been made yet.
+
+### Verified baseline checks
+
+| Check | Result | Evidence / limitation |
+|---|---|---|
+| Node regression suite / static repository checks | Pass | PR workflow [#51984918886](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51984918886), Static repository checks job succeeded on plan head `25f6d568`. |
+| Checked-out-source Playwright suite | Pass | Same workflow, Browser regression checks job succeeded, including “Run browser regression tests”. |
+| Deployed Cloudflare preview Playwright suite | Pass | Same workflow, browser job completed “Resolve the deployed Cloudflare preview”, “Wait for the deployed Cloudflare preview” and “Run browser regression tests against deployed Cloudflare preview”. Preview URL: https://03415366-helm-tools.alfredpanakkal.workers.dev/ ; deployed commit `25f6d56`. |
+| Post-merge static / Node checks | Pass | Push workflow [#51998437564](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51998437564), Static repository checks succeeded on merge commit `d05eff9`. |
+| Post-merge browser job | Skipped | Workflow #51998437564 skips browser checks on push events; PR workflow #51984918886 already passed both local and deployed-preview browser suites on the exact pre-merge PR head. |
+| Dependency installation | Not run locally | No local checkout is used. CI installs the pinned Playwright development dependency; no runtime dependencies exist. |
+| Lint / type-check / production build | Not configured | No lint or type-check scripts/configuration; static HTML application has no bundler or production build step. |
+| Whitespace / documentation checks | Pass | Included in static repository checks in workflow #51984918886 and post-merge workflow #51998437564. |
+| Production deployment / live checks | Not run | Outside baseline; do not infer production status from a preview deployment or merge. |
+
+### Phase status after baseline reconciliation
+
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| 0. Repository baseline | Done | Repository docs, implementation, branch/PR state, baseline CI and preview evidence inspected. Current branch is aligned to main. |
+| 1. Behaviour specification and regression tests | Not started | Add tests first and verify they fail for missing modes. |
+| 2. Three-mode interface | Not started | No app markup or interaction changes. |
+| 3. Calculation modes | Not started | No Time or Distance calculation implementation. |
+| 4. State and validation | Not started | No mode state or input-retention implementation. |
+| 5. Responsive and theme verification | Not started | No new Speed UI to verify. |
+| 6. Whole-codebase review and documentation | Not started | Must follow implementation and include whole-codebase independent review attempt. |
+
+### Execution decisions
+
+- Preserve the merged PR #34; do not reopen, revert or rewrite it.
+- Use the existing `build/integration` branch. After the first implementation commit, open one draft implementation PR to `main` and keep all subsequent work on that branch.
+- Do not claim independent review, physical-device checks or production verification; none has been evidenced for this workstream.
+- No production Worker, route, domain, secret, DNS or deployment setting has been changed.
+- No local checkout or local test command is claimed; GitHub Actions remains the executable verification environment.
+
+**Next:** Phase 1 — add focused failing tests for all three modes, conversions, edge cases and the legacy 10.15-knot baseline before changing `index.html`.
+
+
+### Phase 1–3 implementation checkpoint — 2026-12-27
+
+- Phase 1 RED evidence: workflow [#51998845609](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51998845609) failed the new 11 calculation tests because `calculateSpeedMode()` was absent; the pre-existing tests passed.
+- Phase 2 interface: added the accessible three-mode switcher, preserved existing Speed input IDs, added a separate speed-rate input, and added a Playwright keyboard/mode-retention test.
+- Phase 3 calculation: implemented pure `calculateSpeedMode()` for Speed, Time and Distance. Elapsed time uses integer total minutes; Time mode rounds to the nearest minute and formats as days/hours/minutes. Legacy Speed remains 2-decimal knots.
+- Existing Speed unit tests were adapted to load the new pure helper with the UI function; no assertions were removed or weakened.
+- CI [#51999289305](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/51999289305): static repository checks and the full Node suite passed; local Playwright browser regression tests passed.
+- The same run failed only at Cloudflare preview resolution: the PR metadata reported a preview build for older commit `73adddfa`, while the current head was `a111e9de`. CI rejected it because `index.html` had changed since that deployment (`Cloudflare preview is stale for runtime files: index.html`). The deployed-preview browser test was therefore skipped; no preview pass is claimed for this head.
+- Root cause is a stale Cloudflare branch preview, not a failing calculation or local browser test. A new source commit will trigger a current preview; CI will then verify exact commit matching and run the deployed-preview suite.
+- Phase 1 and Phase 3 implementation checks are green. Phase 2 remains Partial pending deployed-preview browser verification. Phase 4 has not started.
+
+
+### Phase 3 closeout and preview verification blocker — 2026-12-27
+
+**Plan decision:** `PLAN.md` now explicitly defines Time-mode rounding: convert to integer total minutes, round once to the nearest whole minute (positive half-minute values round up), and display as `Dd Hh Mm`.
+
+**Current verification evidence:**
+- The new pure calculation helper passes the full Node regression suite, including the legacy 10.15-knot case, all three formulas, zero-value rules, validation, safe-range checks, multi-day time and minute rounding.
+- Local Playwright passes the mode-switch keyboard/input-retention test and the existing calculator browser suite.
+- Workflow [#52000722394](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52000722394): Static repository checks passed; local browser regression tests passed; Cloudflare preview resolution passed, including the byte-for-byte `index.html` comparison against the stable branch preview. The following “Wait for the deployed Cloudflare preview” step remained in progress when this entry was written; deployed-preview Playwright has not yet run.
+- Cloudflare Build API read-only evidence: preview build `08fc3eda-f426-4caf-86e5-ecd79c9b1005` for source commit `b00f9785` completed successfully and reported the branch preview URL `https://build-integration-helm-tools.alfredpanakkal.workers.dev`. Later commits changed only documentation, tests and CI, not `index.html`.
+- The preview resolver now uses the workflow's built-in token with `issues: read`; its tests verify the permission, token and exact-source fallback. The first unauthenticated request hit HTTP 403; this is corrected in the current workflow.
+- A workflow syntax indentation error and an overly escaped metadata regex were found and corrected; the authenticated resolver now passes its static regression tests.
+- No local checkout, local test command, lint, type-check or production-build command is claimed. CI runs the configured Node and Playwright suites; lint/type-check/build scripts remain unconfigured.
+
+**Phase status:**
+
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| 0. Repository baseline | Done | Baseline CI, local browser and preview evidence from the pre-implementation baseline recorded above. |
+| 1. Behaviour specification and regression tests | Done | RED verified in #51998845609; full Node suite is green in #52000722394. |
+| 2. Three-mode interface | Partial | Accessible mode control and local Playwright keyboard/input-retention test pass; deployed-preview browser verification remains pending. |
+| 3. Calculation modes | Done | Pure helper, formulas, validation, zero rules, integer-minute conversion and regression tests pass. |
+| 4. State and validation | Not started | Complete value-retention, stale-result, recovery and share-summary handling. |
+| 5. Responsive and theme verification | Not started | Exercise Speed modes across the plan's viewport/theme matrix. |
+| 6. Whole-codebase review and documentation | Not started | Complete fresh-context review attempt, security review, findings and fixes. |
+
+**Preview pipeline handling:** three distinct corrections were applied: (1) byte-verified stable branch-preview fallback for stale Cloudflare bot metadata; (2) correct metadata-marker parsing; (3) authenticated PR-comment lookup with minimal read-only permission. The resolver now passes, but the HTTP readiness step has not returned a result. No fourth preview-pipeline fix will be attempted unless new evidence identifies a distinct cause; finish independent implementation/review work and leave PR #35 unmerged if preview verification remains blocked.
+
+**PR:** #35 remains the single open draft implementation PR. PR #34 remains merged and untouched. No production Worker settings, secrets, DNS, domain or deployment configuration were changed.
+
+
+### Phase 4 checkpoint — 2026-12-27
+
+- Added browser regression coverage for invalid-result clearing, recovery after valid input, zero speed/zero time in Distance mode, and zero distance in Time mode.
+- Added a static regression test requiring the Speed share summary to use the active result label and suppress an invalid `—` result.
+- RED evidence: workflow #52001493290 failed the new share-summary assertion against the previous hard-coded “Required speed” summary.
+- Implemented mode-aware sharing: the summary now uses `speedResultLabel` and the current result, and does not offer a blank/invalid result for sharing.
+- Workflow #52001557606: static repository checks and the full Node suite passed. Local Playwright job was still running when this checkpoint was recorded; no browser pass is claimed for the new Phase 4 invalid/recovery test yet.
+- The previous deployed-preview gate remains blocked as recorded under R-025. Continue Phase 4 and Phase 5 independently; do not make another preview-pipeline change without new distinct evidence.
+
+
+### Phase 4–6 checkpoint — 2026-12-27
+
+**Phase 4 complete (local verification):**
+- Mode changes retain their relevant input values; every calculation clears the previous result before validating, preventing stale output.
+- Invalid Time/Distance input clears the result and announces the reason; restoring valid input recalculates immediately.
+- Mode-specific zero rules are exercised in the browser: zero distance is valid in Time mode; zero speed and zero duration are valid in Distance mode.
+- Sharing now uses the active speedResultLabel and current result; invalid/empty results are omitted.
+- Added runtime unit tests for Speed/Time/Distance share labels and invalid-result suppression.
+- Browser RED evidence for the previous hard-coded share label is recorded in #52001217626; the updated static share contract and Node tests pass in #52002508482.
+
+**Phase 5 complete (local verification):**
+- Extended the existing 6-width / 2-theme browser matrix to exercise Speed, Time and Distance modes at every viewport/theme combination.
+- The matrix checks document/screen overflow, visible input clipping, selector clipping and 48px minimum button height.
+- Workflow #52002508482 passed the full local Playwright browser suite, including the Phase 4 recovery/zero tests and Phase 5 responsive mode matrix.
+- This is Playwright viewport emulation, not physical-device verification.
+
+**Phase 6 in progress:**
+- Updated README.md with the three-mode calculator, unit/rounding behaviour and exact Node/Playwright test commands.
+- Completed an author-context review of the complete changed-file set and rechecked the unchanged application architecture and prior whole-codebase review evidence.
+- No new Critical or Major application-code finding identified. The calculation helper is pure, finite/range-validated, dependency-free and does not alter other calculators.
+- The installed catalog has no fresh-context subagent, /code-review command or /security-review command. No independent reviewer response is available; R-003/R-018 remain open. Manual security review is recorded in REVIEW_FINDINGS.md.
+- The PR workflow's resolver succeeded in #52002508482; the HTTP readiness step was still running at this checkpoint. Deployed-preview Playwright has not run. R-025 remains a release blocker and no additional preview-pipeline fix is planned without new distinct evidence.
+
+**Updated phase status:** Phase 0 Done; Phase 1 Done; Phase 2 Partial (deployed-preview check outstanding); Phase 3 Done; Phase 4 Done; Phase 5 Done; Phase 6 Partial (final review record and independent-review limitation remain).

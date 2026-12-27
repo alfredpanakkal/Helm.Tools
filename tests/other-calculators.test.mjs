@@ -23,12 +23,19 @@ function contextFor(values, extra = {}) {
   return { elements, sandbox };
 }
 
+function loadSpeedFunctions(sandbox) {
+  vm.runInNewContext(
+    `${extractFunction('calculateSpeedMode')}\n${extractFunction('calculateSpeed')}`,
+    sandbox
+  );
+}
+
 test('Speed rejects blank distance and clears the result', () => {
   const { elements, sandbox } = contextFor({
     speedDistance: '', speedDays: '5', speedHours: '12', speedMinutes: '0',
     speedResult: '', speedNotice: ''
   });
-  vm.runInNewContext(extractFunction('calculateSpeed'), sandbox);
+  loadSpeedFunctions(sandbox);
   sandbox.calculateSpeed();
   assert.equal(elements.speedResult.innerHTML, '—');
   assert.match(elements.speedNotice.textContent, /distance/i);
@@ -44,7 +51,7 @@ test('Speed rejects negative and out-of-range time fields', () => {
       speedDistance: '100', speedDays: '0', speedHours: '1', speedMinutes: '0',
       speedResult: '', speedNotice: '', ...values
     });
-    vm.runInNewContext(extractFunction('calculateSpeed'), sandbox);
+    loadSpeedFunctions(sandbox);
     sandbox.calculateSpeed();
     assert.equal(elements.speedResult.innerHTML, '—');
     assert.match(elements.speedNotice.textContent, /time|day|hour|minute/i);
@@ -135,7 +142,7 @@ test('Speed baseline output remains 10.15 knots', () => {
     speedDistance: '1340', speedDays: '5', speedHours: '12', speedMinutes: '0',
     speedResult: '', speedNotice: ''
   });
-  vm.runInNewContext(extractFunction('calculateSpeed'), sandbox);
+  loadSpeedFunctions(sandbox);
   sandbox.calculateSpeed();
   assert.match(elements.speedResult.innerHTML, /10\.15/);
 });

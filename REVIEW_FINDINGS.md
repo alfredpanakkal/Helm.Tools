@@ -270,3 +270,78 @@ The earlier “Final ETA polish verification” section correctly records the pr
 | R-019 — production live/version/log verification | **Pending** | Confirm the production Worker deployment/version, inspect logs and exercise live calculator flows. A merged PR and green GitHub CI are not proof of production deployment. |
 
 No new application finding is introduced by this documentation update. Do not mark the remaining verification gates as passed without new evidence.
+
+
+## 2026-12-27 — R-024: Unified calculator PR merged before implementation
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-024 | Minor | PR #34 / release process | PR #34 was merged while it contained only plan/progress documentation. The approved Speed/Time/Distance calculator implementation and its tests were not part of that merge, so the PR did not deliver the feature. | Preserve the merged history as instructed; record the deviation and continue implementation on the existing `build/integration` branch through one follow-up draft PR. Keep all implementation changes and verification in that PR. | **In progress — implementation follow-up tracked in PR #35; final delivery pending** |
+
+The merge diff for `d05eff9eeab5f352b1a1548255c38d2663be1be6` contains only `PLAN.md` and `PROGRESS.md`. The merge did not change `index.html` or add tests. This is a delivery-process gap, not evidence of a regression in the existing calculator.
+
+
+## 2026-12-27 — R-025: Cloudflare preview readiness / metadata reliability
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-025 | Minor | `.github/workflows/ci.yml` — preview resolution/readiness steps | Cloudflare's PR bot metadata lagged behind the stable branch preview. The initial resolver rejected the stale metadata; subsequent attempts exposed an escaped-marker parsing issue and unauthenticated GitHub API rate limiting. | Added a stable branch-preview fallback restricted to the single changed runtime file `index.html`, and only accepts it after byte-for-byte comparison with the checked-out source. Added the workflow's built-in token with minimal `issues: read` permission and regression tests for the fallback/auth configuration. | **Resolved by the distinct newline-escaping correction in commit `28279e9`; PR CI #52060112553 passed preview URL resolution, HTTP readiness and deployed-preview Playwright (21/21).** |
+
+This is a preview verification pipeline issue, not evidence of a calculator runtime defect. Do not merge until the deployed-preview gate either passes or is explicitly reported as blocked.
+
+Latest evidence on current PR head:
+- Workflow #52002972004 passed static checks, the full Node suite, local Playwright and Cloudflare preview URL resolution.
+- Cloudflare Build API reports successful preview build `4dbae158-4eb4-4e14-9632-a058ce1294f7` for commit `601939e0baf35bdde858a49d941a7846e5054bda`, with unique preview URL `https://54baf8d5-helm-tools.alfredpanakkal.workers.dev`.
+- The workflow's HTTP readiness step remains in progress; deployed-preview Playwright has not run. The external web fetch tool also could not access the unique preview URL. No further preview resolver changes will be made under the three-fix limit.
+
+
+## 2026-12-27 — Phase 4/5 review and manual security pass
+
+### Changed-scope review
+
+| Area | Review result | Evidence |
+|---|---|---|
+| Existing Speed baseline | Preserved | Regression fixture 1,340 NM / 5d 12h remains 10.15 knots. |
+| Formula correctness | Pass | Pure helper tests cover Speed = Distance / Time, Time = Distance / Speed, Distance = Speed × Time. |
+| Input validation | Pass | Blank, negative, non-finite, invalid hour/minute, unsafe duration and out-of-range results are rejected. |
+| Zero-value rules | Pass | Time accepts zero distance; Distance accepts zero speed and zero elapsed time; Speed retains positive distance and positive duration requirements. |
+| Minute precision | Pass | Integer total minutes; Time mode rounds once to the nearest whole minute and splits into days/hours/minutes. |
+| State/result handling | Pass | Mode switches retain inputs; each calculation clears old output first; invalid-to-valid recovery is browser-tested. |
+| Sharing | Pass | Uses the current result label/value and suppresses empty/invalid output. |
+| Accessibility | Pass by implementation/tests | Native buttons, aria-pressed, labelled inputs, role=group, focus-visible style, hidden controls removed from interaction, aria-live result/notice. |
+| Responsive/theme | Pass locally | Playwright checks all 6 supported widths and both themes, including each Speed mode; no physical-device claim. |
+| Scope isolation | Pass | Only index.html contains app runtime changes; no other calculator formula or state changed. |
+| Dependencies | Pass | No new runtime dependencies or package changes. |
+| CI permissions | Pass by inspection | Workflow token is used only for GET PR comments and has issues:read plus contents:read; no write permission and no token logging. |
+
+### Manual security review
+
+- The new calculator logic is pure numeric calculation code. Inputs are converted with Number and validated with Number.isFinite / Number.isSafeInteger before use.
+- Calculated Time is rendered with textContent. Speed and Distance use toFixed numeric strings plus fixed unit markup; no user-provided string reaches an HTML sink.
+- Mode labels are fixed internal strings. Sharing uses text content and the platform share/clipboard APIs; no remote calculation endpoint or user data storage was added.
+- No auth, database, external API, new runtime script, secret, credential or production setting was introduced.
+- The preview resolver's stable branch fallback is restricted to index.html and accepts it only after byte-for-byte comparison with the checked-out file. Its GitHub token is scoped read-only.
+- No new Critical or Major application-code finding was identified in this author-context pass.
+
+### Review limitations and release gates
+
+- No fresh-context subagent or independent reviewer tool is available. The existing @copilot request on earlier PR #14 has no independent review response; no /code-review or /security-review command is available. R-003 and R-018 remain open.
+- No physical Android/iOS device or emulator is attached. Viewport emulation does not prove native keypad, touch or share-sheet behaviour. R-020 remains open.
+- The PR workflow has passed static/Node and local Playwright tests, and the preview resolver passed exact-source verification. The subsequent HTTP readiness step did not produce a successful result; deployed-preview Playwright remains unverified. R-025 remains open.
+- No production Worker deployment, live-site browser test or production-log inspection was performed. The existing R-019 production verification gate remains open.
+
+**Review verdict:** no new Critical or Major application finding identified; release is **NOT READY** while independent review, deployed-preview verification and existing production/device gates remain open.
+
+
+## 2026-12-27 — R-026: Cloudflare preview output newline escaping
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-026 | Minor | `.github/workflows/ci.yml:135,172` | The preview resolver split changed-file metadata on a literal backslash-n and wrote the preview URL to `GITHUB_OUTPUT` with a literal backslash-n. The following step received a malformed URL, so HTTP readiness never ran successfully. | Use actual newline escapes in `.split('\\n')` and the `GITHUB_OUTPUT` append; add a regression test in `tests/ci-workflow.test.mjs` that rejects double-escaped delimiters. | **Fixed in commit `28279e9`. RED: run #52060096915 failed the new regression. GREEN: PR run #52060112553 passed 125 Node tests, 21 local Playwright tests and 21 deployed-preview Playwright tests.** |
+
+### R-026 review and release-gate update
+
+- The full PR #35 author-context review found no new Critical or Major application-code issue.
+- A fresh-context review was requested from Copilot on PR #35 (comment ID `8112462599`); no independent response has arrived yet. R-003/R-018 remain open until an actual independent review is received.
+- R-020 remains a historical physical-device QA gap for earlier merged calculator phases. The current unified Speed follow-up's browser matrix, keyboard, focus and touch-target assertions passed; no physical device was available here.
+- Production rollback baseline was recorded read-only: Worker `helm-tools`, deployment `a5e44b5b-58b8-47b9-8f78-faad621b6b7e`, version 15 `eb3f7da5-5b28-4624-ad6e-604963977fb6`. R-019 production live/log verification remains a post-merge task; production was not changed.

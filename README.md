@@ -6,7 +6,7 @@ Seven practical maritime calculators for bridge work. The application is a singl
 
 - ETA by speed interval
 - Waypoint ETA
-- Speed, distance and time
+- Speed / Time / Distance (unified three-mode calculator)
 - Linear interpolation
 - Anchorage swing radius
 - Wind calculation
@@ -30,7 +30,26 @@ Run the dependency-free regression suite with:
 
     node --test tests/*.test.mjs
 
-Playwright and Wrangler are pinned development-only dependencies. Playwright runs browser checks; Wrangler creates Cloudflare Worker Previews from the repository's `wrangler.jsonc`. Neither is required by the application at runtime.
+Run the browser regression suite after installing the pinned development dependencies and Chromium:
+
+    npm ci
+    npx playwright install chromium
+
+Start the current source on port 4173:
+
+    python3 -m http.server 4173 --directory .
+
+In a second terminal, serve the base revision on port 4174:
+
+    mkdir -p /tmp/helm-tools-baseline
+    git archive main | tar -x -C /tmp/helm-tools-baseline
+    python3 -m http.server 4174 --directory /tmp/helm-tools-baseline
+
+Then run the browser tests with both URLs set:
+
+    PREVIEW_URL=http://127.0.0.1:4173 BASELINE_URL=http://127.0.0.1:4174 node --test browser-tests/*.test.mjs
+
+Playwright and Wrangler are pinned development-only dependencies. Playwright runs browser checks; Wrangler creates Cloudflare Worker Previews from the repository's `wrangler.jsonc`. Neither is required by the application at runtime. No production build, lint or TypeScript check is configured for this static app.
 
 ## Hosting
 
@@ -67,6 +86,7 @@ The seven homepage calculator badges use inline Tabler outline SVGs. Icon names 
 - Uses the shared Helmology visual language and official Helm mark.
 - Light and Bridge Dark themes; the selected theme is stored locally.
 - Mobile-first calculator screens with keyboard-accessible tool selection.
+- Speed / Time / Distance modes use nautical miles, knots and elapsed days/hours/minutes; calculated durations round once to the nearest whole minute.
 - No framework, build pipeline, remote fonts or runtime dependencies.
 - No user account, remote calculation service or cloud storage.
 
