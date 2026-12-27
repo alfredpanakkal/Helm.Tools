@@ -14,17 +14,32 @@
 
 | Phase | Status | Current evidence / remaining gate |
 |---|---|---|
-| 0. Repository baseline | Done | Main baseline recorded; build/integration reused; PR #35 is the only follow-up PR. |
-| 1. Behaviour specification and regression tests | Done | RED verified; full Node regression suite passes. |
-| 2. Three-mode interface | Partial | Local Playwright passes; deployed-preview HTTP readiness and browser test remain blocked. |
-| 3. Calculation modes | Done | Pure formulas, validation, zero rules, minute precision and legacy 10.15-knot baseline pass. |
+| 0. Repository baseline | Done | `main` at `d05eff9`; `build/integration` at `28279e9`, 43 commits ahead and 0 behind; PR #35 reused. |
+| 1. Behaviour specification and regression tests | Done | Test-first behaviour coverage exists; full Node regression suite passes. |
+| 2. Three-mode interface | Done | Local and deployed-preview Playwright suites both pass on exact PR head. |
+| 3. Calculation modes | Done | Speed, Time and Distance formulas, zero rules, minute rounding and legacy 10.15-knot baseline pass. |
 | 4. State and validation | Done | Input retention, stale-result clearing, valid recovery, zero cases and mode-aware sharing tested. |
-| 5. Responsive and theme verification | Done | Local Playwright checks all Speed modes across 6 widths and 2 themes. |
-| 6. Whole-codebase review and documentation | Partial | README/PLAN/PROGRESS/REVIEW updated; author-context security review complete; independent reviewer, device and production gates remain open. |
+| 5. Responsive and theme verification | Done | Six widths and two themes tested locally and against the deployed preview; keyboard/focus/touch-size assertions pass. |
+| 6. Whole-codebase review and documentation | Partial | Author-context whole-codebase/security review and documentation are complete; independent fresh-context review is requested but has not yet responded. |
 
-**Latest verification:** PR workflow #52002972004 — static repository checks and full Node suite passed; local Playwright suite passed; Cloudflare preview resolver passed for the exact head. The following HTTP readiness step is still in progress. Deployed-preview Playwright has not run. Do not claim release readiness.
+**Latest PR verification:** GitHub Actions PR run [#52060112553](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060112553) passed all jobs:
+- Static repository checks and Node regression suite: **125 passed, 0 failed**.
+- Local Playwright browser suite: **21 passed, 0 failed**.
+- Deployed Cloudflare preview Playwright suite: **21 passed, 0 failed**.
+- Preview URL resolution, HTTP readiness and screenshot artifact upload: passed.
+- Push run [#52060106829](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060106829) also passed 125 Node tests and 21 local browser tests.
 
-**Open release gates:** R-003/R-018 independent review; R-019 production verification; R-020 physical-device verification; R-025 deployed-preview HTTP readiness and browser verification.
+**TDD evidence for R-026:** regression test failed against the old workflow in run [#52060096915](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060096915); after correcting the newline handling, the 125-test suite and browser checks passed.
+
+**Current PR:** [#35](https://github.com/alfredpanakkal/Helm.Tools/pull/35) is open, not draft, and unmerged. Current head: `28279e916d3fdfd83ec8b9ad366c6e024a09809b`. No production settings or deployment were changed.
+
+**Remaining gate:** independent fresh-context review (R-003/R-018). A `@copilot review` request was posted on PR #35 (comment ID `8112462599`); no response is recorded yet. No subagent or separate-session reviewer is available in this execution environment. The PR must remain open until this review gate is satisfied.
+
+**Historical QA gap:** R-020 records missing physical-device verification for earlier merged calculator phases. The current unified Speed follow-up plan's Phase 5 is covered by the six-width/two-theme Playwright matrix and keyboard/focus/touch-size tests; no physical phone is attached here. Do not claim physical-device testing. Owner manual device QA remains advisable.
+
+**Production verification:** R-019 is a post-merge check and has not been run. Rollback baseline captured read-only from Cloudflare for production Worker `helm-tools`: 100% deployment ID `a5e44b5b-58b8-47b9-8f78-faad621b6b7e`, version 15 ID `eb3f7da5-5b28-4624-ad6e-604963977fb6` (created 2026-12-26T19:39:36Z). Production logs/live flows remain unverified; no production change was made.
+
+**Tooling limitations:** this execution environment has no mounted repository checkout, so local dependency installation and direct local CLI execution were unavailable. CI installed its pinned browser dependency and ran the suites. The static HTML repository has no configured lint, TypeScript-check or production-build scripts; CI's static repository checks passed.
 
 ## Historical baseline — prior Helm.Tools release
 
