@@ -285,7 +285,7 @@ The merge diff for `d05eff9eeab5f352b1a1548255c38d2663be1be6` contains only `PLA
 
 | ID | Severity | File / line | Problem | Fix | Status |
 |---|---|---|---|---|---|
-| R-025 | Minor | `.github/workflows/ci.yml` — preview resolution/readiness steps | Cloudflare's PR bot metadata lagged behind the stable branch preview. The initial resolver rejected the stale metadata; subsequent attempts exposed an escaped-marker parsing issue and unauthenticated GitHub API rate limiting. | Added a stable branch-preview fallback restricted to the single changed runtime file `index.html`, and only accepts it after byte-for-byte comparison with the checked-out source. Added the workflow's built-in token with minimal `issues: read` permission and regression tests for the fallback/auth configuration. | **Blocked — resolver and exact-source comparison passed in #52000722394 and #52002508482; the HTTP readiness step has not completed successfully, so deployed-preview Playwright remains unverified. Three distinct pipeline corrections have been attempted; no further resolver fixes planned without new distinct evidence.** |
+| R-025 | Minor | `.github/workflows/ci.yml` — preview resolution/readiness steps | Cloudflare's PR bot metadata lagged behind the stable branch preview. The initial resolver rejected the stale metadata; subsequent attempts exposed an escaped-marker parsing issue and unauthenticated GitHub API rate limiting. | Added a stable branch-preview fallback restricted to the single changed runtime file `index.html`, and only accepts it after byte-for-byte comparison with the checked-out source. Added the workflow's built-in token with minimal `issues: read` permission and regression tests for the fallback/auth configuration. | **Resolved by the distinct newline-escaping correction in commit `28279e9`; PR CI #52060112553 passed preview URL resolution, HTTP readiness and deployed-preview Playwright (21/21).** |
 
 This is a preview verification pipeline issue, not evidence of a calculator runtime defect. Do not merge until the deployed-preview gate either passes or is explicitly reported as blocked.
 
@@ -331,3 +331,17 @@ Latest evidence on current PR head:
 - No production Worker deployment, live-site browser test or production-log inspection was performed. The existing R-019 production verification gate remains open.
 
 **Review verdict:** no new Critical or Major application finding identified; release is **NOT READY** while independent review, deployed-preview verification and existing production/device gates remain open.
+
+
+## 2026-12-27 — R-026: Cloudflare preview output newline escaping
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-026 | Minor | `.github/workflows/ci.yml:135,172` | The preview resolver split changed-file metadata on a literal backslash-n and wrote the preview URL to `GITHUB_OUTPUT` with a literal backslash-n. The following step received a malformed URL, so HTTP readiness never ran successfully. | Use actual newline escapes in `.split('\\n')` and the `GITHUB_OUTPUT` append; add a regression test in `tests/ci-workflow.test.mjs` that rejects double-escaped delimiters. | **Fixed in commit `28279e9`. RED: run #52060096915 failed the new regression. GREEN: PR run #52060112553 passed 125 Node tests, 21 local Playwright tests and 21 deployed-preview Playwright tests.** |
+
+### R-026 review and release-gate update
+
+- The full PR #35 author-context review found no new Critical or Major application-code issue.
+- A fresh-context review was requested from Copilot on PR #35 (comment ID `8112462599`); no independent response has arrived yet. R-003/R-018 remain open until an actual independent review is received.
+- R-020 remains a historical physical-device QA gap for earlier merged calculator phases. The current unified Speed follow-up's browser matrix, keyboard, focus and touch-target assertions passed; no physical device was available here.
+- Production rollback baseline was recorded read-only: Worker `helm-tools`, deployment `a5e44b5b-58b8-47b9-8f78-faad621b6b7e`, version 15 `eb3f7da5-5b28-4624-ad6e-604963977fb6`. R-019 production live/log verification remains a post-merge task; production was not changed.
