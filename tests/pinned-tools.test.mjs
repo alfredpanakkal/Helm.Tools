@@ -10,7 +10,7 @@ const home = html.slice(
 
 test('homepage keeps all seven calculators in stable catalogue groups', () => {
   const ids = [...home.matchAll(/<article class="tool-entry" data-tool-id="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(ids, ['eta', 'waypoint', 'speed', 'interpolation', 'anchorage', 'wind', 'cpa']);
+  assert.deepEqual(ids, ['eta', 'waypoint', 'speed', 'interpolation', 'cpa', 'anchorage', 'wind']);
   assert.match(home, /id="passageToolsHeading">Passage/);
   assert.match(home, /id="watchToolsHeading">Watch and anchor/);
   assert.equal((home.match(/class="calc-card" role="button"/g) || []).length, 7);

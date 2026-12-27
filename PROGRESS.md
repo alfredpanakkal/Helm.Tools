@@ -901,3 +901,10 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Changed application file: `index.html`.
 - Implemented the two-column category grids, full-width CPA/TCPA priority card, required watch order, 4/3 category counts, removed the repeated subtitle, shortened descriptions, preserved the existing pin/unpin controls, and added theme-aware category badge tokens.
 - Verification gate: CI on this commit must pass the Node and browser suites; the five failing assertions from the test-first run are the expected RED evidence.
+
+
+### Phase 1 verification finding
+
+- CI run [#52169825615](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52169825615) reached the Node regression suite. The new Bento tests passed, but one existing assertion in `tests/pinned-tools.test.mjs` failed because it still expected the former Watch & Anchor order (Anchorage, Wind, CPA).
+- The observed actual order matches the approved plan (CPA, Anchorage, Wind). Updated the stale test expectation only; no application behaviour or pinning logic is changed.
+- This is an intentional plan-driven ordering change, not a calculation or persistence regression. Re-run the full suite and browser checks after this test alignment.
