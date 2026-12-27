@@ -829,3 +829,37 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The PR workflow's resolver succeeded in #52002508482; the HTTP readiness step was still running at this checkpoint. Deployed-preview Playwright has not run. R-025 remains a release blocker and no additional preview-pipeline fix is planned without new distinct evidence.
 
 **Updated phase status:** Phase 0 Done; Phase 1 Done; Phase 2 Partial (deployed-preview check outstanding); Phase 3 Done; Phase 4 Done; Phase 5 Done; Phase 6 Partial (final review record and independent-review limitation remain).
+
+
+## 2026-12-27 — PR #35 merged: Speed - Time - Distance
+
+**Status: merged to `main`.** This entry supersedes earlier statements above that PR #35 was open/unmerged.
+
+- PR [#35 — Implement unified Speed, Time & Distance calculator](https://github.com/alfredpanakkal/Helm.Tools/pull/35) merged on 2026-12-27 at 05:21 UTC.
+- Merge commit: `2ed90969a7b39516f0a08b907112b73d6fd835df`.
+- Delivered the visible homepage and calculator heading rename to **Speed - Time - Distance**, accessible menu labels, three calculation modes, validation/state handling, sharing behaviour and regression coverage.
+- Internal tool identity remains `speed`; navigation and persistence identity were not renamed.
+
+### Latest CI status for the rename-specific head
+
+| Workflow | Static checks | Browser job | Result |
+|---|---|---|---|
+| PR run [#52061574112](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061574112) | Passed | Failed at Cloudflare preview URL resolution | Not fully green |
+| Push run [#52061570500](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061570500) | Passed | Failed during local browser regression tests | Not fully green |
+
+Earlier run [#52060615944](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060615944) passed 125 Node tests, 21 local Playwright tests and 21 deployed-preview Playwright tests on its then-current documentation-only head. That earlier result does not replace verification of the later rename-specific head. Investigate both latest browser failures and record a green rerun before treating final-head browser verification as complete.
+
+### Post-merge follow-up
+
+| Item | Status | Required evidence |
+|---|---|---|
+| PR delivery | **Complete** | PR #35 merged at the commit above. |
+| Latest-head browser CI | **Pending** | Diagnose the failed local browser job and preview URL resolution; rerun both workflows successfully. |
+| Independent fresh-context review (R-003/R-018) | **Not evidenced** | Copilot review request was posted on PR #35; no independent response was recorded before merge. Do not mark complete without an actual review. |
+| Physical-device QA (R-020) | **Pending** | Owner verification on a physical Android/iPhone; browser viewport emulation is not equivalent. |
+| Production live/version/log verification (R-019) | **Pending** | Confirm production Worker version/deployment, inspect logs, and exercise the live Speed, Time and Distance flows. |
+| R-024 delivery-process gap | **Resolved** | The implementation and tests were delivered in merged PR #35 after the earlier plan-only PR #34. |
+| R-025 preview metadata/readiness issue | **Code fix verified; latest rerun pending** | Earlier preview verification passed in run #52060112553; latest rename-specific preview job failed and must be rerun. |
+| R-026 newline escaping | **Fixed** | Regression test and earlier full PR CI passed after commit `28279e9`. |
+
+No production deployment or production configuration change is asserted by this merge record. Keep production verification separate from GitHub merge/CI status.

@@ -169,3 +169,15 @@ Upgrade the existing Speed calculator into one three-mode calculator so a user c
 - Run node --test tests/*.test.mjs, node --test browser-tests/*.test.mjs where the required Playwright environment is available, and the repository's full configured CI workflow. Record unavailable checks exactly; do not claim they passed.
 - Review the entire codebase, not only the diff. Obtain an independent fresh-context review if an independent reviewer is available. Record review gaps honestly.
 - Merge the final PR with a merge commit only when every final-review gate in the owner's autonomous execution instructions is satisfied; otherwise leave the PR open and record the unmet gates. After an authorized merge, verify the existing production deployment, logs and live flows. Do not change production Worker configuration, routes, domains, secrets or DNS.
+
+
+## 2026-12-27 — Unified Speed / Time / Distance delivery
+
+**Status: implementation merged to `main`.**
+
+- PR [#35](https://github.com/alfredpanakkal/Helm.Tools/pull/35) merged on 2026-12-27.
+- Merge commit: `2ed90969a7b39516f0a08b907112b73d6fd835df`.
+- Delivered the three-mode calculator in the existing Speed tool, displayed as **Speed - Time - Distance**; the internal `speed` tool ID remains unchanged.
+- Earlier CI run [#52060615944](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52060615944) passed 125 Node tests, 21 local Playwright tests and 21 deployed-preview Playwright tests on its then-current documentation-only head.
+- Latest rename-specific PR run [#52061574112](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061574112) passed static checks but failed at Cloudflare preview URL resolution. Push run [#52061570500](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52061570500) passed static checks but failed during local browser regression tests. These latest browser checks require investigation and rerun.
+- Physical-device QA, independent fresh-context review and production live/version/log verification remain separate post-merge follow-ups; merge does not prove they passed.
