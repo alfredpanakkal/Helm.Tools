@@ -51,6 +51,12 @@ Then run the browser tests with both URLs set:
 
 Playwright and Wrangler are pinned development-only dependencies. Playwright runs browser checks; Wrangler creates Cloudflare Worker Previews from the repository's `wrangler.jsonc`. Neither is required by the application at runtime. No production build, lint or TypeScript check is configured for this static app.
 
+## Offline use
+
+Helm Tools caches its static app shell with a service worker. Open the site once while online and allow the page to finish loading; after the service worker has installed and cached the app shell, the seven calculators can be reopened and used offline. Calculator computations run locally in the browser. Theme, pinned-tool and time-format preferences remain in browser storage. The first-ever visit still requires a network connection, and clearing site data or using a different browser/device requires another online visit to populate its cache.
+
+The service worker updates its app-shell cache when a new version is installed. Keep the site open briefly after an update so the browser can activate the new worker.
+
 ## Hosting
 
 Production is served by the Cloudflare Worker helm-tools on tools.helmology.com using static assets. This repository is not deployed as a Cloudflare Pages project; do not follow Pages project-import instructions for production.
