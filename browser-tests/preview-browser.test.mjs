@@ -10,9 +10,9 @@ const CALCULATORS = [
   { card: 'Waypoint ETA', title: 'Waypoint ETA' },
   { card: 'Speed', title: 'Speed' },
   { card: 'Interpolation', title: 'Interpolation' },
+  { card: 'CPA / TCPA', title: 'CPA / TCPA' },
   { card: 'Anchorage', title: 'Anchorage' },
-  { card: 'Wind', title: 'Wind' },
-  { card: 'CPA / TCPA', title: 'CPA / TCPA' }
+  { card: 'Wind', title: 'Wind' }
 ];
 
 test('all calculator screens fit the supported viewports and themes', async () => {
@@ -143,7 +143,7 @@ test('CPA accepts midnight rollover and rejects a same-day backwards observation
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
-    await page.locator('.calc-card').nth(6).click();
+    await page.locator('#toolCatalogue .tool-entry[data-tool-id="cpa"] .calc-card').click();
     await page.locator('#cpaScreen button.btn-add').click();
 
     await page.locator('#ownCourse').fill('345');
@@ -236,7 +236,7 @@ test('CPA uses second-observation TCPA, keeps valid targets visible, and avoids 
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
-    await page.locator('.calc-card').nth(6).click();
+    await page.locator('#toolCatalogue .tool-entry[data-tool-id="cpa"] .calc-card').click();
     await page.locator('#cpaScreen button.btn-add').click();
 
     await page.locator('#ownCourse').fill('345');
@@ -299,7 +299,7 @@ test('CPA keeps close at/past-CPA and zero-relative-motion contacts visible', as
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
-    await page.locator('.calc-card').nth(6).click();
+    await page.locator('#toolCatalogue .tool-entry[data-tool-id="cpa"] .calc-card').click();
     await page.locator('#cpaScreen button.btn-add').click();
 
     await page.locator('#ownCourse').fill('345');

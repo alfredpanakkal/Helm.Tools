@@ -376,3 +376,26 @@ Latest evidence on current PR head:
 - Merge-triggered static repository checks passed, including 129 Node tests and documentation/whitespace checks.
 - The merge-triggered browser job was skipped. The earlier PR browser job failed at R-027; deployed-preview browser verification was skipped as a consequence.
 - No production deployment or live-site verification is claimed. No production configuration was changed.
+
+
+## 2026-12-28 — Mobile Bento dashboard review
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-028 | Minor (test-only) | `tests/pinned-tools.test.mjs:13` | The existing catalogue-order assertion encoded the previous Watch and Anchor order (Anchorage, Wind, CPA/TCPA) and failed after the plan-approved CPA-first order. | Updated the expected order to CPA/TCPA, Anchorage, Wind. Stable tool IDs and pinning behaviour are unchanged. | **Fixed — 135 Node tests passed in PR run #52170934989.** |
+| R-029 | Minor (test-only) | `browser-tests/preview-browser.test.mjs:12,146,239,302` | Browser tests selected CPA/TCPA by its former positional card index, so after the approved reorder they clicked another calculator and timed out on CPA controls. | Updated the expected catalogue order and selected CPA by stable `data-tool-id="cpa"` rather than positional index. | **Fixed — 23 local and 23 deployed-preview browser tests passed in PR run #52170934989.** |
+| R-030 | Minor (whitespace) | `index.html:1649` | The appended homepage styles retained one trailing-whitespace line, causing `git diff --check` to fail. | Removed the trailing whitespace without changing behaviour. | **Fixed — static CI and whitespace check passed in PR run #52170934989.** |
+
+### Author-context review summary
+
+- Reviewed the complete PR diff and relevant whole-repository guidance, UI conventions, security tests, package manifest, workflow, and source/test structure.
+- The runtime change is limited to the static homepage markup and CSS in `index.html`. No calculator engine, formula, unit, route, input/output behaviour, persistence key, backend, database, network service, runtime dependency, secret, or production configuration was changed.
+- Existing pin/unpin persistence and menu actions remain intact. The new browser assertion confirms the menu hit target is at least 44 × 44 px at all tested widths.
+- The layout uses existing theme variables for surfaces/text and adds only the minimal theme-aware category icon tokens. No new theme mechanism or external asset was added.
+- No new Critical or Major application-code finding was identified in the author-context review. R-028 to R-030 are fixed test/whitespace findings.
+
+### Independent and operational release gates
+
+- Independent fresh-context review requested from Copilot on PR #41 (comment 8130370798); response pending. Existing R-003/R-018 remain open until an independent review is received and any findings are resolved.
+- Existing R-019 production live/version/log verification and R-020 physical Android/iOS verification remain open. The PR preview is verified, but production and physical devices were not tested.
+- Keep PR #41 draft/open. Do not merge while these required review/release gates remain open.
