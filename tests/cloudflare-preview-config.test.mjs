@@ -18,7 +18,7 @@ test('Cloudflare Preview config uses the existing static app and an explicit pre
 test('Worker asset upload is restricted to the public app files', () => {
   assert.deepEqual(assetsIgnore, [
     '*', '!index.html', '!favicon.svg', '!share.svg', '!_headers', '!service-worker.js',
-    '!manifest.webmanifest', '!icons/icon-192.png', '!icons/icon-512.png',
+    '!manifest.webmanifest', '!icons/', '!icons/icon-192.png', '!icons/icon-512.png',
     '!icons/icon-maskable-512.png', '!icons/apple-touch-icon.png'
   ]);
 });

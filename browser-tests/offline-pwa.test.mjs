@@ -7,6 +7,16 @@ import { chromium } from 'playwright';
 const PREVIEW_URL = process.env.PREVIEW_URL;
 const CALCULATOR_IDS = ['eta', 'waypoint', 'speed', 'interpolation', 'anchorage', 'wind', 'cpa'];
 
+async function waitForServiceWorker(page) {
+  await page.evaluate(async () => {
+    if (!('serviceWorker' in navigator)) throw new Error('Service workers are unavailable in this browser context.');
+    await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Service worker did not become ready within 10 seconds.')), 10000))
+    ]);
+  });
+}
+
 test('the app shell reloads offline and all seven calculators remain navigable', async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local or Cloudflare preview');
   const browser = await chromium.launch({ headless: true });
@@ -23,9 +33,7 @@ test('the app shell reloads offline and all seven calculators remain navigable',
       assert.match(await page.title(), /Helm Tools/i);
       assert.ok(['/', '/index.html'].includes(new URL(page.url()).pathname), 'Cloudflare serves the app at the root or index document path');
     }
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
-    });
+    await waitForServiceWorker(page);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 
@@ -111,7 +119,7 @@ test('a successful reconnect refreshes the cached HTML for the next offline visi
 
   try {
     await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'networkidle' });
-    await page.evaluate(async () => navigator.serviceWorker.ready);
+    await waitForServiceWorker(page);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 
@@ -146,7 +154,7 @@ test('PWA manifest and all install icons remain available offline', async () => 
 
   try {
     await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
-    await page.evaluate(async () => navigator.serviceWorker.ready);
+    await waitForServiceWorker(page);
     await page.reload({ waitUntil: 'networkidle' });
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
 
