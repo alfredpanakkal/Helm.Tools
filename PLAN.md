@@ -209,3 +209,19 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - The merge-triggered static repository checks passed, including 129 Node tests, documentation validation and patch-whitespace checks.
 - The earlier PR browser job exposed a test-harness issue: Chromium reports the range input's 44px host hit-area as the pseudo-element computed height. The intended 9px track is defined in the stylesheet rule. A follow-up corrects the test to inspect the authored WebKit track/thumb rules instead of the host computed style.
 - Follow-up PR #38 carries only this browser-test correction and the corresponding verification record. No application styling or calculator logic is changed by the follow-up.
+
+
+---
+
+## 2026-12-29 — PWA and mobile installation workstream
+
+**Authoritative implementation plan:** [PWA_ANDROID_IMPLEMENTATION_PLAN.md](PWA_ANDROID_IMPLEMENTATION_PLAN.md).
+
+- The owner selected a PWA-first approach: retain the static single-page application and local JavaScript calculations; do not create a Flutter/native rewrite for this work.
+- All work is to remain in the existing draft PR #42, branch feat/offline-app-shell, targeting main. No additional implementation PRs, merge or production changes.
+- Phase 1 hardens offline navigation: canonical / route, 3-second timeout, safe successful-response cache refresh, cache lifecycle and regression tests.
+- Phase 2 adds the Web App Manifest, Android icons, iOS home-screen metadata, service-worker caching and installability tests.
+- Phase 3 verifies the exact Cloudflare PR preview and requires owner-side physical-device QA on Android; iOS QA is included when a device is available.
+- Phase 4 Trusted Web Activity / Google Play packaging is optional and gated on explicit owner approval for cost, package ID and signing. It is not required for PWA completion.
+- Phase 5 records review, verification evidence and handoff. PR #42 remains draft/open until the owner authorizes merge.
+- Current status: planning committed; implementation phases not started. No runtime code, production configuration or deployment changed by this planning update.
