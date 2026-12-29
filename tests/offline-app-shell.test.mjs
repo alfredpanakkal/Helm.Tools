@@ -160,17 +160,20 @@ test('offline navigation falls back to the cached canonical root', async () => {
   assert.equal(await response.text(), 'cached /');
 });
 
-test('navigation uses a three-second bounded network attempt', async () => {
+test('navigation hard limit aborts a stalled request after the cached response deadline', async () => {
   const worker = createWorker(
     (_request, options) => new Promise((_resolve, reject) => {
       options.signal.addEventListener('abort', () => reject(new Error('aborted')));
     }),
-    { immediateTimeout: true }
+    { delayedTimeout: true }
   );
   await worker.lifecycle('install');
-  const response = await worker.navigation('/');
+  const navigation = worker.navigationWithLifetime('/');
+  const response = await navigation.responsePromise;
   assert.equal(await response.text(), 'cached /');
+  await navigation.lifetimePromise;
   assert.ok(worker.timers.includes(3000));
+  assert.ok(worker.timers.includes(30000));
 });
 
 test('navigation timeout also bounds a response body that stalls after headers', async () => {
