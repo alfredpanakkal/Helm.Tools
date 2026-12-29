@@ -1186,8 +1186,8 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 ## 2026-12-29 — Owner-supplied Service Worker faults F5–F7 fixed
 
-**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/42  
-**Branch:** feat/offline-app-shell  
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/42
+**Branch:** feat/offline-app-shell
 **Verified head:** 5565a97cf50fce84f9dec3126ad33297f069af52
 
 - **F5:** navigation now returns cached / after the 3-second response deadline without aborting the active fetch. The fetch/body download remains alive through a synchronously registered event.waitUntil() and has a 30-second hard abort limit. Only a complete direct HTTP 200 HTML response for / refreshes the shell.
