@@ -1,0 +1,160 @@
+# Helm.Tools PWA and Android Delivery Plan
+
+> **For agentic workers:** Execute this plan phase by phase in the existing PR #42 branch. Keep all implementation and documentation changes in this one PR. Do not merge or change production.
+
+**Goal:** Make the existing Helm.Tools site reliably usable offline and installable on supported mobile devices, with optional Play Store packaging only after the PWA is proven.
+
+**Architecture:** Retain the current static, single-page HTML/vanilla-JavaScript application. Use a service worker for the app shell and offline navigation, a Web App Manifest and local icons for installation, and the existing Cloudflare Worker preview for deployment-specific verification. Do not create a parallel Flutter/native implementation.
+
+**Tech Stack:** HTML, CSS, vanilla JavaScript, Service Worker API, Web App Manifest, Node built-in test runner, existing Playwright browser tests, Cloudflare Workers preview.
+
+**Spec:** Owner-supplied “Helm.Tools Android app plan.md” (29 Dec 2026), refined here to include release gates and repository constraints.
+
+## Global Constraints
+
+- Preserve the existing seven calculators, formulas, units, rounding, zero-value handling, stable tool IDs and local browser preferences.
+- Keep calculations local-first; no account, backend, database, remote calculation service or runtime dependency.
+- Keep the current single-file app architecture; do not introduce React, Flutter, a bundler or native rewrite for this work.
+- Preserve Light, Bridge Dark and system-following themes, mobile usability, keyboard access, focus visibility and touch targets.
+- Do not change production Worker settings, routes, domains, secrets, DNS or deployment state.
+- Use only the PR's isolated Cloudflare preview for online deployment checks.
+- Do not commit signing keys, private credentials or generated secrets.
+- Do not spend money, create a Play Console account, publish an app or select an irreversible Android package identifier without the owner's explicit approval.
+- Keep all work in PR #42 (feat/offline-app-shell → main); do not create additional implementation PRs or merge the PR.
+
+## Current Baseline
+
+- PR #42 is open, draft and unmerged.
+- The branch currently precaches /, /index.html, /favicon.svg and /share.svg.
+- Its navigation handler waits for fetch(request) and only falls back after a network rejection; it has no timeout and falls back to /index.html.
+- Current offline tests are source-pattern tests; deployed-preview and physical-device behaviour still need verification.
+- Node regression tests and Playwright browser tests are the applicable automated suites; no production build, lint or TypeScript script is configured.
+- The existing PR preview was reported deployed at https://351a6c83-helm-tools.alfredpanakkal.workers.dev for the previously inspected PR head. Reconfirm the preview against the latest commit before relying on it.
+
+## Files and Responsibilities
+
+- Modify service-worker.js: app-shell precache, navigation timeout/fallback, successful-response cache refresh and cache-version lifecycle.
+- Modify tests/offline-app-shell.test.mjs: regression coverage for service-worker behaviour and cache rules.
+- Add browser-tests/offline-pwa.test.mjs or extend the closest existing browser test: registration, manifest, install metadata and offline navigation.
+- Modify index.html: manifest link, theme metadata, service-worker registration and iOS home-screen metadata where supported.
+- Add manifest.webmanifest and icons/: 192px, 512px, maskable 512px and 180px Apple touch icons.
+- Modify .assetsignore: explicitly allow every new public asset.
+- Modify README.md: installation, offline, update and cache-reset instructions.
+- Modify PLAN.md, PROGRESS.md and REVIEW_FINDINGS.md: keep the roadmap, phase evidence and review record aligned.
+
+## Review Focus
+
+- Cloudflare redirects or canonicalizes /index.html; only / must be required for app-shell recovery.
+- Slow but nonzero connectivity must trigger the cached page without leaving a hanging navigation.
+- Failed, interrupted, redirected or non-200 responses must not overwrite a known-good cached app shell.
+- A later successful online visit must refresh the cached HTML so users do not remain on obsolete calculator logic.
+- A new worker version must not delete the currently usable cache before the replacement shell is safely available.
+- The manifest and every declared icon must be served by the Worker asset allowlist and remain available offline.
+
+---
+
+## Phase 0 — Baseline and branch safety
+
+**Status:** Initial repository and PR inspection completed; recheck immediately before implementation.
+
+- [ ] Confirm PR #42 remains open, draft, based on main, and points to feat/offline-app-shell.
+- [ ] Read AGENTS.md, CLAUDE.md, README.md, PLAN.md, PROGRESS.md, REVIEW_FINDINGS.md, the service worker and relevant tests.
+- [ ] Record the current PR head SHA and latest CI/Cloudflare preview result.
+- [ ] Confirm the seven calculators, themes and persisted preference keys are unchanged from the PR base.
+- [ ] Record exact baseline Node and browser test results; do not infer browser coverage from a skipped job.
+
+**Exit gate:** Correct branch and PR confirmed; baseline and available CI evidence recorded; no production resource touched.
+
+## Phase 1 — Reliable offline app shell
+
+**Scope:** Fix PR #42's offline behaviour without changing calculator code or UI.
+
+- [ ] Remove /index.html from the precache list. Use / as the canonical cached navigation URL and offline fallback.
+- [ ] Implement a bounded navigation network attempt with a 3-second timeout. If it times out or fails, return the last known-good cached / response.
+- [ ] On successful online navigation, refresh the cached / response only when the response is HTTP 200 and usable as the app shell. Never replace the known-good cache with an error or partial response.
+- [ ] Keep interception restricted to same-origin GET requests. Do not intercept cross-origin or non-GET traffic.
+- [ ] Ensure a new cache is populated successfully before deleting older caches during activation. Keep cache versioning explicit and document when it must be incremented for a release.
+- [ ] Add Node tests for canonical root-only fallback, timeout fallback, successful cache refresh, preservation after failed/non-200 responses, same-origin GET restrictions and old-cache cleanup ordering.
+- [ ] Add browser coverage for first online visit, controlled offline reload, slow-network timeout and reconnect/update behaviour where the harness permits.
+- [ ] Update README offline instructions, including first-visit and cleared-site-data limitations.
+
+**Verification:**
+- [ ] Run node --test tests/*.test.mjs.
+- [ ] Run node --test browser-tests/*.test.mjs with the pinned Playwright setup.
+- [ ] Run git diff --check.
+- [ ] Verify on the actual Cloudflare PR preview that / returns the app shell and /index.html redirect behaviour does not break caching.
+- [ ] Visit the preview online once, switch the browser context offline, reload and confirm all seven calculators open.
+- [ ] Reconnect and confirm a changed preview HTML response refreshes the cached shell; then repeat offline.
+
+**Exit gate:** A previously visited preview opens offline; slow network falls back within the timeout; failed responses preserve the last good shell; a successful later visit updates it.
+
+## Phase 2 — Installable PWA assets and metadata
+
+**Scope:** Make the same site installable; no new application runtime or build pipeline.
+
+- [ ] Add manifest.webmanifest with name, short_name “Helm Tools”, stable id “/”, start_url “/”, scope “/”, display “standalone”, and theme/background colors #161c1a.
+- [ ] Generate local PNG icons from the existing Helm mark: 192×192, 512×512, 512×512 maskable with a solid background and safe-area padding, and 180×180 Apple touch icon.
+- [ ] Add the manifest link and theme-color metadata to index.html; add Apple touch icon and supported standalone metadata for iOS home-screen use.
+- [ ] Declare regular and maskable icon purposes accurately. Do not claim maskable support without safe-area padding.
+- [ ] Add the manifest and every icon to the service-worker app-shell assets and to .assetsignore.
+- [ ] Add regression tests for manifest fields, icon paths/dimensions, HTML metadata, cache inclusion and asset allowlisting.
+- [ ] Update README with Android Chrome installation and iOS Safari Add to Home Screen instructions.
+
+**Verification:**
+- [ ] Run the Node and browser suites and git diff --check.
+- [ ] On the Cloudflare preview, confirm the manifest is served with the expected content type and every icon URL returns HTTP 200.
+- [ ] Confirm the service worker controls the page and all install assets are cached.
+- [ ] Confirm Chrome on Android offers installation and displays the correct app name/icon.
+- [ ] Confirm iOS Safari can add the site to the Home Screen and opens the platform-supported standalone experience.
+
+**Exit gate:** Android installation metadata and install flow work; iOS home-screen assets and metadata work; app shell and install assets remain available offline after the first online visit.
+
+## Phase 3 — Release candidate and real-device QA
+
+**Scope:** Validate the exact PR head before the owner merges it.
+
+- [ ] Ensure all PR CI jobs pass on the exact latest head, including Node, local Playwright and Cloudflare preview browser checks.
+- [ ] Add or run preview checks for manifest validity, icon responses, service-worker control, offline navigation and cache refresh. Local Python HTTP serving alone is insufficient to verify Cloudflare redirect behaviour.
+- [ ] Confirm no calculator formulas, stable IDs, theme preferences, pinned tools or time-format preferences changed.
+- [ ] Install the preview on the owner's Android phone after one online visit.
+- [ ] Restart the phone in airplane mode and open the installed app.
+- [ ] Exercise all seven calculators and compare outputs with known baseline answers.
+- [ ] Test weak/slow connectivity, keyboard opening and dismissal, Android Back, screen rotation, Light and Bridge Dark themes, and close/reopen persistence for pinned tools and theme.
+- [ ] If an iPhone/iPad is available, install from Safari and check launch, offline reopen, layout and theme.
+- [ ] Record device model/OS/browser, exact preview commit, results, failures and screenshots in PROGRESS.md. Do not mark physical-device checks complete unless performed.
+- [ ] Fix any issue found within this same PR, rerun affected tests and repeat the relevant device check.
+
+**Exit gate:** Exact PR head passes CI and preview checks; owner device checks pass or are explicitly recorded as outstanding. PR remains draft/open until owner review and merge instruction.
+
+## Phase 4 — Optional Google Play Store wrapper (only if approved)
+
+**Decision gate:** Do not start unless the owner explicitly chooses Play Store distribution and approves account cost, package identifier and signing setup.
+
+- [ ] Confirm the PWA is stable and meets the Phase 3 exit gate before packaging.
+- [ ] Choose a permanent Android application ID (example only: com.helmology.tools). Confirm it before generating the wrapper; changing it later requires a different app identity.
+- [ ] Use Trusted Web Activity packaging through PWABuilder or Bubblewrap; keep the website as the single source of truth for calculator logic.
+- [ ] Select Android target/API requirements against current Play Console policy at implementation time; do not rely on a stale API-level assumption.
+- [ ] Generate and privately back up signing material. Never commit keystores, passwords or service-account credentials.
+- [ ] Configure /.well-known/assetlinks.json using the Google Play App Signing certificate fingerprint. Allow the file/folder through .assetsignore.
+- [ ] Prepare privacy policy, Data Safety declarations, screenshots, app description and the operational note that navigation calculations must be verified against approved publications and vessel procedures.
+- [ ] Complete required closed testing and account-specific Play Console gates before requesting public release.
+- [ ] Verify the installed Play build opens the approved site full-screen and works offline after its first online launch.
+
+**Exit gate:** Owner-approved Play listing and closed-test requirements are complete; TWA association is verified; installed app launches full-screen and retains PWA offline behaviour. Publication requires a separate explicit owner instruction.
+
+## Phase 5 — Final review and handoff
+
+- [ ] Review the complete PR diff and whole-codebase impact against AGENTS.md.
+- [ ] Confirm no calculator logic, unrelated UI, production configuration or secrets changed.
+- [ ] Update PLAN.md, PROGRESS.md, README.md and REVIEW_FINDINGS.md with final phase status and evidence.
+- [ ] Record automated checks, preview URL/commit, device checks, known limitations and review gaps.
+- [ ] Leave PR #42 open and draft until the owner has reviewed the preview and explicitly authorizes merge.
+- [ ] After a later owner-authorized merge, verify production separately; do not deploy or alter production as part of this plan.
+
+## Owner-side checks
+
+The agent can update code, tests, documentation, the PR and isolated previews. The owner must perform or explicitly arrange physical Android/iOS device checks, approve Play Console spending and irreversible package/signing decisions, and authorize merge or production release.
+
+## Completion definition
+
+The PWA work is complete when Phases 0–3 pass and the exact PR head is ready for owner review. Phase 4 is optional and is not required to deliver an installable offline Helm Tools app. No phase is complete solely because its code was committed; its exit gate and evidence must be recorded.
