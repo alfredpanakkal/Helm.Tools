@@ -225,3 +225,5 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - Phase 4 Trusted Web Activity / Google Play packaging is optional and gated on explicit owner approval for cost, package ID and signing. It is not required for PWA completion.
 - Phase 5 records review, verification evidence and handoff. PR #42 remains draft/open until the owner authorizes merge.
 - Current status: planning committed; implementation phases not started. No runtime code, production configuration or deployment changed by this planning update.
+
+- Baseline CI finding (2026-12-29): PR #42's Node suite currently fails at tests/cloudflare-preview-config.test.mjs because its exact .assetsignore expectation omits the existing !service-worker.js entry. Phase 0 must update that assertion narrowly before treating the baseline as green; the browser job was skipped in this failed run.
