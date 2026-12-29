@@ -53,9 +53,9 @@ Playwright and Wrangler are pinned development-only dependencies. Playwright run
 
 ## Offline use
 
-Helm Tools caches its static app shell with a service worker. Open the site once while online and allow the page to finish loading; after the service worker has installed and cached the app shell, the seven calculators can be reopened and used offline. Calculator computations run locally in the browser. Theme, pinned-tool and time-format preferences remain in browser storage. The first-ever visit still requires a network connection, and clearing site data or using a different browser/device requires another online visit to populate its cache.
+Helm Tools caches its canonical app shell at `/` with a service worker. Open the site once while online and allow the page to finish loading; after the worker has installed and controlled a page load, the seven calculators can be reopened and used offline. Calculator computations run locally in the browser. Theme, pinned-tool and time-format preferences remain in browser storage. The first-ever visit still requires a network connection, and clearing site data or using a different browser/device requires another online visit to populate its cache.
 
-The service worker updates its app-shell cache when a new version is installed. Keep the site open briefly after an update so the browser can activate the new worker.
+For navigation, the worker tries the network for up to three seconds, then serves the last known-good cached app shell if the request fails or returns an unsuccessful response. A successful, direct HTTP 200 visit to the canonical root refreshes the cached page. Redirects and error responses do not replace the known-good cache. When releasing a new app-shell asset or changing the cache contents, increment the cache version in `service-worker.js`; the new shell is populated during installation before older versions are removed during activation.
 
 ## Hosting
 
