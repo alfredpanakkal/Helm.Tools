@@ -1050,3 +1050,47 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Cache refresh requires HTTP 200 plus `text/html`, a direct root request and a non-redirected response.
 - The 3-second timeout aborts the network request and falls back to the last known-good root.
 - Cache version is now v2; future app-shell changes must increment it. New shell precache must complete before old cache deletion.
+
+
+## 2026-12-29 — Phase 2 implementation complete; physical install QA outstanding
+
+**Phase status: Partial.** PWA implementation and automated verification are complete. Android Chrome and iOS Safari install-flow confirmation remains part of Phase 3 because no Android/iOS device or Android emulator is attached to this execution environment.
+
+- Exact implementation/verification head: `3320f17f771316df51f4df57810f52f2a70b8145`.
+- Full PR workflow [#52495891350](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52495891350) passed on that exact head:
+  - Node regression tests: **153 passed, 0 failed**.
+  - Local Playwright browser tests: **26 passed, 0 failed**.
+  - Cloudflare PR preview Playwright tests: **26 passed, 0 failed**.
+  - Static app entry-point, documentation and `git diff --check`: passed.
+- Exact deployed preview: https://b92411ac-helm-tools.alfredpanakkal.workers.dev (Cloudflare reported deployed commit `3320f17`).
+- Added `manifest.webmanifest` with stable app identity, standalone display and Helm theme/background colors.
+- Added local PNG icons: 192×192, 512×512, maskable 512×512 and 180×180 Apple touch icon. Inspected the maskable icon: solid background, centered mark and safe-area margin.
+- Added manifest/theme/iOS home-screen metadata to `index.html`.
+- Added manifest and all icons to the service-worker app shell and the explicit Cloudflare asset allowlist.
+- Added `tests/pwa-installability.test.mjs` for manifest, metadata, icon dimensions, cache entries and allowlisting.
+- Extended `browser-tests/offline-pwa.test.mjs` to verify manifest MIME type, all icon HTTP 200/image/png responses, service-worker control and offline availability.
+- Updated README with Android Chrome and iOS Safari installation steps.
+- No runtime dependencies, calculator logic, formulas, preference keys, production Worker settings, routes, domains, secrets or DNS were changed.
+- Android emulator QA skill was consulted, but `adb` is not installed and no emulator/device is attached. Therefore Android install prompt and iOS Add to Home Screen behaviour are not claimed as tested.
+
+### Phase status after Phase 2
+
+| Phase | Status | Evidence / remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | CI baseline recorded; stale allowlist assertion fixed. |
+| 1. Reliable offline app shell | **Done** | 147 Node tests, 25 local and 25 preview browser tests passed in run #52489715163. |
+| 2. Installable PWA assets and metadata | **Partial** | Manifest, icons, metadata, caching and automated install/offline tests pass in run #52495891350; physical Android/iOS install-flow checks remain. |
+| 3. Release candidate and real-device QA | **Partial / in progress** | Exact preview and browser checks pass; physical-device QA is not available to this execution environment. |
+| 4. Optional Google Play TWA | **Deferred — approval-gated** | No Play Store approval requested; no package ID, signing key or spend initiated. |
+| 5. Final review and handoff | **Not started** | Whole-codebase review and review-finding reconciliation remain. |
+
+### Phase 3 — agent-side verification
+
+- [x] Exact current PR head passed Node/static checks.
+- [x] Exact Cloudflare preview was resolved and deployed at the matching commit.
+- [x] Preview browser suite passed all 26 tests, including offline app-shell, seven calculator navigation, cache refresh and PWA manifest/icon availability.
+- [ ] Physical Android test: install from preview, restart in airplane mode, run all seven calculators, test keyboard/Back/rotation/themes and pinned-tool persistence.
+- [ ] Physical iOS Safari test if an iPhone/iPad is available.
+- [ ] Record physical-device model, OS/browser and evidence after owner-side testing.
+
+**Tooling limitation:** `adb` is absent in the current execution environment; no physical mobile device is connected. The Android emulator QA plugin therefore cannot execute its device-driven workflow here. No physical-device result is inferred from desktop Chromium tests.
