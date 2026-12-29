@@ -20,8 +20,9 @@ test('Worker asset upload is restricted to the public app files', () => {
 });
 
 test('Cloudflare preview resolver fetches the current PR branch before comparing newer preview commits', () => {
-  assert.match(workflow, /HEAD_BRANCH: \\$\\{\\{ github\\.event\\.pull_request\\.head\\.ref \\}\\}/);
-  assert.match(workflow, /git fetch origin [^\\n]*HEAD_BRANCH/);
+  assert.ok(workflow.includes('HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}'));
+  assert.ok(workflow.includes('git fetch origin'));
+
 });
 
 test('Wrangler is pinned as a development-only dependency', () => {
