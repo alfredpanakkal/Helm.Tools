@@ -951,8 +951,8 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 ## 2026-12-29 — Owner-approved calculator faults F1–F4
 
-**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/43 — draft, open, unmerged  
-**Branch:** fix/calculator-regressions-f1-f4 → main  
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/43 — draft, open, unmerged
+**Branch:** fix/calculator-regressions-f1-f4 → main
 **Base:** 9f627b4adc11ee4efe082b1593a2622aae7261f1
 
 - Test-first commit c61bb01c25c60d844005ce0efd4fa5b491256fa6 added focused tests and reproduced six failures in workflow #52522020736.
