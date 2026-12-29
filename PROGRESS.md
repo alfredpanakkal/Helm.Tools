@@ -970,11 +970,11 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 ## 2026-12-29 — PWA / Android plan execution
 
-**Active plan:** [PWA_ANDROID_IMPLEMENTATION_PLAN.md](PWA_ANDROID_IMPLEMENTATION_PLAN.md)  
-**PR:** [#42](https://github.com/alfredpanakkal/Helm.Tools/pull/42) — draft, open, unmerged  
-**Branch:** feat/offline-app-shell  
-**Base:** main at 9f627b4adc11ee4efe082b1593a2622aae7261f1  
-**Current recorded head at this update:** 60b085338f62d5dd02538669705b052eac07b3de  
+**Active plan:** [PWA_ANDROID_IMPLEMENTATION_PLAN.md](PWA_ANDROID_IMPLEMENTATION_PLAN.md)
+**PR:** [#42](https://github.com/alfredpanakkal/Helm.Tools/pull/42) — draft, open, unmerged
+**Branch:** feat/offline-app-shell
+**Base:** main at 9f627b4adc11ee4efe082b1593a2622aae7261f1
+**Current recorded head at this update:** 60b085338f62d5dd02538669705b052eac07b3de
 **Branch relationship:** 17 commits ahead of main, 0 behind. Other open PRs #40 and #36 were inspected and left untouched.
 
 ### Phase status
