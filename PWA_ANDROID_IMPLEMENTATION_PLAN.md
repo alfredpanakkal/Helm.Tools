@@ -1,6 +1,6 @@
 # Helm.Tools PWA and Android Delivery Plan
 
-> **For agentic workers:** Execute this plan phase by phase in the existing PR #42 branch. Keep all implementation and documentation changes in this one PR. Do not merge or change production.
+> **For agentic workers:** Execute this plan phase by phase in the existing PR #42 branch. Keep all PWA implementation and documentation changes in PR #42. Calculator findings F1–F4 are separately approved in PR #43. Do not merge or change production.
 
 **Goal:** Make the existing Helm.Tools site reliably usable offline and installable on supported mobile devices, with optional Play Store packaging only after the PWA is proven.
 
@@ -20,7 +20,7 @@
 - Use only the PR's isolated Cloudflare preview for online deployment checks.
 - Do not commit signing keys, private credentials or generated secrets.
 - Do not spend money, create a Play Console account, publish an app or select an irreversible Android package identifier without the owner's explicit approval.
-- Keep all work in PR #42 (feat/offline-app-shell → main); do not create additional implementation PRs or merge the PR.
+- Keep PWA work in PR #42 (feat/offline-app-shell → main). The owner-approved F1–F4 calculator fixes are isolated in PR #43 from main; do not synchronize PR #42 with them until PR #43 is merged by the owner. Do not merge either PR.
 
 ## Initial Baseline (before Phase 0)
 
@@ -68,16 +68,16 @@
 
 ## Phase 1 — Reliable offline app shell
 
-**Status: Done — implementation and automated browser verification passed on the exact PR preview.**
+**Status: Done — implementation and automated browser verification passed on the exact PR preview.** The 3-second deadline now serves cache without aborting an active download; background refresh is retained for up to 30 seconds.
 
 **Scope:** Fix PR #42's offline behaviour without changing calculator code or UI.
 
 - [x] Remove /index.html from the precache list. Use / as the canonical cached navigation URL and offline fallback.
-- [x] Implement a bounded navigation network attempt with a 3-second timeout. If it times out or fails, return the last known-good cached / response.
-- [x] On successful online navigation, refresh the cached / response only when the response is HTTP 200 and usable as the app shell. Never replace the known-good cache with an error or partial response.
+- [x] Return the last known-good cached / after a 3-second response deadline while allowing the background fetch/body download to continue under event.waitUntil; enforce a 30-second hard limit that aborts a stalled request.
+- [x] Refresh the cached / only after the complete response body is available and the response is a direct, non-redirected HTTP 200 HTML response for /. Never replace the known-good cache with an error or partial response.
 - [x] Keep interception restricted to same-origin GET requests. Do not intercept cross-origin or non-GET traffic.
 - [x] Ensure a new cache is populated successfully before deleting older caches during activation. Keep cache versioning explicit and document when it must be incremented for a release.
-- [x] Add Node tests for canonical root-only fallback, timeout fallback, successful cache refresh, preservation after failed/non-200 responses, same-origin GET restrictions and old-cache cleanup ordering.
+- [x] Add Node tests for canonical root fallback, a slow response that serves cache first then refreshes in the background, stalled-body hard-timeout protection, complete-response cache refresh, failed/non-200 preservation, same-origin GET restrictions and old-cache cleanup ordering.
 - [x] Add browser coverage for first online visit, controlled offline reload, slow-network timeout and reconnect/update behaviour where the harness permits.
 - [x] Update README offline instructions, including first-visit and cleared-site-data limitations.
 
@@ -89,7 +89,7 @@
 - [x] Visit the preview online once, switch the browser context offline, reload and confirm all seven calculators open.
 - [x] Reconnect and confirm a changed preview HTML response refreshes the cached shell; then repeat offline.
 
-**Exit gate:** A previously visited preview opens offline; slow network falls back within the timeout; failed responses preserve the last good shell; a successful later visit updates it.
+**Exit gate:** A previously visited preview opens offline; the cached shell appears at the 3-second response deadline while a complete network response can still refresh the cache within 30 seconds; stalled/invalid responses never replace the last good shell; non-app navigation paths are not rewritten to the app.
 
 ## Phase 2 — Installable PWA assets and metadata
 
@@ -131,7 +131,7 @@
 - [x] Record device QA as outstanding in PROGRESS.md because no physical device or Android emulator is connected; do not infer device results from desktop Chromium.
 - [ ] Fix any issue found within this same PR, rerun affected tests and repeat the relevant device check.
 
-**Agent-side verification:** Current PR head `aec06ea1ad21b3d41d618fd6c5616adfb0aa25d4` passed workflow run #52512565080: 153 Node tests, 26 local Playwright tests and 26 Cloudflare preview Playwright tests. Exact preview: https://66835d37-helm-tools.alfredpanakkal.workers.dev. Static entry-point, docs and whitespace checks passed.
+**Agent-side verification (latest F5–F7 head):** PR head `5565a97cf50fce84f9dec3126ad33297f069af52` passed workflow run #52522985857: 161 Node tests, 26 local Playwright tests and 26 Cloudflare preview Playwright tests. Exact preview: https://0c22b065-helm-tools.alfredpanakkal.workers.dev. Static entry-point, docs and whitespace checks passed.
 
 **Exit gate:** Exact PR head passes CI and preview checks; owner device checks are explicitly recorded as outstanding. PR remains draft/open until owner review and merge instruction.
 
@@ -159,10 +159,10 @@
 
 - [x] Review the complete PR diff and whole-codebase impact against AGENTS.md, including the service-worker lifecycle, Cloudflare configuration, PWA assets, test coverage, repository scripts and security boundaries.
 - [x] Confirm no calculator formulas, stable IDs, calculation code, local preference keys, unrelated UI, production configuration or secrets changed.
-- [x] Fix the author-review findings R-035 (cache-write failure), R-036 (stale HTTP cache for app-shell assets) and R-037 (timeout did not cover response-body download); add regression tests for each.
+- [x] Fix author-review findings R-035 (cache-write failure), R-036 (stale HTTP cache), R-037 (body timeout), and owner-supplied F5–F7 (background refresh, scoped navigation fallback, cache-version release check); add regression tests.
 - [x] Update PLAN.md, PROGRESS.md, README.md and REVIEW_FINDINGS.md with phase status and evidence.
 - [x] Record automated checks, preview URL/commit, device checks, known limitations and review gaps.
-- [ ] Obtain an independent fresh-context code/security review and resolve any Critical/Major findings. Copilot review request is pending; no subagent dispatch or dedicated /code-review or /security-review command is available in this execution environment.
+- [ ] Obtain the independent fresh-context code/security review and resolve any Critical/Major findings. The owner will conduct this review with Claude; the report is pending.
 - [ ] Complete physical Android Chrome install-prompt and iOS Safari Add to Home Screen checks; these remain owner-side and keep Phase 2 Partial.
 - [x] Leave PR #42 open and draft; do not merge without owner review and explicit authorization.
 - [ ] After a later owner-authorized merge, verify production separately; do not deploy or alter production as part of this plan.
@@ -174,3 +174,10 @@ The agent can update code, tests, documentation, the PR and isolated previews. T
 ## Completion definition
 
 The PWA work is complete when Phases 0–3 pass and the exact PR head is ready for owner review. Phase 4 is optional and is not required to deliver an installable offline Helm Tools app. No phase is complete solely because its code was committed; its exit gate and evidence must be recorded.
+
+
+## 2026-12-29 — Separate calculator-fault PR sequencing
+
+- Owner-approved calculator findings F1–F4 are implemented separately in draft PR #43 from main. PR #42 remains limited to PWA work and F5–F7.
+- Do not update feat/offline-app-shell from main until the owner merges PR #43. After that merge, synchronize PR #42 from main and rerun the full Node, local browser, Cloudflare-preview browser, static-entry, docs and whitespace checks.
+- PR #42 remains draft/open. No merge, production deployment or production configuration change is authorized.

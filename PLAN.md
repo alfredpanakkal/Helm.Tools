@@ -218,8 +218,8 @@ Refine only the existing Interpolation Precision range control to feel like a re
 **Authoritative implementation plan:** [PWA_ANDROID_IMPLEMENTATION_PLAN.md](PWA_ANDROID_IMPLEMENTATION_PLAN.md).
 
 - The owner selected a PWA-first approach: retain the static single-page application and local JavaScript calculations; do not create a Flutter/native rewrite for this work.
-- All work is to remain in the existing draft PR #42, branch feat/offline-app-shell, targeting main. No additional implementation PRs, merge or production changes.
-- Phase 1 hardens offline navigation: canonical / route, 3-second timeout, safe successful-response cache refresh, cache lifecycle and regression tests.
+- PWA implementation remains in the existing draft PR #42, branch feat/offline-app-shell, targeting main. Owner-approved calculator corrections F1–F4 are isolated in PR #43 from main; do not fold them into PR #42 until PR #43 is merged and the owner asks for the branch update. No merge or production changes are authorized.
+- Phase 1 hardens offline navigation: canonical / route, 3-second cached-response deadline with background fetch retained through event.waitUntil, a 30-second hard limit, complete-body cache validation, scoped fallback, cache lifecycle and regression tests.
 - Phase 2 adds the Web App Manifest, Android icons, iOS home-screen metadata, service-worker caching and installability tests.
 - Phase 3 verifies the exact Cloudflare PR preview and requires owner-side physical-device QA on Android; iOS QA is included when a device is available.
 - Phase 4 Trusted Web Activity / Google Play packaging is optional and gated on explicit owner approval for cost, package ID and signing. It is not required for PWA completion.
@@ -227,3 +227,10 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - Current status (2026-12-29): Phase 0 and Phase 1 are Done; Phase 2 implementation and automated verification are complete, but physical Android/iOS install-flow checks remain open. Phase 3 agent-side CI and preview verification are Done; physical-device checks are explicitly outstanding. Phase 4 is deferred and approval-gated. Phase 5 author-context review and findings R-035–R-037 are complete/fixed; independent review remains pending. Latest implementation head 8ec1386 passed 156 Node tests, 26 local Playwright tests and 26 Cloudflare preview Playwright tests in run #52514641348. No production configuration or deployment has been changed.
 
 - Baseline CI finding (2026-12-29): PR #42's Node suite currently fails at tests/cloudflare-preview-config.test.mjs because its exact .assetsignore expectation omits the existing !service-worker.js entry. Phase 0 must update that assertion narrowly before treating the baseline as green; the browser job was skipped in this failed run.
+
+
+## 2026-12-29 — Approved calculator fault corrections
+
+- Owner-approved findings F1–F4 are isolated in PR #43 from main; they are not part of PWA PR #42.
+- No other formulas or rounding, calculator IDs, local-storage keys, themes or Cloudflare production settings may change.
+- After the owner merges PR #43, update PR #42 from main and rerun all applicable tests. Do not synchronize PR #42 before that merge, and do not merge or deploy without explicit owner authorization.

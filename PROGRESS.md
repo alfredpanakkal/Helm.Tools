@@ -1164,7 +1164,7 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Reviewed all changed modules and their interactions with the static single-page application, all seven calculator entry points, app-shell cache lifecycle, Cloudflare Worker asset rules/headers, manifest/icons, test suites, documentation and CI workflow.
 - No calculator formula, stable ID, calculation handler, local preference key, theme behaviour, backend, database, remote calculation service, runtime dependency, secret or production configuration was changed.
 - No Critical or Major application/security issue remains open from the author-context review.
-- An independent review was requested from Copilot on PR #42 (comment 8184212886), but no response has arrived. No subagent dispatch tool or dedicated `/code-review` / `/security-review` command is available. Existing R-003/R-018 remain open.
+- Independent review remains pending; the owner has chosen Claude to conduct the review and will provide the report. Existing R-003/R-018 remain open.
 - Physical Android/iOS install-flow checks remain outstanding; `adb` is unavailable and no device/emulator is attached. R-020 remains open.
 - Production live/version/log verification is post-merge and remains open under R-019. No production change or deployment occurred.
 
@@ -1173,10 +1173,29 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | Phase | Status | Evidence / remaining gate |
 |---|---|---|
 | 0. Baseline and branch safety | **Done** | Baseline recorded; stale asset allowlist assertion fixed. |
-| 1. Reliable offline app shell | **Done** | Offline root, 3-second full-body timeout, safe cache refresh and cache lifecycle verified. |
+| 1. Reliable offline app shell | **Done** | Cached response at 3 seconds; background fetch continues up to 30 seconds, complete-body validation, safe refresh, scoped fallback and cache v5 verified. |
 | 2. Installable PWA assets and metadata | **Partial** | Manifest, icons, metadata, cache and automated preview tests pass; physical Android/iOS install-flow checks remain. |
 | 3. Release candidate and real-device QA | **Done — agent-side** | Exact-head CI and preview pass; physical device checks explicitly recorded outstanding as allowed by the plan exit gate. |
 | 4. Optional Google Play TWA | **Deferred — approval-gated** | No Play Console spend, package ID, signing or publication. |
-| 5. Final review and handoff | **Partial** | Author review and R-035–R-037 fixes complete; independent review response and owner device QA remain. |
+| 5. Final review and handoff | **Partial** | Author review and R-035–R-037 / F5–F7 fixes complete; owner Claude review and device QA remain. |
 
 **Release decision:** Keep PR #42 draft/open. Do not merge until the independent review and owner-side installability decision are resolved.
+
+
+---
+
+## 2026-12-29 — Owner-supplied Service Worker faults F5–F7 fixed
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/42  
+**Branch:** feat/offline-app-shell  
+**Verified head:** 5565a97cf50fce84f9dec3126ad33297f069af52
+
+- **F5:** navigation now returns cached / after the 3-second response deadline without aborting the active fetch. The fetch/body download remains alive through a synchronously registered event.waitUntil() and has a 30-second hard abort limit. Only a complete direct HTTP 200 HTML response for / refreshes the shell.
+- **F6:** failed/non-HTML navigation falls back to the app shell only for / and /index.html. Other paths return their network response, including 404s.
+- **F7:** cache version bumped to v5; README documents the required version bump for app-shell changes.
+- Test-first commit d238772bd85b0012bf08c5176eb2a872469f8a4b added regression coverage before implementation. The first red run also exposed stale v4 cache assertions and the old abort-at-3s test assumption; both test issues were corrected to match the new contract.
+- Latest workflow #52522985857 passed 161/161 Node tests, 26/26 local Playwright tests and 26/26 Cloudflare preview Playwright tests. Static entry-point, docs and whitespace checks passed.
+- Cloudflare preview for the verified head: https://0c22b065-helm-tools.alfredpanakkal.workers.dev.
+- No production Worker settings, routes, domains, secrets, DNS or deployment changed. PR #42 remains draft/open.
+
+**Sequencing:** F1–F4 are isolated in PR #43. After the owner merges PR #43, update PR #42 from main and rerun all tests. Do not synchronize before that merge or merge/deploy either PR without owner authorization.

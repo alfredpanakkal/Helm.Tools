@@ -55,7 +55,7 @@ Playwright and Wrangler are pinned development-only dependencies. Playwright run
 
 Helm Tools caches its canonical app shell at `/` with a service worker. Open the site once while online and allow the page to finish loading; after the worker has installed and controlled a page load, the seven calculators can be reopened and used offline. Calculator computations run locally in the browser. Theme, pinned-tool and time-format preferences remain in browser storage. The first-ever visit still requires a network connection, and clearing site data or using a different browser/device requires another online visit to populate its cache.
 
-For navigation, the worker tries the network for up to three seconds, including the complete HTML response body. If the request fails, times out or returns an unsuccessful response, it serves the last known-good cached app shell. A successful, direct HTTP 200 HTML response from the canonical root refreshes the cached page. Redirects and error responses do not replace the known-good cache, and a cache-storage write failure does not prevent a successful online response from being shown. App-shell branding and icon assets revalidate before they are added to a new worker cache, avoiding stale 24-hour browser-cache entries. When releasing a new app-shell asset or changing the cache contents, increment the cache version in `service-worker.js`; the new shell is populated during installation before older versions are removed during activation.
+For navigation to `/` or `/index.html`, the worker gives the network three seconds to return a complete response. If no complete response arrives, it serves the last known-good cached `/` immediately while the background fetch continues, kept alive with `event.waitUntil()`, up to a 30-second hard limit. A stalled or aborted body never replaces the cache. Only a complete, direct HTTP 200 HTML response from the canonical `/` path refreshes the cached shell. Unsuccessful or non-HTML responses on `/` and `/index.html` use the cached shell; other paths retain their network response, including 404s. Cache-storage write failure does not prevent a successful online response from being shown. App-shell branding and icon assets revalidate before they are added to a new worker cache. When releasing a new app-shell asset or changing the cache contents, increment `CACHE_NAME` in `service-worker.js`; the new shell is populated during installation before older versions are removed during activation.
 
 ## Install on mobile
 
@@ -107,6 +107,3 @@ The seven homepage calculator badges use inline Tabler outline SVGs. Icon names 
 ## Operational note
 
 Helm Tools is an aid for routine calculations. Verify results against approved publications, vessel procedures and bridge-team practice before using them for navigation or operational decisions.
-
-
-When changing any file in `APP_SHELL` or its offline behaviour, increment `CACHE_NAME` in `service-worker.js` (for example, from `v5` to `v6`) so existing installations activate a fresh shell cache. Keep the version assertion in `tests/offline-app-shell.test.mjs` aligned with the worker.

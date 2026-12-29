@@ -444,3 +444,18 @@ Latest evidence on current PR head:
 - No Android/iOS device or emulator is connected. The Chrome install prompt and iOS Add to Home Screen flow remain unverified; R-020 remains open.
 - Production live/version/log verification is post-merge and remains open under R-019. PR #42 has not been merged and production was not touched.
 - Keep PR #42 draft/open. Do not merge until the independent review and owner-side installability decision are resolved.
+
+
+---
+
+## 2026-12-29 — Owner-supplied Service Worker faults F5–F7
+
+| Finding | Severity | Location | Root cause | Fix | Status |
+|---|---|---|---|---|---|
+| F5 | Major | service-worker.js — navigation fetch handler | The 3-second timeout aborted a valid slow download, so a consistently slow connection could keep an old shell indefinitely. | Return cached / at the 3-second response deadline while the original fetch and complete-body read continue under synchronously registered event.waitUntil(); enforce a 30-second hard abort limit. Cache only a complete, direct, non-redirected HTTP 200 HTML response for /. | Fixed in PR #42 head 5565a97; slow-response refresh and stalled-body tests pass. |
+| F6 | Minor | service-worker.js — unsuccessful navigation response | Any failed/non-HTML navigation could be replaced by the app shell, including unrelated paths and missing pages. | Restrict cached-app fallback to / and /index.html; return network responses unchanged for all other paths. | Fixed in PR #42 head 5565a97; missing-page and index-fallback tests pass. |
+| F7 | Minor | service-worker.js — CACHE_NAME | Cache-first shell assets could remain stale after app-shell changes unless the cache version changed. | Bump cache version to v5 and document the release-time version bump; assert the version in tests. | Fixed in PR #42 head 5565a97. |
+
+**Verification:** Workflow #52522985857 passed 161 Node tests, 26 local Playwright tests and 26 Cloudflare preview Playwright tests. Preview: https://0c22b065-helm-tools.alfredpanakkal.workers.dev. PR #42 remains draft/open; no production change occurred.
+
+**Separate calculator scope:** F1–F4 are handled in PR #43 from main. After PR #43 is merged by the owner, update PR #42 from main and rerun all checks.
