@@ -93,24 +93,26 @@
 
 ## Phase 2 — Installable PWA assets and metadata
 
+**Status: Partial — implementation and automated preview verification are complete; physical Android/iOS install-flow confirmation is tracked in Phase 3.**
+
 **Scope:** Make the same site installable; no new application runtime or build pipeline.
 
-- [ ] Add manifest.webmanifest with name, short_name “Helm Tools”, stable id “/”, start_url “/”, scope “/”, display “standalone”, and theme/background colors #161c1a.
-- [ ] Generate local PNG icons from the existing Helm mark: 192×192, 512×512, 512×512 maskable with a solid background and safe-area padding, and 180×180 Apple touch icon.
-- [ ] Add the manifest link and theme-color metadata to index.html; add Apple touch icon and supported standalone metadata for iOS home-screen use.
-- [ ] Declare regular and maskable icon purposes accurately. Do not claim maskable support without safe-area padding.
-- [ ] Add the manifest and every icon to the service-worker app-shell assets and to .assetsignore.
-- [ ] Add regression tests for manifest fields, icon paths/dimensions, HTML metadata, cache inclusion and asset allowlisting.
-- [ ] Update README with Android Chrome installation and iOS Safari Add to Home Screen instructions.
+- [x] Add manifest.webmanifest with name, short_name “Helm Tools”, stable id “/”, start_url “/”, scope “/”, display “standalone”, and theme/background colors #161c1a.
+- [x] Generate local PNG icons from the existing Helm mark: 192×192, 512×512, 512×512 maskable with a solid background and safe-area padding, and 180×180 Apple touch icon.
+- [x] Add the manifest link and theme-color metadata to index.html; add Apple touch icon and supported standalone metadata for iOS home-screen use.
+- [x] Declare regular and maskable icon purposes accurately. The maskable mark is centered on a solid background with safe-area margin.
+- [x] Add the manifest and every icon to the service-worker app-shell assets and to .assetsignore.
+- [x] Add regression tests for manifest fields, icon paths/dimensions, HTML metadata, cache inclusion and asset allowlisting.
+- [x] Update README with Android Chrome installation and iOS Safari Add to Home Screen instructions.
 
 **Verification:**
-- [ ] Run the Node and browser suites and git diff --check.
-- [ ] On the Cloudflare preview, confirm the manifest is served with the expected content type and every icon URL returns HTTP 200.
-- [ ] Confirm the service worker controls the page and all install assets are cached.
-- [ ] Confirm Chrome on Android offers installation and displays the correct app name/icon.
-- [ ] Confirm iOS Safari can add the site to the Home Screen and opens the platform-supported standalone experience.
+- [x] Run the Node and browser suites and git diff --check. PR run #52495891350 passed 153 Node tests, 26 local Playwright tests and 26 deployed-preview Playwright tests.
+- [x] On the Cloudflare preview, confirm the manifest is served with the expected content type and every icon URL returns HTTP 200.
+- [x] Confirm the service worker controls the page and all install assets are cached and available offline.
+- [ ] Confirm Chrome on Android offers installation and displays the correct app name/icon on a physical device.
+- [ ] Confirm iOS Safari can add the site to the Home Screen and opens the platform-supported standalone experience on a physical device.
 
-**Exit gate:** Android installation metadata and install flow work; iOS home-screen assets and metadata work; app shell and install assets remain available offline after the first online visit.
+**Exit gate:** Automated install metadata, asset delivery and offline availability are verified. The platform install-flow checks remain open until physical-device QA in Phase 3.
 
 ## Phase 3 — Release candidate and real-device QA
 
