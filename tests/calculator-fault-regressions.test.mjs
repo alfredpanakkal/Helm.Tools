@@ -29,7 +29,7 @@ test('Beaufort lookup rounds knots without changing the supplied speed', () => {
 function interpolationContext(overrides = {}) {
   const values = {
     precisionSlider: '0', refType: 'angle', valueType: 'angle',
-    refInitial: '350', refFinal: '10', refValue: '0',
+    refInitial: '350', refFinal: '10', refValue: '355',
     valInitial: '350', valFinal: '10',
     interpResult: '', interpResultTime: '', interpNotice: '', ...overrides
   };
@@ -38,6 +38,7 @@ function interpolationContext(overrides = {}) {
   }]));
   const sandbox = {
     document: { getElementById(id) { return elements[id] || null; } },
+    normalizeAngle(angle) { return ((angle % 360) + 360) % 360; },
     getRefInitial() { return Number(elements.refInitial.value); },
     getRefFinal() { return Number(elements.refFinal.value); },
     getValInitial() { return Number(elements.valInitial.value); },
@@ -54,9 +55,19 @@ function interpolationContext(overrides = {}) {
 test('angle interpolation unwraps both reference and value across north using the shorter arc', () => {
   const ctx = interpolationContext();
   ctx.calculate();
-  assert.equal(ctx.elements.interpResult.textContent, '0°');
-  assert.equal(ctx.elements.interpResultTime.textContent, '0°');
+  assert.equal(ctx.elements.interpResult.textContent, '355°');
+  assert.equal(ctx.elements.interpResultTime.textContent, '355°');
   assert.equal(ctx.elements.interpNotice.textContent, '');
+});
+
+
+test('angle interpolation reproduces the north-crossing midpoint as 000 degrees', () => {
+  const ctx = interpolationContext({
+    refInitial: '0', refFinal: '10', refValue: '5',
+    valInitial: '350', valFinal: '10'
+  });
+  ctx.calculate();
+  assert.equal(ctx.elements.interpResult.textContent, '0°');
 });
 
 test('angle interpolation rejects an exactly 180-degree reference interval', () => {
