@@ -966,3 +966,13 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - PR #43 remains draft/open. No merge or deployment occurred.
 
 **Sequencing gate:** The owner requested that PR #42 remain separate until PR #43 is merged. After the owner merges PR #43, update feat/offline-app-shell from main and rerun the complete Node, local browser, Cloudflare-preview, static-entry, documentation and whitespace checks. Do not merge PR #43 or synchronize PR #42 without the owner's instruction.
+
+
+### PR #43 verification follow-up — exact UI regression coverage
+
+- Added `browser-tests/calculator-faults.test.mjs` to exercise F1–F4 through the calculator UI, including 3.50 kt displayed with Beaufort Force 2, Green and Red CPA aspect, shorter-arc interpolation and 180° ambiguity, and negative-time interpolation without negative zero.
+- The first browser run exposed a test-fixture issue: the time-value controls are nested in the time-reference row. Corrected the F4 fixture to use time for both reference and value inputs, then reran the suite.
+- Latest head: `15d1b1347b27ec89a5dd7350103991e3390526d0`.
+- Workflow #52530842273 passed: 143/143 Node tests, 27/27 local Playwright tests, 27/27 deployed Cloudflare-preview Playwright tests, and all static repository checks.
+- Cloudflare preview was resolved to the exact deployed commit `15d1b1347b27ec89a5dd7350103991e3390526d0`; F1–F4 browser tests passed against that preview.
+- PR #43 remains draft/open. No merge or production deployment was performed. Physical-device verification and independent review remain outstanding.
