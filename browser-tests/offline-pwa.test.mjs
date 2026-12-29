@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
 const PREVIEW_URL = process.env.PREVIEW_URL;
@@ -40,5 +42,71 @@ test('the app shell reloads offline and all seven calculators remain navigable',
     await context.setOffline(false);
     await context.close();
     await browser.close();
+  }
+});
+
+
+test('a successful reconnect refreshes the cached HTML for the next offline visit', async () => {
+  const originalHtml = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const updatedHtml = originalHtml.replace(/<title>[^<]*<\/title>/i, '<title>Helm Tools Cached Update</title>');
+  const serviceWorker = fs.readFileSync(new URL('../service-worker.js', import.meta.url));
+  const favicon = fs.readFileSync(new URL('../favicon.svg', import.meta.url));
+  const shareIcon = fs.readFileSync(new URL('../share.svg', import.meta.url));
+  let currentHtml = originalHtml;
+
+  const server = createServer((request, response) => {
+    if (request.url === '/' || request.url === '/index.html') {
+      response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      response.end(currentHtml);
+      return;
+    }
+    if (request.url === '/service-worker.js') {
+      response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
+      response.end(serviceWorker);
+      return;
+    }
+    if (request.url === '/favicon.svg') {
+      response.writeHead(200, { 'content-type': 'image/svg+xml' });
+      response.end(favicon);
+      return;
+    }
+    if (request.url === '/share.svg') {
+      response.writeHead(200, { 'content-type': 'image/svg+xml' });
+      response.end(shareIcon);
+      return;
+    }
+    response.writeHead(404);
+    response.end();
+  });
+
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+
+  try {
+    await page.goto('http://127.0.0.1:' + address.port + '/', { waitUntil: 'networkidle' });
+    await page.evaluate(async () => navigator.serviceWorker.ready);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
+    assert.match(await page.title(), /Helm Tools/i);
+
+    await context.setOffline(false);
+    currentHtml = updatedHtml;
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
+    assert.equal(await page.title(), 'Helm Tools Cached Update');
+
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
+    assert.equal(await page.title(), 'Helm Tools Cached Update');
+  } finally {
+    await context.setOffline(false);
+    await context.close();
+    await browser.close();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }
 });
