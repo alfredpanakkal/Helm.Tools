@@ -21,7 +21,7 @@ test('Worker asset upload is restricted to the public app files', () => {
 
 test('Cloudflare preview resolver fetches the current PR branch before comparing newer preview commits', () => {
   assert.ok(workflow.includes('HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}'));
-  assert.ok(workflow.includes('git fetch origin'));
+  assert.ok(workflow.includes("['fetch', '--no-tags', 'origin'"));
 
 });
 
