@@ -1012,3 +1012,41 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - No local Git checkout is mounted, so commands could not be run directly in a local shell. GitHub Actions CI is used for Node and Playwright execution.
 - No lint, type-check or production-build scripts exist in this static repository; these are not represented as passed checks.
 - Physical Android/iOS devices are not accessible to this execution environment.
+
+
+## 2026-12-29 — Phase 1 complete: reliable offline app shell
+
+**Status: Done.** Phase 0 and Phase 1 exit gates are satisfied.
+
+- Latest verification commit: [2cff93f](https://github.com/alfredpanakkal/Helm.Tools/commit/2cff93fdfd25bcbcbc2919ebc0fee898c9502a6d).
+- Full PR workflow run [#52489715163](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52489715163) passed:
+  - Node regression suite: **147 passed, 0 failed**.
+  - Local Playwright browser suite: **25 passed, 0 failed**.
+  - Cloudflare PR preview Playwright suite: **25 passed, 0 failed**.
+  - Static app entry-point, documentation and `git diff --check`: passed.
+- Exact deployed preview used by that run: https://3603fd49-helm-tools.alfredpanakkal.workers.dev (deployed commit 2cff93f).
+- Browser coverage includes initial online visit, service-worker control, offline reload, all seven calculators opening offline, and a successful reconnect refreshing cached HTML for the next offline visit.
+- Cloudflare route observation: the preview serves `/index.html` with HTTP 200 and retains that path; it does **not** redirect to `/`. The test was corrected to accept either valid app path. The service worker still caches only canonical `/` and uses that cached root for offline navigation fallback. This is a correction to the plan's earlier redirect assumption, based on the live preview.
+- The service worker now caches only successful HTTP 200 HTML root responses. Non-HTML 200 responses, redirects, errors and failed requests do not replace the known-good shell.
+- The preview resolver workflow now fetches the current PR branch before comparing a newer Cloudflare preview commit with an older workflow checkout. This prevents false failures when concurrent documentation/test commits advance the preview.
+- A test-only assertion that had omitted the existing `!service-worker.js` asset allowlist entry was corrected; the allowlist remains explicit and restrictive.
+- No production Worker, domain, route, DNS, secret or deployment settings changed. No calculator formulas, state keys or calculator UI changed.
+
+### Updated phase status
+
+| Phase | Status | Remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | None |
+| 1. Reliable offline app shell | **Done** | None |
+| 2. Installable PWA assets and metadata | Not started | Manifest, icons, metadata, caching and installability tests |
+| 3. Release candidate and real-device QA | Not started | Exact-head preview plus owner-side Android/iOS checks |
+| 4. Optional Google Play TWA | Approval-gated | Do not spend or choose irreversible app identity without explicit approval |
+| 5. Final review and handoff | Not started | Whole-codebase review and final evidence |
+
+### Phase 1 decisions
+
+- Keep `/` as the sole canonical cached app-shell key; do not precache `/index.html`.
+- Do not depend on Cloudflare redirect behaviour. Both `/` and `/index.html` are accepted as valid online entry paths; offline fallback always serves the cached root response.
+- Cache refresh requires HTTP 200 plus `text/html`, a direct root request and a non-redirected response.
+- The 3-second timeout aborts the network request and falls back to the last known-good root.
+- Cache version is now v2; future app-shell changes must increment it. New shell precache must complete before old cache deletion.
