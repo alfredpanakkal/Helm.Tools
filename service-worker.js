@@ -1,6 +1,7 @@
 const CACHE_PREFIX = 'helm-tools-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v1`;
-const APP_SHELL = ['/', '/index.html', '/favicon.svg', '/share.svg'];
+const CACHE_NAME = 'helm-tools-shell-v2';
+const NAVIGATION_TIMEOUT_MS = 3000;
+const APP_SHELL = ['/', '/favicon.svg', '/share.svg'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -29,12 +30,40 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request).catch(async () => {
-        const cache = await caches.open(CACHE_NAME);
-        return (await cache.match('/index.html')) || Response.error();
-      })
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const controller = new AbortController();
+      let timeoutId;
+
+      const timeout = new Promise((_resolve, reject) => {
+        timeoutId = setTimeout(() => {
+          controller.abort();
+          reject(new Error('Navigation request timed out'));
+        }, NAVIGATION_TIMEOUT_MS);
+      });
+
+      try {
+        const response = await Promise.race([
+          fetch(request, { signal: controller.signal }),
+          timeout
+        ]);
+
+        if (!response.ok || response.status !== 200) {
+          return (await cache.match('/')) || response;
+        }
+
+        // Only a direct, canonical root response may replace the known-good app shell.
+        if (url.pathname === '/' && !response.redirected) {
+          await cache.put('/', response.clone());
+        }
+
+        return response;
+      } catch (_error) {
+        return (await cache.match('/')) || Response.error();
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    })());
     return;
   }
 
