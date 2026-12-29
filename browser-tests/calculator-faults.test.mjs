@@ -105,23 +105,26 @@ test('F4 negative time interpolation retains its sign and never displays negativ
   try {
     const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
     await openCalculator(page, 3);
-    await page.locator('#refType').selectOption('value');
+    await page.locator('#refType').selectOption('time');
     await page.locator('#valueType').selectOption('time');
-    await page.locator('#refInitial').fill('0');
-    await page.locator('#refFinal').fill('10');
-    await page.locator('#refValue').fill('-5');
 
-    for (const id of ['#valInitDays', '#valInitHours', '#valInitMins', '#valInitSecs']) {
-      await page.locator(id).fill('0');
-    }
-    await page.locator('#valFinalDays').fill('0');
-    await page.locator('#valFinalHours').fill('1');
-    await page.locator('#valFinalMins').fill('0');
-    await page.locator('#valFinalSecs').fill('0');
-    assert.equal((await page.locator('#interpResultTime').innerText()).trim(), '-30m 0s');
+    const fillTime = async (prefix, days, hours, minutes, seconds) => {
+      await page.locator(`#${prefix}Days`).fill(String(days));
+      await page.locator(`#${prefix}Hours`).fill(String(hours));
+      await page.locator(`#${prefix}Mins`).fill(String(minutes));
+      await page.locator(`#${prefix}Secs`).fill(String(seconds));
+    };
+
+    await fillTime('refInit', 0, 0, 0, 0);
+    await fillTime('refFinal', 0, 1, 0, 0);
+    await fillTime('refVal', 0, 2, 0, 0);
+    await fillTime('valInit', 0, 1, 0, 0);
+    await fillTime('valFinal', 0, 0, 0, 0);
+
+    assert.equal((await page.locator('#interpResultTime').innerText()).trim(), '-1h 0m 0s');
     assert.doesNotMatch(await page.locator('#interpResultTime').innerText(), /-0(?:s|m|h|d)/);
 
-    await page.locator('#refValue').fill('0');
+    await fillTime('refVal', 0, 1, 0, 0);
     assert.equal((await page.locator('#interpResultTime').innerText()).trim(), '0s');
     await page.close();
   } finally {
