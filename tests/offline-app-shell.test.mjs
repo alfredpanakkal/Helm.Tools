@@ -9,8 +9,9 @@ const assets = fs.readFileSync(new URL('../.assetsignore', import.meta.url), 'ut
 const headers = fs.readFileSync(new URL('../_headers', import.meta.url), 'utf8');
 
 class MemoryCache {
-  constructor() {
+  constructor(options = {}) {
     this.entries = new Map();
+    this.failPut = options.failCachePut === true;
   }
 
   async addAll(paths) {
@@ -26,18 +27,20 @@ class MemoryCache {
   }
 
   async put(request, response) {
+    if (this.failPut) throw new Error('Cache storage quota exceeded');
     const key = typeof request === 'string' ? request : new URL(request.url).pathname;
     this.entries.set(key, response.clone());
   }
 }
 
 class MemoryCacheStorage {
-  constructor() {
+  constructor(options = {}) {
     this.entries = new Map();
+    this.options = options;
   }
 
   async open(name) {
-    if (!this.entries.has(name)) this.entries.set(name, new MemoryCache());
+    if (!this.entries.has(name)) this.entries.set(name, new MemoryCache(this.options));
     return this.entries.get(name);
   }
 
@@ -52,7 +55,7 @@ class MemoryCacheStorage {
 
 function createWorker(fetchImpl, options = {}) {
   const listeners = new Map();
-  const caches = new MemoryCacheStorage();
+  const caches = new MemoryCacheStorage(options);
   const timers = [];
   let skipWaitingCalled = false;
   let claimCalled = false;
@@ -165,6 +168,23 @@ test('successful root navigation refreshes the cached app shell', async () => {
   assert.equal(await response.text(), 'fresh app shell');
   const cache = await worker.caches.open('helm-tools-shell-v3');
   assert.equal(await (await cache.match('/')).text(), 'fresh app shell');
+});
+
+test('a cache write failure does not hide a successful online app shell', async () => {
+  const worker = createWorker(
+    async () => new Response('fresh app shell', {
+      status: 200,
+      headers: { 'content-type': 'text/html; charset=utf-8' }
+    }),
+    { failCachePut: true }
+  );
+  await worker.lifecycle('install');
+
+  const response = await worker.navigation('/');
+  assert.equal(await response.text(), 'fresh app shell');
+
+  const cache = await worker.caches.open('helm-tools-shell-v3');
+  assert.equal(await (await cache.match('/')).text(), 'cached /');
 });
 
 test('non-successful navigation preserves and serves the last known-good shell', async () => {
