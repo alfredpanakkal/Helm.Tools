@@ -964,3 +964,51 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The browser regression job was skipped because the static-check job failed.
 - Added this as a Phase 0 prerequisite in PWA_ANDROID_IMPLEMENTATION_PLAN.md: update the expected allowlist narrowly, retaining the restrictive allowlist, then rerun CI.
 - No test or application code was changed in this plan-only update.
+
+
+---
+
+## 2026-12-29 — PWA / Android plan execution
+
+**Active plan:** [PWA_ANDROID_IMPLEMENTATION_PLAN.md](PWA_ANDROID_IMPLEMENTATION_PLAN.md)  
+**PR:** [#42](https://github.com/alfredpanakkal/Helm.Tools/pull/42) — draft, open, unmerged  
+**Branch:** feat/offline-app-shell  
+**Base:** main at 9f627b4adc11ee4efe082b1593a2622aae7261f1  
+**Current recorded head at this update:** 60b085338f62d5dd02538669705b052eac07b3de  
+**Branch relationship:** 17 commits ahead of main, 0 behind. Other open PRs #40 and #36 were inspected and left untouched.
+
+### Phase status
+
+| Phase | Status | Evidence / remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | Read the active plan, README, AGENTS.md, CLAUDE.md, PLAN.md, PROGRESS.md, REVIEW_FINDINGS.md, CI workflow, service worker and relevant tests. Inspected recent commit history, branches and open PRs. PR CI run [#52486038491](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52486038491) passed: 140 Node tests, 23 local browser tests and 23 deployed Cloudflare preview browser tests. Static entry-point, docs and whitespace checks passed. |
+| 1. Reliable offline app shell | **Partial — implementation committed; final browser run pending** | Added runtime service-worker regression tests; fixed canonical root fallback, 3-second timeout, safe HTTP 200 refresh, v2 cache lifecycle and browser offline reload test. README updated. Node suite passed 145/145 in run [#52486601069](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52486601069); local and deployed browser tests for the final head are still running in newer workflow runs. |
+| 2. Installable PWA assets and metadata | Not started | Manifest, icons, iOS metadata and asset allowlist remain to be implemented. |
+| 3. Release candidate and real-device QA | Not started | Exact-head preview and owner-side Android/iOS device checks remain. |
+| 4. Optional Google Play TWA | Not started — approval gate | No Play Console spending, package ID selection or signing work without explicit owner approval. |
+| 5. Final review and handoff | Not started | Whole-codebase and independent review, final evidence and PR handoff remain. |
+
+### Phase 0 findings and decisions
+
+- Repository is a static vanilla-JavaScript app with no application build, lint or TypeScript scripts configured. The applicable automated checks are the Node regression suite and Playwright browser suite.
+- Local checkout/dependency installation/CLI execution are unavailable in this execution environment; CI is the execution path. CI installs the pinned development dependencies and runs the configured suites.
+- Open PRs at baseline: #42 (this work), #40 (Bento dashboard documentation) and #36 (Speed/Time/Distance follow-up documentation). No unrelated PR or branch was merged or modified.
+- Fixed a stale test expectation in tests/cloudflare-preview-config.test.mjs: it did not include the existing !service-worker.js allowlist entry. The allowlist remains restrictive. CI run #52486038491 then passed 140/140 Node tests and both 23-test browser suites.
+- No production Worker, DNS, route, secret or deployment configuration was changed.
+
+### Phase 1 implementation
+
+- Test-first regression commit: [07cdbeb](https://github.com/alfredpanakkal/Helm.Tools/commit/07cdbeb1c3e6b7fa03c3f723d1d999a1e74d41e8). The expected red run [#52486442249](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52486442249) showed 138 passed and 7 failed specifically on missing root fallback, timeout, successful refresh, non-200 preservation, redirect handling and cache version lifecycle.
+- Implementation commit: [245c3cb](https://github.com/alfredpanakkal/Helm.Tools/commit/245c3cb4ad83f4b551cd8b9675f31ffb796ebcd7).
+- Browser offline reload test: [30a5fa0](https://github.com/alfredpanakkal/Helm.Tools/commit/30a5fa0cad873e550f118913cf9c444ae70ed71e).
+- README behaviour documentation: [60b0853](https://github.com/alfredpanakkal/Helm.Tools/commit/60b085338f62d5dd02538669705b052eac07b3de).
+- Changed files: service-worker.js, tests/offline-app-shell.test.mjs, browser-tests/offline-pwa.test.mjs and README.md.
+- Service worker now precaches / rather than /index.html, uses a 3-second bounded network attempt, serves the known-good cached root on failure/non-success, refreshes only direct successful root navigations, restricts interception to same-origin GET, and activates a new versioned cache before removing old versions.
+- No calculator formulas, calculator UI, stored preference keys, production settings or runtime dependencies changed.
+- Current risks/gates: deployed browser verification for the new offline test is pending; Cloudflare redirect behaviour for /index.html must still be verified against the current preview; real-device QA remains owner-side.
+
+### Tooling and verification limitations
+
+- No local Git checkout is mounted, so commands could not be run directly in a local shell. GitHub Actions CI is used for Node and Playwright execution.
+- No lint, type-check or production-build scripts exist in this static repository; these are not represented as passed checks.
+- Physical Android/iOS devices are not accessible to this execution environment.
