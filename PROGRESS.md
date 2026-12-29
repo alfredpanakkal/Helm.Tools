@@ -945,3 +945,13 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Requested an independent fresh-context whole-codebase review from Copilot in PR #41 comment [8130370798](https://github.com/alfredpanakkal/Helm.Tools/pull/41#issuecomment-8130370798). No independent response is evidenced yet.
 - Existing release gates R-003/R-018 (independent review), R-019 (production verification/log visibility) and R-020 (physical-device QA) remain open. They predate this UI-only change; this PR does not alter production or claim device verification.
 - Keep PR #41 in draft and do not merge until the independent review and any required owner/device gates are resolved. No production deployment is claimed.
+
+
+## 2026-12-29 — PWA / mobile installation plan committed
+
+- Added [PWA_ANDROID_IMPLEMENTATION_PLAN.md](PWA_ANDROID_IMPLEMENTATION_PLAN.md) as the phase-by-phase implementation and verification roadmap for PR #42.
+- PR #42 remains open, draft and unmerged on feat/offline-app-shell. Planning changes are being added to this same PR.
+- The roadmap covers offline app-shell reliability, installability metadata/icons, Cloudflare preview verification, Android/iOS device QA, final review and optional Play Store TWA packaging.
+- The source PR implementation has not yet been changed by this planning update. The three identified service-worker issues remain open: /index.html cache/fallback, missing 3-second timeout, and lack of safe successful-response cache refresh.
+- Automated CI and preview verification for the newly committed plan have not yet been reported. Physical-device QA remains an owner-side gate. No production Worker settings or deployment were changed.
+- Plan commit: 51b5c3167c9be75b202464839f6ecbc47d615dbe.
