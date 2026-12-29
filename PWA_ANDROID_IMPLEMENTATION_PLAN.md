@@ -155,13 +155,16 @@
 
 ## Phase 5 — Final review and handoff
 
-**Status: In progress — whole-codebase author review underway; independent Copilot review requested and pending.**
+**Status: Partial — author-context whole-codebase review and all identified code fixes are complete; independent fresh-context review and physical install checks remain open.**
 
-- [ ] Review the complete PR diff and whole-codebase impact against AGENTS.md.
-- [ ] Confirm no calculator logic, unrelated UI, production configuration or secrets changed.
-- [ ] Update PLAN.md, PROGRESS.md, README.md and REVIEW_FINDINGS.md with final phase status and evidence.
-- [ ] Record automated checks, preview URL/commit, device checks, known limitations and review gaps.
-- [ ] Leave PR #42 open and draft until the owner has reviewed the preview and explicitly authorizes merge.
+- [x] Review the complete PR diff and whole-codebase impact against AGENTS.md, including the service-worker lifecycle, Cloudflare configuration, PWA assets, test coverage, repository scripts and security boundaries.
+- [x] Confirm no calculator formulas, stable IDs, calculation code, local preference keys, unrelated UI, production configuration or secrets changed.
+- [x] Fix the author-review findings R-035 (cache-write failure), R-036 (stale HTTP cache for app-shell assets) and R-037 (timeout did not cover response-body download); add regression tests for each.
+- [x] Update PLAN.md, PROGRESS.md, README.md and REVIEW_FINDINGS.md with phase status and evidence.
+- [x] Record automated checks, preview URL/commit, device checks, known limitations and review gaps.
+- [ ] Obtain an independent fresh-context code/security review and resolve any Critical/Major findings. Copilot review request is pending; no subagent dispatch or dedicated /code-review or /security-review command is available in this execution environment.
+- [ ] Complete physical Android Chrome install-prompt and iOS Safari Add to Home Screen checks; these remain owner-side and keep Phase 2 Partial.
+- [x] Leave PR #42 open and draft; do not merge without owner review and explicit authorization.
 - [ ] After a later owner-authorized merge, verify production separately; do not deploy or alter production as part of this plan.
 
 ## Owner-side checks
