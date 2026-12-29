@@ -1094,3 +1094,40 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - [ ] Record physical-device model, OS/browser and evidence after owner-side testing.
 
 **Tooling limitation:** `adb` is absent in the current execution environment; no physical mobile device is connected. The Android emulator QA plugin therefore cannot execute its device-driven workflow here. No physical-device result is inferred from desktop Chromium tests.
+
+
+## 2026-12-29 — Phase 3 agent-side release-candidate verification complete
+
+**Status: Done for agent-side work.** The Phase 3 exit gate allows owner device checks to remain outstanding when they are explicitly recorded; they are not represented as passed.
+
+- Exact PR head `aec06ea1ad21b3d41d618fd6c5616adfb0aa25d4` passed workflow [#52512565080](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52512565080):
+  - Node regression tests: **153 passed, 0 failed**.
+  - Local Playwright browser tests: **26 passed, 0 failed**.
+  - Cloudflare preview Playwright tests: **26 passed, 0 failed**.
+  - Static app entry-point, documentation and `git diff --check`: passed.
+- Cloudflare preview: https://66835d37-helm-tools.alfredpanakkal.workers.dev, deployed for the exact PR head `aec06ea`.
+- Read-only HTTP verification on the preview confirmed:
+  - `/` and `/index.html`: HTTP 200, `text/html`, `public, max-age=0, must-revalidate`.
+  - `/service-worker.js`: HTTP 200, JavaScript, `no-cache, must-revalidate`, `Service-Worker-Allowed: /`.
+  - `/manifest.webmanifest`: HTTP 200, `application/manifest+json`, `no-cache, must-revalidate`.
+  - All four PNG icon assets: HTTP 200, `image/png`, expected dimensions already verified by Node tests.
+- Browser preview tests cover the seven calculators opening offline, reconnect/cache refresh, manifest delivery, icon response types/statuses, service-worker control and offline availability of the install assets.
+- Owner-side physical Android/iOS tests remain outstanding. The Android emulator QA skill was consulted, but `adb` is unavailable and no mobile device/emulator is attached. Do not mark install prompt, iOS Add to Home Screen, airplane-mode restart, keyboard, Android Back, rotation or physical persistence checks as passed.
+- No production deployment, Worker settings, routes, domains, secrets or DNS were changed.
+
+### Plan/documentation authority reconciliation
+
+- `AGENTS.md` contains an older instruction to use `build/integration` as the staging branch. The active authoritative plan explicitly directs all work into PR #42 on `feat/offline-app-shell`; that plan instruction was followed.
+- The earlier appended PWA note in `PLAN.md` said implementation had not started. It was stale relative to the subsequent Phase 1/2 commits and has been corrected to the current phase state.
+- The heading “Current Baseline” in the active plan described the pre-Phase-0 state. It has been renamed “Initial Baseline (before Phase 0)” so it is not mistaken for the current implementation.
+
+### Phase status
+
+| Phase | Status | Evidence / remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | Baseline and CI recorded; stale asset allowlist assertion fixed. |
+| 1. Reliable offline app shell | **Done** | 147 Node, 25 local and 25 preview browser tests passed in #52489715163. |
+| 2. Installable PWA assets and metadata | **Partial** | Implementation and automated tests pass; physical Android/iOS install-flow confirmation remains. |
+| 3. Release candidate and real-device QA | **Done — agent-side** | Exact-head CI and preview passed in #52512565080; physical device checks explicitly outstanding. |
+| 4. Optional Google Play TWA | **Deferred — approval-gated** | No spending, package ID selection, signing or publishing. |
+| 5. Final review and handoff | **In progress** | Whole-codebase review, resilience fixes, findings and independent review response remain. |
