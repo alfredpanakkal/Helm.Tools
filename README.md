@@ -57,6 +57,12 @@ Helm Tools caches its canonical app shell at `/` with a service worker. Open the
 
 For navigation, the worker tries the network for up to three seconds, then serves the last known-good cached app shell if the request fails or returns an unsuccessful response. A successful, direct HTTP 200 visit to the canonical root refreshes the cached page. Redirects and error responses do not replace the known-good cache. When releasing a new app-shell asset or changing the cache contents, increment the cache version in `service-worker.js`; the new shell is populated during installation before older versions are removed during activation.
 
+## Install on mobile
+
+On Android, open [tools.helmology.com](https://tools.helmology.com/) in Chrome, open the browser menu and choose **Install app** (or **Add to Home screen**, depending on the Chrome version). On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**. Launch Helm Tools from the installed icon for the standalone experience supported by the device.
+
+The first visit and initial app-shell installation require an internet connection. After that visit completes, the service worker keeps the app shell, manifest and install icons available offline. Clearing browser/site data or using another browser/device requires opening the site online again. Helm Tools remains a static website; no Play Store package, account or remote calculation service is required.
+
 ## Hosting
 
 Production is served by the Cloudflare Worker helm-tools on tools.helmology.com using static assets. This repository is not deployed as a Cloudflare Pages project; do not follow Pages project-import instructions for production.
@@ -67,6 +73,8 @@ Production is served by the Cloudflare Worker helm-tools on tools.helmology.com 
     ├── index.html                 # UI, styles and calculator logic
     ├── favicon.svg                # Helmology mark
     ├── share.svg                  # Open Graph preview
+    ├── manifest.webmanifest       # PWA identity and install metadata
+    ├── icons/                     # Android and iOS home-screen PNG icons
     ├── _headers                   # Static-asset response headers
     ├── .assetsignore              # Allowlist of public static files
     ├── wrangler.jsonc             # Cloudflare Worker Preview configuration

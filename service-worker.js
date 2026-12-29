@@ -1,7 +1,16 @@
 const CACHE_PREFIX = 'helm-tools-shell-';
-const CACHE_NAME = 'helm-tools-shell-v2';
+const CACHE_NAME = 'helm-tools-shell-v3';
 const NAVIGATION_TIMEOUT_MS = 3000;
-const APP_SHELL = ['/', '/favicon.svg', '/share.svg'];
+const APP_SHELL = [
+  '/',
+  '/favicon.svg',
+  '/share.svg',
+  '/manifest.webmanifest',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-512.png',
+  '/icons/apple-touch-icon.png'
+];
 
 self.addEventListener('install', event => {
   event.waitUntil(

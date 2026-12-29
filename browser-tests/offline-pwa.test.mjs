@@ -58,6 +58,13 @@ test('a successful reconnect refreshes the cached HTML for the next offline visi
   const serviceWorker = fs.readFileSync(new URL('../service-worker.js', import.meta.url));
   const favicon = fs.readFileSync(new URL('../favicon.svg', import.meta.url));
   const shareIcon = fs.readFileSync(new URL('../share.svg', import.meta.url));
+  const manifest = fs.readFileSync(new URL('../manifest.webmanifest', import.meta.url));
+  const iconFiles = new Map([
+    ['/icons/icon-192.png', fs.readFileSync(new URL('../icons/icon-192.png', import.meta.url))],
+    ['/icons/icon-512.png', fs.readFileSync(new URL('../icons/icon-512.png', import.meta.url))],
+    ['/icons/icon-maskable-512.png', fs.readFileSync(new URL('../icons/icon-maskable-512.png', import.meta.url))],
+    ['/icons/apple-touch-icon.png', fs.readFileSync(new URL('../icons/apple-touch-icon.png', import.meta.url))]
+  ]);
   let currentHtml = originalHtml;
 
   const server = createServer((request, response) => {
@@ -69,6 +76,17 @@ test('a successful reconnect refreshes the cached HTML for the next offline visi
     if (request.url === '/service-worker.js') {
       response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
       response.end(serviceWorker);
+      return;
+    }
+    if (request.url === '/manifest.webmanifest') {
+      response.writeHead(200, { 'content-type': 'application/manifest+json' });
+      response.end(manifest);
+      return;
+    }
+    const icon = iconFiles.get(request.url);
+    if (icon) {
+      response.writeHead(200, { 'content-type': 'image/png' });
+      response.end(icon);
       return;
     }
     if (request.url === '/favicon.svg') {
@@ -147,6 +165,7 @@ test('PWA manifest and all install icons remain available offline', async () => 
       }));
       return {
         manifestStatus: manifestResponse.status,
+        manifestContentType: manifestResponse.headers.get('content-type'),
         manifest,
         iconStatuses,
         manifestLink: document.querySelector('link[rel="manifest"]')?.getAttribute('href'),
@@ -155,9 +174,13 @@ test('PWA manifest and all install icons remain available offline', async () => 
     });
 
     assert.equal(onlineAssets.manifestStatus, 200);
+    assert.match(onlineAssets.manifestContentType || '', /application\/manifest\+json/i);
+    assert.equal(onlineAssets.manifest.name, 'Helm Tools');
+    assert.equal(onlineAssets.manifest.display, 'standalone');
     assert.equal(onlineAssets.manifestLink, '/manifest.webmanifest');
     assert.equal(onlineAssets.appleIcon, '/icons/apple-touch-icon.png');
     assert.deepEqual(onlineAssets.iconStatuses.map(icon => icon.status), [200, 200, 200, 200]);
+    assert.deepEqual(onlineAssets.iconStatuses.map(icon => (icon.contentType || '').split(';')[0]), ['image/png', 'image/png', 'image/png', 'image/png']);
 
     await context.setOffline(true);
     const offlineAssets = await page.evaluate(async () => {
