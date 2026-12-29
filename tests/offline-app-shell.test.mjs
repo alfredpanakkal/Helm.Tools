@@ -86,6 +86,7 @@ function createWorker(fetchImpl, options = {}) {
         queueMicrotask(callback);
         return 1;
       }
+      if (options.delayedTimeout) return setTimeout(callback, 0);
       return setTimeout(callback, delay);
     },
     clearTimeout(id) {
@@ -157,6 +158,29 @@ test('navigation uses a three-second bounded network attempt', async () => {
   );
   await worker.lifecycle('install');
   const response = await worker.navigation('/');
+  assert.equal(await response.text(), 'cached /');
+  assert.ok(worker.timers.includes(3000));
+});
+
+test('navigation timeout also bounds a response body that stalls after headers', async () => {
+  const worker = createWorker(
+    async (_request, options) => new Response(new ReadableStream({
+      start(controller) {
+        options.signal.addEventListener('abort', () => controller.error(new Error('aborted')));
+      }
+    }), {
+      status: 200,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'x-response-source': 'network'
+      }
+    }),
+    { delayedTimeout: true }
+  );
+  await worker.lifecycle('install');
+
+  const response = await worker.navigation('/');
+  assert.equal(response.headers.get('x-response-source'), null);
   assert.equal(await response.text(), 'cached /');
   assert.ok(worker.timers.includes(3000));
 });
