@@ -209,3 +209,11 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - The merge-triggered static repository checks passed, including 129 Node tests, documentation validation and patch-whitespace checks.
 - The earlier PR browser job exposed a test-harness issue: Chromium reports the range input's 44px host hit-area as the pseudo-element computed height. The intended 9px track is defined in the stylesheet rule. A follow-up corrects the test to inspect the authored WebKit track/thumb rules instead of the host computed style.
 - Follow-up PR #38 carries only this browser-test correction and the corresponding verification record. No application styling or calculator logic is changed by the follow-up.
+
+
+## 2026-12-29 — Approved calculator fault corrections
+
+- Owner-approved findings F1–F4 are isolated in PR #43 from main; they are not part of PWA PR #42.
+- Scope is limited to Beaufort lookup rounding/band boundary, CPA aspect bearing/side, shorter-arc angle interpolation with an explicit 180-degree ambiguity message, and negative time sign formatting.
+- No other formulas or rounding, calculator IDs, local-storage keys, themes or Cloudflare production settings may change.
+- After the owner merges PR #43, update PR #42 from main and rerun all applicable tests. Do not synchronize PR #42 before that merge, and do not merge or deploy without explicit owner authorization.
