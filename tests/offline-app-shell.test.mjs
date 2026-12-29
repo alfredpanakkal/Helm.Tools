@@ -132,7 +132,7 @@ function createWorker(fetchImpl, options = {}) {
 test('service worker precaches the canonical root and public shell assets only', async () => {
   const worker = createWorker(async () => new Response('network'));
   await worker.lifecycle('install');
-  const cache = await worker.caches.open('helm-tools-shell-v3');
+  const cache = await worker.caches.open('helm-tools-shell-v4');
   assert.deepEqual([...cache.entries.keys()], [
     '/', '/favicon.svg', '/share.svg', '/manifest.webmanifest',
     '/icons/icon-192.png', '/icons/icon-512.png',
@@ -166,7 +166,7 @@ test('successful root navigation refreshes the cached app shell', async () => {
   await worker.lifecycle('install');
   const response = await worker.navigation('/');
   assert.equal(await response.text(), 'fresh app shell');
-  const cache = await worker.caches.open('helm-tools-shell-v3');
+  const cache = await worker.caches.open('helm-tools-shell-v4');
   assert.equal(await (await cache.match('/')).text(), 'fresh app shell');
 });
 
@@ -183,7 +183,7 @@ test('a cache write failure does not hide a successful online app shell', async 
   const response = await worker.navigation('/');
   assert.equal(await response.text(), 'fresh app shell');
 
-  const cache = await worker.caches.open('helm-tools-shell-v3');
+  const cache = await worker.caches.open('helm-tools-shell-v4');
   assert.equal(await (await cache.match('/')).text(), 'cached /');
 });
 
@@ -192,7 +192,7 @@ test('non-successful navigation preserves and serves the last known-good shell',
   await worker.lifecycle('install');
   const response = await worker.navigation('/');
   assert.equal(await response.text(), 'cached /');
-  const cache = await worker.caches.open('helm-tools-shell-v3');
+  const cache = await worker.caches.open('helm-tools-shell-v4');
   assert.equal(await (await cache.match('/')).text(), 'cached /');
 });
 
@@ -204,7 +204,7 @@ test('a non-HTML HTTP 200 response does not replace the cached app shell', async
   await worker.lifecycle('install');
   const response = await worker.navigation('/');
   assert.equal(await response.text(), 'cached /');
-  const cache = await worker.caches.open('helm-tools-shell-v3');
+  const cache = await worker.caches.open('helm-tools-shell-v4');
   assert.equal(await (await cache.match('/')).text(), 'cached /');
 });
 
@@ -220,7 +220,7 @@ test('redirected navigation does not replace the cached canonical shell', async 
   await worker.lifecycle('install');
   const response = await worker.navigation('/');
   assert.equal(response.redirected, true);
-  const cache = await worker.caches.open('helm-tools-shell-v3');
+  const cache = await worker.caches.open('helm-tools-shell-v4');
   assert.equal(await (await cache.match('/')).text(), 'cached /');
 });
 
@@ -232,7 +232,7 @@ test('a new shell cache is installed before older versions are deleted', async (
   assert.ok((await worker.caches.keys()).includes('helm-tools-shell-v1'));
   assert.ok((await worker.caches.keys()).includes('helm-tools-shell-v2'));
   await worker.lifecycle('activate');
-  assert.deepEqual(await worker.caches.keys(), ['helm-tools-shell-v3']);
+  assert.deepEqual(await worker.caches.keys(), ['helm-tools-shell-v4']);
   assert.equal(worker.claimCalled, true);
 });
 
