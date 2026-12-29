@@ -112,6 +112,8 @@ test('a successful reconnect refreshes the cached HTML for the next offline visi
     await context.setOffline(false);
     await context.close();
     await browser.close();
-    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    const serverClosed = new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    server.closeAllConnections();
+    await serverClosed;
   }
 });
