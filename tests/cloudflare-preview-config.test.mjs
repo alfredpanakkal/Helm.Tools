@@ -15,7 +15,7 @@ test('Cloudflare Preview config uses the existing static app and an explicit pre
 });
 
 test('Worker asset upload is restricted to the public app files', () => {
-  assert.deepEqual(assetsIgnore, ['*', '!index.html', '!favicon.svg', '!share.svg', '!_headers']);
+  assert.deepEqual(assetsIgnore, ['*', '!index.html', '!favicon.svg', '!share.svg', '!_headers', '!service-worker.js']);
 });
 
 test('Wrangler is pinned as a development-only dependency', () => {
