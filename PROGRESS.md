@@ -955,3 +955,12 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The source PR implementation has not yet been changed by this planning update. The three identified service-worker issues remain open: /index.html cache/fallback, missing 3-second timeout, and lack of safe successful-response cache refresh.
 - Automated CI and preview verification for the newly committed plan have not yet been reported. Physical-device QA remains an owner-side gate. No production Worker settings or deployment were changed.
 - Plan commit: 51b5c3167c9be75b202464839f6ecbc47d615dbe.
+
+
+### CI baseline finding — PR #42 plan update
+
+- PR workflow run [#52485447054](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52485447054) failed in the Node regression suite: **139 passed, 1 failed**.
+- The failing test is “Worker asset upload is restricted to the public app files” in tests/cloudflare-preview-config.test.mjs. Its expected .assetsignore array omits the existing !service-worker.js entry added by PR #42. This is a stale test expectation, not evidence that the Worker uploaded an unintended file.
+- The browser regression job was skipped because the static-check job failed.
+- Added this as a Phase 0 prerequisite in PWA_ANDROID_IMPLEMENTATION_PLAN.md: update the expected allowlist narrowly, retaining the restrictive allowlist, then rerun CI.
+- No test or application code was changed in this plan-only update.
