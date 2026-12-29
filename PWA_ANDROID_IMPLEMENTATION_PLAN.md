@@ -22,7 +22,7 @@
 - Do not spend money, create a Play Console account, publish an app or select an irreversible Android package identifier without the owner's explicit approval.
 - Keep all work in PR #42 (feat/offline-app-shell → main); do not create additional implementation PRs or merge the PR.
 
-## Current Baseline
+## Initial Baseline (before Phase 0)
 
 - PR #42 is open, draft and unmerged.
 - The branch currently precaches /, /index.html, /favicon.svg and /share.svg.
@@ -116,22 +116,28 @@
 
 ## Phase 3 — Release candidate and real-device QA
 
+**Status: Done for agent-side verification — exact-head CI and Cloudflare preview checks pass; physical device QA is explicitly recorded as outstanding.**
+
 **Scope:** Validate the exact PR head before the owner merges it.
 
-- [ ] Ensure all PR CI jobs pass on the exact latest head, including Node, local Playwright and Cloudflare preview browser checks.
-- [ ] Add or run preview checks for manifest validity, icon responses, service-worker control, offline navigation and cache refresh. Local Python HTTP serving alone is insufficient to verify Cloudflare redirect behaviour.
-- [ ] Confirm no calculator formulas, stable IDs, theme preferences, pinned tools or time-format preferences changed.
+- [x] Ensure all PR CI jobs pass on the exact latest head, including Node, local Playwright and Cloudflare preview browser checks.
+- [x] Run preview checks for manifest validity, icon responses, service-worker control, offline navigation and cache refresh. Local Python HTTP serving alone is insufficient to verify Cloudflare redirect behaviour.
+- [x] Confirm no calculator formulas, stable IDs, theme preferences, pinned tools or time-format preferences changed in the PR diff.
 - [ ] Install the preview on the owner's Android phone after one online visit.
 - [ ] Restart the phone in airplane mode and open the installed app.
 - [ ] Exercise all seven calculators and compare outputs with known baseline answers.
 - [ ] Test weak/slow connectivity, keyboard opening and dismissal, Android Back, screen rotation, Light and Bridge Dark themes, and close/reopen persistence for pinned tools and theme.
 - [ ] If an iPhone/iPad is available, install from Safari and check launch, offline reopen, layout and theme.
-- [ ] Record device model/OS/browser, exact preview commit, results, failures and screenshots in PROGRESS.md. Do not mark physical-device checks complete unless performed.
+- [x] Record device QA as outstanding in PROGRESS.md because no physical device or Android emulator is connected; do not infer device results from desktop Chromium.
 - [ ] Fix any issue found within this same PR, rerun affected tests and repeat the relevant device check.
 
-**Exit gate:** Exact PR head passes CI and preview checks; owner device checks pass or are explicitly recorded as outstanding. PR remains draft/open until owner review and merge instruction.
+**Agent-side verification:** Current PR head `aec06ea1ad21b3d41d618fd6c5616adfb0aa25d4` passed workflow run #52512565080: 153 Node tests, 26 local Playwright tests and 26 Cloudflare preview Playwright tests. Exact preview: https://66835d37-helm-tools.alfredpanakkal.workers.dev. Static entry-point, docs and whitespace checks passed.
+
+**Exit gate:** Exact PR head passes CI and preview checks; owner device checks are explicitly recorded as outstanding. PR remains draft/open until owner review and merge instruction.
 
 ## Phase 4 — Optional Google Play Store wrapper (only if approved)
+
+**Status: Deferred — no explicit owner approval for Play Console spending, package identity or signing. This phase is not required for PWA completion.**
 
 **Decision gate:** Do not start unless the owner explicitly chooses Play Store distribution and approves account cost, package identifier and signing setup.
 
@@ -148,6 +154,8 @@
 **Exit gate:** Owner-approved Play listing and closed-test requirements are complete; TWA association is verified; installed app launches full-screen and retains PWA offline behaviour. Publication requires a separate explicit owner instruction.
 
 ## Phase 5 — Final review and handoff
+
+**Status: In progress — whole-codebase author review underway; independent Copilot review requested and pending.**
 
 - [ ] Review the complete PR diff and whole-codebase impact against AGENTS.md.
 - [ ] Confirm no calculator logic, unrelated UI, production configuration or secrets changed.
