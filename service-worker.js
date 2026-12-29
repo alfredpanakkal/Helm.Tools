@@ -48,7 +48,9 @@ self.addEventListener('fetch', event => {
           timeout
         ]);
 
-        if (!response.ok || response.status !== 200) {
+        const contentType = response.headers.get('content-type') || '';
+        const isHtml = contentType.toLowerCase().includes('text/html');
+        if (!response.ok || response.status !== 200 || !isHtml) {
           return (await cache.match('/')) || response;
         }
 
