@@ -419,3 +419,28 @@ Latest evidence on current PR head:
 - Runtime behaviour is exercised by Node VM tests and Playwright tests against both the local server and the exact Cloudflare PR preview.
 - No new application dependency, remote calculation service, account, backend, database or production configuration change was introduced.
 - Whole-codebase independent review remains part of Phase 5; this section records focused Phase 0/1 findings only.
+
+
+## 2026-12-29 — Phase 5 PWA whole-codebase author review
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-035 | Minor (offline resilience) | `service-worker.js:76-80`; `tests/offline-app-shell.test.mjs:197-210` | If Cache API `put()` failed (for example, storage quota), the outer navigation catch returned the old cached page even though the network had returned a complete successful app shell. | Isolated cache-write failure handling so the successful network response is still served while the known-good offline cache remains unchanged. Added a simulated cache-write failure regression test. | **Fixed — 156 Node tests passed in run #52514641348.** |
+| R-036 | Minor (asset freshness) | `_headers:9-24`; `tests/pwa-installability.test.mjs:86-93`; `browser-tests/offline-pwa.test.mjs:180-216` | Favicon, share and PWA icon assets used a 24-hour HTTP cache lifetime. A new service-worker cache version could therefore receive stale branding/icon files from the browser HTTP cache. | Set app-shell branding and icon assets to `public, max-age=0, must-revalidate`; bumped the app-shell cache to v4; added static header and deployed-preview header assertions. | **Fixed — direct preview headers and 26 deployed-preview browser tests passed in run #52514641348.** |
+| R-037 | Major (offline timeout correctness) | `service-worker.js:56-65`; `tests/offline-app-shell.test.mjs:165-186` | Fetch resolves when response headers arrive, not when the HTML body is fully downloaded. The original 3-second race could therefore return a response whose body stalled indefinitely instead of falling back to the cached app shell. | Consume a clone of the response body inside the same bounded race. The timeout now covers headers and body; abort returns the last known-good cached root. Added a stalled-body regression test that failed before the fix. | **Fixed — 156 Node tests and 26 local/deployed browser tests passed in run #52514641348.** |
+
+### Whole-codebase author-context review summary
+
+- Reviewed the full PR diff, the single-file application boundary, all seven calculator entry points, service-worker lifecycle, cache version/refresh/timeout logic, Cloudflare asset allowlist and response headers, manifest/icon metadata, browser tests, Node tests, README, repository guidance and CI workflow.
+- Calculator formulas, stable tool IDs, calculation handlers, local preference keys, theme logic, backend/network dependencies and unrelated UI are unchanged.
+- The worker remains limited to same-origin GET requests. Navigation cache updates require a direct canonical-root HTTP 200 HTML response. The previous cache is retained on failed network requests or cache-write errors.
+- Manifest and icons are local assets; the app still has no account, backend, database, remote calculation service or new runtime dependency.
+- No production Worker setting, route, domain, DNS record, secret or deployment was changed.
+- No new Critical or Major application/security finding remains open from this author-context review. This is not an independent security review.
+
+### Independent and owner-side gates
+
+- Independent whole-codebase review requested from Copilot on PR #42 (comment 8184212886); no review response has arrived. Existing R-003/R-018 remain open.
+- No Android/iOS device or emulator is connected. The Chrome install prompt and iOS Add to Home Screen flow remain unverified; R-020 remains open.
+- Production live/version/log verification is post-merge and remains open under R-019. PR #42 has not been merged and production was not touched.
+- Keep PR #42 draft/open. Do not merge until the independent review and owner-side installability decision are resolved.
