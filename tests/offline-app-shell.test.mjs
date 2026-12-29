@@ -57,6 +57,7 @@ function createWorker(fetchImpl, options = {}) {
   const listeners = new Map();
   const caches = new MemoryCacheStorage(options);
   const timers = [];
+  let nextTimerId = 2;
   let skipWaitingCalled = false;
   let claimCalled = false;
   const self = {
@@ -82,6 +83,10 @@ function createWorker(fetchImpl, options = {}) {
     AbortController,
     setTimeout(callback, delay) {
       timers.push(delay);
+      if (options.fireNavigationTimeout && delay === 3000) {
+        queueMicrotask(callback);
+        return 1;
+      }
       if (options.immediateTimeout) {
         queueMicrotask(callback);
         return 1;
@@ -110,14 +115,20 @@ function createWorker(fetchImpl, options = {}) {
       listeners.get(type)({ waitUntil(promise) { pending = promise; } });
       await pending;
     },
-    async navigation(path = '/') {
+    navigationWithLifetime(path = '/') {
       let responsePromise;
+      let lifetimePromise;
       listeners.get('fetch')({
         request: { method: 'GET', mode: 'navigate', url: 'https://helm.test' + path },
-        respondWith(promise) { responsePromise = promise; }
+        respondWith(promise) { responsePromise = promise; },
+        waitUntil(promise) { lifetimePromise = promise; }
       });
       assert.ok(responsePromise, 'navigation request is intercepted');
-      return responsePromise;
+      assert.ok(lifetimePromise, 'background navigation work extends the fetch event lifetime');
+      return { responsePromise, lifetimePromise };
+    },
+    async navigation(path = '/') {
+      return this.navigationWithLifetime(path).responsePromise;
     },
     fetchEvent(request) {
       let responsePromise;
@@ -133,7 +144,7 @@ function createWorker(fetchImpl, options = {}) {
 test('service worker precaches the canonical root and public shell assets only', async () => {
   const worker = createWorker(async () => new Response('network'));
   await worker.lifecycle('install');
-  const cache = await worker.caches.open('helm-tools-shell-v4');
+  const cache = await worker.caches.open('helm-tools-shell-v5');
   assert.deepEqual([...cache.entries.keys()], [
     '/', '/favicon.svg', '/share.svg', '/manifest.webmanifest',
     '/icons/icon-192.png', '/icons/icon-512.png',
@@ -285,4 +296,74 @@ test('application registers the service worker only in secure contexts', () => {
 test('Cloudflare static assets include the service worker with revalidation headers', () => {
   assert.match(assets, /^!service-worker\.js$/m);
   assert.match(headers, /\/service-worker\.js\n  Cache-Control: no-cache, must-revalidate/);
+});
+
+
+test('a response slower than three seconds serves cache first and refreshes it in the background', async () => {
+  let resolveNetwork;
+  const worker = createWorker(
+    () => new Promise(resolve => { resolveNetwork = resolve; }),
+    { fireNavigationTimeout: true }
+  );
+  await worker.lifecycle('install');
+  const navigation = worker.navigationWithLifetime('/');
+  await Promise.resolve();
+  await Promise.resolve();
+
+  const firstResponse = await navigation.responsePromise;
+  assert.equal(await firstResponse.text(), 'cached /');
+  assert.equal(typeof resolveNetwork, 'function');
+
+  resolveNetwork(new Response('late but complete app shell', {
+    status: 200,
+    headers: { 'content-type': 'text/html; charset=utf-8' }
+  }));
+  await navigation.lifetimePromise;
+
+  const cache = await worker.caches.open('helm-tools-shell-v5');
+  assert.equal(await (await cache.match('/')).text(), 'late but complete app shell');
+  assert.ok(worker.timers.includes(3000));
+  assert.ok(worker.timers.includes(30000));
+});
+
+test('a stalled response body never replaces the cached app shell', async () => {
+  const worker = createWorker(
+    async (_request, options) => new Response(new ReadableStream({
+      start(controller) {
+        options.signal.addEventListener('abort', () => controller.error(new Error('aborted')));
+      }
+    }), {
+      status: 200,
+      headers: { 'content-type': 'text/html; charset=utf-8' }
+    }),
+    { delayedTimeout: true }
+  );
+  await worker.lifecycle('install');
+  const navigation = worker.navigationWithLifetime('/');
+  const response = await navigation.responsePromise;
+  assert.equal(await response.text(), 'cached /');
+  await navigation.lifetimePromise;
+
+  const cache = await worker.caches.open('helm-tools-shell-v5');
+  assert.equal(await (await cache.match('/')).text(), 'cached /');
+  assert.ok(worker.timers.includes(30000));
+});
+
+test('bad navigation responses outside the app entry points are returned unchanged', async () => {
+  const worker = createWorker(async () => new Response('missing page', { status: 404 }));
+  await worker.lifecycle('install');
+  const response = await worker.navigation('/missing-page');
+  assert.equal(response.status, 404);
+  assert.equal(await response.text(), 'missing page');
+});
+
+test('bad index navigation may use the cached app shell fallback', async () => {
+  const worker = createWorker(async () => new Response('missing index', { status: 404 }));
+  await worker.lifecycle('install');
+  const response = await worker.navigation('/index.html');
+  assert.equal(await response.text(), 'cached /');
+});
+
+test('service worker cache version is bumped when app-shell behaviour changes', () => {
+  assert.match(workerSource, /const CACHE_NAME = 'helm-tools-shell-v5';/);
 });
