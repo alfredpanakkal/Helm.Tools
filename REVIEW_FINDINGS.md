@@ -399,3 +399,23 @@ Latest evidence on current PR head:
 - Independent fresh-context review requested from Copilot on PR #41 (comment 8130370798); response pending. Existing R-003/R-018 remain open until an independent review is received and any findings are resolved.
 - Existing R-019 production live/version/log verification and R-020 physical Android/iOS verification remain open. The PR preview is verified, but production and physical devices were not tested.
 - Keep PR #41 draft/open. Do not merge while these required review/release gates remain open.
+
+
+---
+
+## 2026-12-29 — PWA / offline app-shell review findings
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-031 | Minor (test maintenance) | `tests/cloudflare-preview-config.test.mjs:18` | The exact public asset allowlist assertion still expected the pre-PR file list and rejected the already-added `!service-worker.js` entry. | Updated the expected allowlist to include only the explicitly required service worker in addition to the existing public files. The allowlist remains restrictive. | **Fixed — 147 Node tests passed in run #52489715163.** |
+| R-032 | Major (CI reliability) | `.github/workflows/ci.yml:108,135` | Cloudflare can deploy a preview commit newer than the PR event checkout. The resolver compared that commit with a SHA unavailable in the checkout and failed before running preview tests. | Fetch the current PR head branch before comparing commit trees. Added a regression assertion for the workflow contract. The resolver now detects newer runtime changes and refuses stale previews rather than failing on a missing Git object. | **Fixed — exact preview resolution and 25 deployed browser tests passed in run #52489715163.** |
+| R-033 | Minor (offline cache safety) | `service-worker.js:51,59` | A successful HTTP 200 response could be cached as the app shell even if the response body was not HTML, replacing the usable offline page with unrelated content. | Require `text/html` in addition to HTTP 200, direct root path and non-redirected response before updating the cached shell. Added a non-HTML 200 regression test. | **Fixed — 147 Node tests and 25 local/deployed browser tests passed in run #52489715163.** |
+| R-034 | Minor (preview test assumption) | `browser-tests/offline-pwa.test.mjs:21` | The first Cloudflare preview check assumed `/index.html` redirects to `/`. The live preview instead serves the document at `/index.html` with HTTP 200. | Changed the assertion to accept either valid entry path while continuing to verify that offline navigation falls back to the cached canonical root. Recorded the observed route behaviour in the implementation plan. | **Fixed — 25 deployed browser tests passed in run #52489715163.** |
+
+### Phase 1 review summary
+
+- Reviewed the service-worker install/activate/fetch lifecycle, cache versioning, same-origin GET boundary, timeout/abort handling, cache refresh guard and offline fallback.
+- Runtime changes are isolated to `service-worker.js`; the application HTML, calculator formulas, input state, persisted preferences and UI are unchanged.
+- Runtime behaviour is exercised by Node VM tests and Playwright tests against both the local server and the exact Cloudflare PR preview.
+- No new application dependency, remote calculation service, account, backend, database or production configuration change was introduced.
+- Whole-codebase independent review remains part of Phase 5; this section records focused Phase 0/1 findings only.
