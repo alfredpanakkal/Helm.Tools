@@ -53,7 +53,12 @@ self.addEventListener('fetch', event => {
 
       try {
         const response = await Promise.race([
-          fetch(request, { signal: controller.signal }),
+          (async () => {
+            const response = await fetch(request, { signal: controller.signal });
+            // fetch() resolves at headers; consume a clone so the timeout also bounds the body.
+            await response.clone().arrayBuffer();
+            return response;
+          })(),
           timeout
         ]);
 
