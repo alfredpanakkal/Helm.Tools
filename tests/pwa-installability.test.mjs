@@ -5,6 +5,7 @@ import fs from 'node:fs';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const assets = fs.readFileSync(new URL('../.assetsignore', import.meta.url), 'utf8');
 const worker = fs.readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
+const headers = fs.readFileSync(new URL('../_headers', import.meta.url), 'utf8');
 const manifestPath = new URL('../manifest.webmanifest', import.meta.url);
 const manifestExists = fs.existsSync(manifestPath);
 const manifest = manifestExists ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : null;
@@ -79,5 +80,14 @@ test('Cloudflare asset allowlist explicitly includes the manifest and PWA icons'
     'icons/apple-touch-icon.png'
   ]) {
     assert.ok(assets.split(/\r?\n/).includes('!' + path), path + ' is publicly served');
+  }
+});
+
+test('app-shell branding and PWA icons revalidate when a new cache version installs', () => {
+  for (const path of ['/favicon.svg', '/share.svg', '/icons/*']) {
+    assert.ok(
+      headers.includes(path + '\n  Cache-Control: no-cache, must-revalidate'),
+      path + ' must revalidate so a new service-worker cache cannot inherit stale branding assets'
+    );
   }
 });
