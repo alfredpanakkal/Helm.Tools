@@ -171,11 +171,22 @@ test('PWA manifest and all install icons remain available offline', async () => 
         const response = await fetch(path);
         return { path, status: response.status, contentType: response.headers.get('content-type') };
       }));
+      const revalidationPaths = [
+        '/favicon.svg',
+        '/share.svg',
+        '/manifest.webmanifest',
+        ...paths
+      ];
+      const revalidationHeaders = await Promise.all(revalidationPaths.map(async path => {
+        const response = await fetch(path);
+        return { path, cacheControl: response.headers.get('cache-control') };
+      }));
       return {
         manifestStatus: manifestResponse.status,
         manifestContentType: manifestResponse.headers.get('content-type'),
         manifest,
         iconStatuses,
+        revalidationHeaders,
         manifestLink: document.querySelector('link[rel="manifest"]')?.getAttribute('href'),
         appleIcon: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href')
       };
@@ -189,6 +200,20 @@ test('PWA manifest and all install icons remain available offline', async () => 
     assert.equal(onlineAssets.appleIcon, '/icons/apple-touch-icon.png');
     assert.deepEqual(onlineAssets.iconStatuses.map(icon => icon.status), [200, 200, 200, 200]);
     assert.deepEqual(onlineAssets.iconStatuses.map(icon => (icon.contentType || '').split(';')[0]), ['image/png', 'image/png', 'image/png', 'image/png']);
+    if (new URL(PREVIEW_URL).hostname.endsWith('.workers.dev')) {
+      assert.deepEqual(
+        onlineAssets.revalidationHeaders.map(asset => asset.cacheControl),
+        [
+          'public, max-age=0, must-revalidate',
+          'public, max-age=0, must-revalidate',
+          'no-cache, must-revalidate',
+          'public, max-age=0, must-revalidate',
+          'public, max-age=0, must-revalidate',
+          'public, max-age=0, must-revalidate',
+          'public, max-age=0, must-revalidate'
+        ]
+      );
+    }
 
     await context.setOffline(true);
     const offlineAssets = await page.evaluate(async () => {
