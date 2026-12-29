@@ -86,7 +86,7 @@ test('Cloudflare asset allowlist explicitly includes the manifest and PWA icons'
 test('app-shell branding and PWA icons revalidate when a new cache version installs', () => {
   for (const path of ['/favicon.svg', '/share.svg', '/icons/*']) {
     assert.ok(
-      headers.includes(path + '\n  Cache-Control: no-cache, must-revalidate'),
+      headers.includes(path + '\n  Cache-Control: public, max-age=0, must-revalidate'),
       path + ' must revalidate so a new service-worker cache cannot inherit stale branding assets'
     );
   }
