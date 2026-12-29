@@ -65,7 +65,11 @@ self.addEventListener('fetch', event => {
 
         // Only a direct, canonical root response may replace the known-good app shell.
         if (url.pathname === '/' && !response.redirected) {
-          await cache.put('/', response.clone());
+          try {
+            await cache.put('/', response.clone());
+          } catch (_cacheError) {
+            // A storage failure must not hide a successful online response.
+          }
         }
 
         return response;
