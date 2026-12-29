@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'helm-tools-shell-';
-const CACHE_NAME = 'helm-tools-shell-v3';
+const CACHE_NAME = 'helm-tools-shell-v4';
 const NAVIGATION_TIMEOUT_MS = 3000;
 const APP_SHELL = [
   '/',
