@@ -107,3 +107,6 @@ The seven homepage calculator badges use inline Tabler outline SVGs. Icon names 
 ## Operational note
 
 Helm Tools is an aid for routine calculations. Verify results against approved publications, vessel procedures and bridge-team practice before using them for navigation or operational decisions.
+
+
+When changing any file in `APP_SHELL` or its offline behaviour, increment `CACHE_NAME` in `service-worker.js` (for example, from `v5` to `v6`) so existing installations activate a fresh shell cache. Keep the version assertion in `tests/offline-app-shell.test.mjs` aligned with the worker.

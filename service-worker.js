@@ -1,6 +1,7 @@
 const CACHE_PREFIX = 'helm-tools-shell-';
-const CACHE_NAME = 'helm-tools-shell-v4';
+const CACHE_NAME = 'helm-tools-shell-v5';
 const NAVIGATION_TIMEOUT_MS = 3000;
+const NAVIGATION_HARD_TIMEOUT_MS = 30000;
 const APP_SHELL = [
   '/',
   '/favicon.svg',
@@ -39,50 +40,85 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const controller = new AbortController();
-      let timeoutId;
+    const isAppEntry = url.pathname === '/' || url.pathname === '/index.html';
+    const controller = new AbortController();
+    let hardTimeoutId;
+    let navigationTimeoutId;
 
-      const timeout = new Promise((_resolve, reject) => {
-        timeoutId = setTimeout(() => {
-          controller.abort();
-          reject(new Error('Navigation request timed out'));
-        }, NAVIGATION_TIMEOUT_MS);
-      });
+    const updatePromise = (async () => {
+      const response = await fetch(request, { signal: controller.signal });
+      const contentType = response.headers.get('content-type') || '';
+      const isHtml = contentType.toLowerCase().includes('text/html');
 
-      try {
-        const response = await Promise.race([
-          (async () => {
-            const response = await fetch(request, { signal: controller.signal });
-            // fetch() resolves at headers; consume a clone so the timeout also bounds the body.
-            await response.clone().arrayBuffer();
-            return response;
-          })(),
-          timeout
-        ]);
-
-        const contentType = response.headers.get('content-type') || '';
-        const isHtml = contentType.toLowerCase().includes('text/html');
-        if (!response.ok || response.status !== 200 || !isHtml) {
-          return (await cache.match('/')) || response;
+      if (
+        url.pathname === '/' &&
+        !response.redirected &&
+        response.ok &&
+        response.status === 200 &&
+        isHtml
+      ) {
+        // Read the complete body before caching; a partial response is never a shell update.
+        await response.clone().arrayBuffer();
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put('/', response.clone());
+        } catch (_cacheError) {
+          // Cache storage failure must not hide a successful network response.
         }
-
-        // Only a direct, canonical root response may replace the known-good app shell.
-        if (url.pathname === '/' && !response.redirected) {
-          try {
-            await cache.put('/', response.clone());
-          } catch (_cacheError) {
-            // A storage failure must not hide a successful online response.
-          }
-        }
-
-        return response;
-      } catch (_error) {
-        return (await cache.match('/')) || Response.error();
-      } finally {
-        clearTimeout(timeoutId);
       }
+
+      return response;
+    })();
+
+    const hardTimeout = new Promise((_resolve, reject) => {
+      hardTimeoutId = setTimeout(() => {
+        controller.abort();
+        reject(new Error('Navigation update exceeded the 30-second hard limit'));
+      }, NAVIGATION_HARD_TIMEOUT_MS);
+    });
+
+    const boundedUpdate = Promise.race([updatePromise, hardTimeout])
+      .catch(() => null)
+      .finally(() => clearTimeout(hardTimeoutId));
+
+    // Keep the background fetch alive after the page has received its quick cached response.
+    event.waitUntil(boundedUpdate.then(() => undefined));
+
+    event.respondWith((async () => {
+      const quickResponse = await Promise.race([
+        boundedUpdate,
+        new Promise(resolve => {
+          navigationTimeoutId = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS);
+        })
+      ]);
+      clearTimeout(navigationTimeoutId);
+
+      if (quickResponse) {
+        const contentType = quickResponse.headers.get('content-type') || '';
+        const isHtml = contentType.toLowerCase().includes('text/html');
+        if (!quickResponse.ok || quickResponse.status !== 200 || !isHtml) {
+          if (isAppEntry) {
+            try {
+              const cache = await caches.open(CACHE_NAME);
+              return (await cache.match('/')) || quickResponse;
+            } catch (_cacheError) {
+              return quickResponse;
+            }
+          }
+          return quickResponse;
+        }
+        return quickResponse;
+      }
+
+      if (isAppEntry) {
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          return (await cache.match('/')) || Response.error();
+        } catch (_cacheError) {
+          return Response.error();
+        }
+      }
+      return Response.error();
     })());
     return;
   }
