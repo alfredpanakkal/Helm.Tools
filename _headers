@@ -7,10 +7,10 @@
   Cache-Control: no-cache, must-revalidate
 
 /favicon.svg
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /share.svg
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
 
 /service-worker.js
   Cache-Control: no-cache, must-revalidate
@@ -20,4 +20,4 @@
   Cache-Control: no-cache, must-revalidate
 
 /icons/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=0, must-revalidate
