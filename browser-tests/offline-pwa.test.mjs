@@ -118,3 +118,63 @@ test('a successful reconnect refreshes the cached HTML for the next offline visi
     await serverClosed;
   }
 });
+
+
+test('PWA manifest and all install icons remain available offline', async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local or Cloudflare preview');
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+
+  try {
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    await page.evaluate(async () => navigator.serviceWorker.ready);
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+    const onlineAssets = await page.evaluate(async () => {
+      const manifestResponse = await fetch('/manifest.webmanifest');
+      const manifest = manifestResponse.ok ? await manifestResponse.json() : null;
+      const paths = [
+        '/icons/icon-192.png',
+        '/icons/icon-512.png',
+        '/icons/icon-maskable-512.png',
+        '/icons/apple-touch-icon.png'
+      ];
+      const iconStatuses = await Promise.all(paths.map(async path => {
+        const response = await fetch(path);
+        return { path, status: response.status, contentType: response.headers.get('content-type') };
+      }));
+      return {
+        manifestStatus: manifestResponse.status,
+        manifest,
+        iconStatuses,
+        manifestLink: document.querySelector('link[rel="manifest"]')?.getAttribute('href'),
+        appleIcon: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href')
+      };
+    });
+
+    assert.equal(onlineAssets.manifestStatus, 200);
+    assert.equal(onlineAssets.manifestLink, '/manifest.webmanifest');
+    assert.equal(onlineAssets.appleIcon, '/icons/apple-touch-icon.png');
+    assert.deepEqual(onlineAssets.iconStatuses.map(icon => icon.status), [200, 200, 200, 200]);
+
+    await context.setOffline(true);
+    const offlineAssets = await page.evaluate(async () => {
+      const manifest = await fetch('/manifest.webmanifest');
+      const icons = await Promise.all([
+        '/icons/icon-192.png',
+        '/icons/icon-512.png',
+        '/icons/icon-maskable-512.png',
+        '/icons/apple-touch-icon.png'
+      ].map(path => fetch(path).then(response => response.status)));
+      return { manifestStatus: manifest.status, iconStatuses: icons };
+    });
+    assert.equal(offlineAssets.manifestStatus, 200);
+    assert.deepEqual(offlineAssets.iconStatuses, [200, 200, 200, 200]);
+  } finally {
+    await context.setOffline(false);
+    await context.close();
+    await browser.close();
+  }
+});
