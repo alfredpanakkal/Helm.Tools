@@ -1131,3 +1131,52 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 | 3. Release candidate and real-device QA | **Done — agent-side** | Exact-head CI and preview passed in #52512565080; physical device checks explicitly outstanding. |
 | 4. Optional Google Play TWA | **Deferred — approval-gated** | No spending, package ID selection, signing or publishing. |
 | 5. Final review and handoff | **In progress** | Whole-codebase review, resilience fixes, findings and independent review response remain. |
+
+
+## 2026-12-29 — Phase 5 author review and resilience fixes verified
+
+**Phase 5 status: Partial.** The author-context whole-codebase review is complete and all three new findings are fixed. Independent fresh-context review and physical Android/iOS install-flow verification remain open.
+
+### Final implementation verification
+
+- Latest implementation commit: `8ec138622740dd7ad4af63eaa18b18b56e0fb100`.
+- Exact PR workflow [#52514641348](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52514641348) completed successfully:
+  - Node regression suite: **156 passed, 0 failed**.
+  - Local Playwright browser suite: **26 passed, 0 failed**.
+  - Cloudflare PR preview Playwright suite: **26 passed, 0 failed**.
+  - Static app entry-point, project documentation and `git diff --check`: passed.
+- Exact Cloudflare preview: https://f2f91e3b-helm-tools.alfredpanakkal.workers.dev, deployed for commit `8ec1386`.
+- Read-only preview inspection confirmed service-worker cache `helm-tools-shell-v4`, 3,000 ms timeout, full response-body wait, and cache-write failure handling.
+- Interactive browser verification on the exact preview confirmed service-worker control, offline reload, and navigation into all seven calculator screens while offline.
+- Preview HTTP checks (same asset/header configuration on the final preview) confirmed root revalidation, worker/manifest no-cache, manifest MIME type and HTTP 200 PNG icon responses. The deployed-preview Playwright suite also asserts the app-shell asset revalidation headers.
+
+### Phase 5 findings fixed (TDD red/green)
+
+- **R-035 — Cache API write failure:** test first failed in run #52513440239 (153 passed, 1 failed). Fixed the navigation handler so a cache-write error does not replace a successful online response with stale cached HTML. Regression test passes in the final 156-test suite.
+- **R-036 — Stale icon/branding HTTP cache:** the first header regression test exposed the old 24-hour policy. Changed favicon/share/manifest-icon asset policy to revalidate, bumped the service-worker cache to v4, and added a deployed-preview header assertion. Final local and deployed browser suites pass.
+- **R-037 — Timeout only covered response headers:** regression test first failed in run #52514537941 (155 passed, 1 failed) when a 200 HTML response body stalled after headers. The worker now consumes a clone within the same 3-second race so the timeout covers the full body; the last-known-good cached root is returned on timeout. Final 156-test suite passes.
+- Updated `REVIEW_FINDINGS.md` with R-035, R-036 and R-037, all marked Fixed.
+- Run #52513328598 failed its preview resolver because the branch advanced to a runtime commit while Cloudflare was still deploying the prior preview. The exact-head run #52514641348 subsequently passed all preview checks; this stale run is superseded, not a current failure.
+- Run #52513883248 exposed a test expectation mismatch (the test expected `no-cache`, while the chosen correct policy is `public, max-age=0, must-revalidate`). The assertion was corrected to match the revalidation policy; final run #52514641348 passed.
+
+### Whole-codebase review boundary
+
+- Reviewed all changed modules and their interactions with the static single-page application, all seven calculator entry points, app-shell cache lifecycle, Cloudflare Worker asset rules/headers, manifest/icons, test suites, documentation and CI workflow.
+- No calculator formula, stable ID, calculation handler, local preference key, theme behaviour, backend, database, remote calculation service, runtime dependency, secret or production configuration was changed.
+- No Critical or Major application/security issue remains open from the author-context review.
+- An independent review was requested from Copilot on PR #42 (comment 8184212886), but no response has arrived. No subagent dispatch tool or dedicated `/code-review` / `/security-review` command is available. Existing R-003/R-018 remain open.
+- Physical Android/iOS install-flow checks remain outstanding; `adb` is unavailable and no device/emulator is attached. R-020 remains open.
+- Production live/version/log verification is post-merge and remains open under R-019. No production change or deployment occurred.
+
+### Current phase status
+
+| Phase | Status | Evidence / remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | Baseline recorded; stale asset allowlist assertion fixed. |
+| 1. Reliable offline app shell | **Done** | Offline root, 3-second full-body timeout, safe cache refresh and cache lifecycle verified. |
+| 2. Installable PWA assets and metadata | **Partial** | Manifest, icons, metadata, cache and automated preview tests pass; physical Android/iOS install-flow checks remain. |
+| 3. Release candidate and real-device QA | **Done — agent-side** | Exact-head CI and preview pass; physical device checks explicitly recorded outstanding as allowed by the plan exit gate. |
+| 4. Optional Google Play TWA | **Deferred — approval-gated** | No Play Console spend, package ID, signing or publication. |
+| 5. Final review and handoff | **Partial** | Author review and R-035–R-037 fixes complete; independent review response and owner device QA remain. |
+
+**Release decision:** Keep PR #42 draft/open. Do not merge until the independent review and owner-side installability decision are resolved.
