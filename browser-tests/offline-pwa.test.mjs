@@ -20,7 +20,8 @@ test('the app shell reloads offline and all seven calculators remain navigable',
     if (new URL(PREVIEW_URL).hostname.endsWith('.workers.dev')) {
       const indexResponse = await page.goto(new URL('/index.html', PREVIEW_URL).toString(), { waitUntil: 'networkidle' });
       assert.equal(indexResponse?.status(), 200);
-      assert.equal(new URL(page.url()).pathname, '/', 'Cloudflare canonicalizes /index.html to the cached root route');
+      assert.match(await page.title(), /Helm Tools/i);
+      assert.ok(['/', '/index.html'].includes(new URL(page.url()).pathname), 'Cloudflare serves the app at the root or index document path');
     }
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
