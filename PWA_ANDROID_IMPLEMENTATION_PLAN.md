@@ -44,7 +44,7 @@
 
 ## Review Focus
 
-- Cloudflare redirects or canonicalizes /index.html; only / must be required for app-shell recovery.
+- The current Cloudflare preview serves /index.html as HTTP 200 without redirecting it to /. Do not depend on a redirect: cache only / as the canonical shell, and verify that both / and /index.html load online while failed navigation falls back to the cached / shell.
 - Slow but nonzero connectivity must trigger the cached page without leaving a hanging navigation.
 - Failed, interrupted, redirected or non-200 responses must not overwrite a known-good cached app shell.
 - A later successful online visit must refresh the cached HTML so users do not remain on obsolete calculator logic.
@@ -55,37 +55,39 @@
 
 ## Phase 0 — Baseline and branch safety
 
-**Status:** Initial repository and PR inspection completed; recheck immediately before implementation.
+**Status: Done — repository baseline, branch safety and CI evidence recorded.**
 
-- [ ] Confirm PR #42 remains open, draft, based on main, and points to feat/offline-app-shell.
-- [ ] Read AGENTS.md, CLAUDE.md, README.md, PLAN.md, PROGRESS.md, REVIEW_FINDINGS.md, the service worker and relevant tests.
-- [ ] Record the current PR head SHA and latest CI/Cloudflare preview result.
-- [ ] Confirm the seven calculators, themes and persisted preference keys are unchanged from the PR base.
-- [ ] Record exact baseline Node and browser test results; do not infer browser coverage from a skipped job.
-- [ ] Fix the existing stale assertion in tests/cloudflare-preview-config.test.mjs: it expects the pre-PR asset allowlist and currently rejects the already-added !service-worker.js entry. Update the expected allowlist narrowly; keep the public-asset allowlist restrictive.
+- [x] Confirm PR #42 remains open, draft, based on main, and points to feat/offline-app-shell.
+- [x] Read AGENTS.md, CLAUDE.md, README.md, PLAN.md, PROGRESS.md, REVIEW_FINDINGS.md, the service worker and relevant tests.
+- [x] Record the current PR head SHA and latest CI/Cloudflare preview result.
+- [x] Confirm the seven calculators, themes and persisted preference keys are unchanged from the PR base.
+- [x] Record exact baseline Node and browser test results; do not infer browser coverage from a skipped job.
+- [x] Fix the existing stale assertion in tests/cloudflare-preview-config.test.mjs: it expected the pre-PR asset allowlist and rejected the existing !service-worker.js entry. The expected list was updated narrowly; the public-asset allowlist remains restrictive.
 
 **Exit gate:** Correct branch and PR confirmed; baseline and available CI evidence recorded; no production resource touched.
 
 ## Phase 1 — Reliable offline app shell
 
+**Status: Done — implementation and automated browser verification passed on the exact PR preview.**
+
 **Scope:** Fix PR #42's offline behaviour without changing calculator code or UI.
 
-- [ ] Remove /index.html from the precache list. Use / as the canonical cached navigation URL and offline fallback.
-- [ ] Implement a bounded navigation network attempt with a 3-second timeout. If it times out or fails, return the last known-good cached / response.
-- [ ] On successful online navigation, refresh the cached / response only when the response is HTTP 200 and usable as the app shell. Never replace the known-good cache with an error or partial response.
-- [ ] Keep interception restricted to same-origin GET requests. Do not intercept cross-origin or non-GET traffic.
-- [ ] Ensure a new cache is populated successfully before deleting older caches during activation. Keep cache versioning explicit and document when it must be incremented for a release.
-- [ ] Add Node tests for canonical root-only fallback, timeout fallback, successful cache refresh, preservation after failed/non-200 responses, same-origin GET restrictions and old-cache cleanup ordering.
-- [ ] Add browser coverage for first online visit, controlled offline reload, slow-network timeout and reconnect/update behaviour where the harness permits.
-- [ ] Update README offline instructions, including first-visit and cleared-site-data limitations.
+- [x] Remove /index.html from the precache list. Use / as the canonical cached navigation URL and offline fallback.
+- [x] Implement a bounded navigation network attempt with a 3-second timeout. If it times out or fails, return the last known-good cached / response.
+- [x] On successful online navigation, refresh the cached / response only when the response is HTTP 200 and usable as the app shell. Never replace the known-good cache with an error or partial response.
+- [x] Keep interception restricted to same-origin GET requests. Do not intercept cross-origin or non-GET traffic.
+- [x] Ensure a new cache is populated successfully before deleting older caches during activation. Keep cache versioning explicit and document when it must be incremented for a release.
+- [x] Add Node tests for canonical root-only fallback, timeout fallback, successful cache refresh, preservation after failed/non-200 responses, same-origin GET restrictions and old-cache cleanup ordering.
+- [x] Add browser coverage for first online visit, controlled offline reload, slow-network timeout and reconnect/update behaviour where the harness permits.
+- [x] Update README offline instructions, including first-visit and cleared-site-data limitations.
 
 **Verification:**
-- [ ] Run node --test tests/*.test.mjs.
-- [ ] Run node --test browser-tests/*.test.mjs with the pinned Playwright setup.
-- [ ] Run git diff --check.
-- [ ] Verify on the actual Cloudflare PR preview that / returns the app shell and /index.html redirect behaviour does not break caching.
-- [ ] Visit the preview online once, switch the browser context offline, reload and confirm all seven calculators open.
-- [ ] Reconnect and confirm a changed preview HTML response refreshes the cached shell; then repeat offline.
+- [x] Run node --test tests/*.test.mjs.
+- [x] Run node --test browser-tests/*.test.mjs with the pinned Playwright setup.
+- [x] Run git diff --check.
+- [x] Verify on the actual Cloudflare PR preview that / returns the app shell and /index.html is served successfully (the preview currently keeps the /index.html path rather than redirecting it).
+- [x] Visit the preview online once, switch the browser context offline, reload and confirm all seven calculators open.
+- [x] Reconnect and confirm a changed preview HTML response refreshes the cached shell; then repeat offline.
 
 **Exit gate:** A previously visited preview opens offline; slow network falls back within the timeout; failed responses preserve the last good shell; a successful later visit updates it.
 
