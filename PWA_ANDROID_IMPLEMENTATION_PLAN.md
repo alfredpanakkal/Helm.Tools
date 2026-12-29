@@ -62,6 +62,7 @@
 - [ ] Record the current PR head SHA and latest CI/Cloudflare preview result.
 - [ ] Confirm the seven calculators, themes and persisted preference keys are unchanged from the PR base.
 - [ ] Record exact baseline Node and browser test results; do not infer browser coverage from a skipped job.
+- [ ] Fix the existing stale assertion in tests/cloudflare-preview-config.test.mjs: it expects the pre-PR asset allowlist and currently rejects the already-added !service-worker.js entry. Update the expected allowlist narrowly; keep the public-asset allowlist restrictive.
 
 **Exit gate:** Correct branch and PR confirmed; baseline and available CI evidence recorded; no production resource touched.
 
