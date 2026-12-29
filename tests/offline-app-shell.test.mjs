@@ -1,28 +1,217 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
-const worker = fs.readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
+const workerSource = fs.readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const assets = fs.readFileSync(new URL('../.assetsignore', import.meta.url), 'utf8');
 const headers = fs.readFileSync(new URL('../_headers', import.meta.url), 'utf8');
 
-test('service worker precaches the complete static app shell', () => {
-  for (const path of ['/', '/index.html', '/favicon.svg', '/share.svg']) {
-    assert.ok(worker.includes(`'${path}'`), `${path} is precached`);
+class MemoryCache {
+  constructor() {
+    this.entries = new Map();
   }
-  assert.match(worker, /cache\.addAll\(APP_SHELL\)/);
+
+  async addAll(paths) {
+    for (const path of paths) {
+      this.entries.set(path, new Response('cached ' + path, { status: 200 }));
+    }
+  }
+
+  async match(request) {
+    const key = typeof request === 'string' ? request : new URL(request.url).pathname;
+    const response = this.entries.get(key);
+    return response ? response.clone() : undefined;
+  }
+
+  async put(request, response) {
+    const key = typeof request === 'string' ? request : new URL(request.url).pathname;
+    this.entries.set(key, response.clone());
+  }
+}
+
+class MemoryCacheStorage {
+  constructor() {
+    this.entries = new Map();
+  }
+
+  async open(name) {
+    if (!this.entries.has(name)) this.entries.set(name, new MemoryCache());
+    return this.entries.get(name);
+  }
+
+  async keys() {
+    return [...this.entries.keys()];
+  }
+
+  async delete(name) {
+    return this.entries.delete(name);
+  }
+}
+
+function createWorker(fetchImpl, options = {}) {
+  const listeners = new Map();
+  const caches = new MemoryCacheStorage();
+  const timers = [];
+  let skipWaitingCalled = false;
+  let claimCalled = false;
+  const self = {
+    location: new URL('https://helm.test/'),
+    addEventListener(type, callback) {
+      listeners.set(type, callback);
+    },
+    async skipWaiting() {
+      skipWaitingCalled = true;
+    },
+    clients: {
+      async claim() {
+        claimCalled = true;
+      }
+    }
+  };
+  const sandbox = {
+    self,
+    caches,
+    fetch: fetchImpl,
+    URL,
+    Response,
+    AbortController,
+    setTimeout(callback, delay) {
+      timers.push(delay);
+      if (options.immediateTimeout) {
+        queueMicrotask(callback);
+        return 1;
+      }
+      return setTimeout(callback, delay);
+    },
+    clearTimeout(id) {
+      if (id !== 1) clearTimeout(id);
+    }
+  };
+
+  vm.runInNewContext(workerSource, sandbox, { filename: 'service-worker.js' });
+
+  return {
+    caches,
+    timers,
+    get skipWaitingCalled() {
+      return skipWaitingCalled;
+    },
+    get claimCalled() {
+      return claimCalled;
+    },
+    async lifecycle(type) {
+      let pending;
+      listeners.get(type)({ waitUntil(promise) { pending = promise; } });
+      await pending;
+    },
+    async navigation(path = '/') {
+      let responsePromise;
+      listeners.get('fetch')({
+        request: { method: 'GET', mode: 'navigate', url: 'https://helm.test' + path },
+        respondWith(promise) { responsePromise = promise; }
+      });
+      assert.ok(responsePromise, 'navigation request is intercepted');
+      return responsePromise;
+    },
+    fetchEvent(request) {
+      let responsePromise;
+      listeners.get('fetch')({
+        request,
+        respondWith(promise) { responsePromise = promise; }
+      });
+      return responsePromise;
+    }
+  };
+}
+
+test('service worker precaches the canonical root and public shell assets only', async () => {
+  const worker = createWorker(async () => new Response('network'));
+  await worker.lifecycle('install');
+  const cache = await worker.caches.open('helm-tools-shell-v2');
+  assert.deepEqual([...cache.entries.keys()], ['/', '/favicon.svg', '/share.svg']);
+  assert.equal(worker.skipWaitingCalled, true);
 });
 
-test('service worker provides an offline navigation fallback', () => {
-  assert.match(worker, /request\.mode === 'navigate'/);
-  assert.match(worker, /fetch\(request\)\.catch/);
-  assert.match(worker, /cache\.match\('\/index\.html'\)/);
+test('offline navigation falls back to the cached canonical root', async () => {
+  const worker = createWorker(async () => { throw new Error('offline'); });
+  await worker.lifecycle('install');
+  const response = await worker.navigation('/');
+  assert.equal(await response.text(), 'cached /');
 });
 
-test('service worker limits interception to same-origin GET requests', () => {
-  assert.match(worker, /request\.method !== 'GET'/);
-  assert.match(worker, /url\.origin !== self\.location\.origin/);
+test('navigation uses a three-second bounded network attempt', async () => {
+  const worker = createWorker(
+    (_request, options) => new Promise((_resolve, reject) => {
+      options.signal.addEventListener('abort', () => reject(new Error('aborted')));
+    }),
+    { immediateTimeout: true }
+  );
+  await worker.lifecycle('install');
+  const response = await worker.navigation('/');
+  assert.equal(await response.text(), 'cached /');
+  assert.ok(worker.timers.includes(3000));
+});
+
+test('successful root navigation refreshes the cached app shell', async () => {
+  const worker = createWorker(async () => new Response('fresh app shell', { status: 200 }));
+  await worker.lifecycle('install');
+  const response = await worker.navigation('/');
+  assert.equal(await response.text(), 'fresh app shell');
+  const cache = await worker.caches.open('helm-tools-shell-v2');
+  assert.equal(await (await cache.match('/')).text(), 'fresh app shell');
+});
+
+test('non-successful navigation preserves and serves the last known-good shell', async () => {
+  const worker = createWorker(async () => new Response('server error', { status: 503 }));
+  await worker.lifecycle('install');
+  const response = await worker.navigation('/');
+  assert.equal(await response.text(), 'cached /');
+  const cache = await worker.caches.open('helm-tools-shell-v2');
+  assert.equal(await (await cache.match('/')).text(), 'cached /');
+});
+
+test('redirected navigation does not replace the cached canonical shell', async () => {
+  const redirected = {
+    status: 200,
+    ok: true,
+    redirected: true,
+    clone() { return new Response('redirected shell', { status: 200 }); }
+  };
+  const worker = createWorker(async () => redirected);
+  await worker.lifecycle('install');
+  const response = await worker.navigation('/');
+  assert.equal(response.redirected, true);
+  const cache = await worker.caches.open('helm-tools-shell-v2');
+  assert.equal(await (await cache.match('/')).text(), 'cached /');
+});
+
+test('a new shell cache is installed before older versions are deleted', async () => {
+  const worker = createWorker(async () => new Response('network'));
+  await worker.caches.open('helm-tools-shell-v1');
+  await worker.lifecycle('install');
+  assert.ok((await worker.caches.keys()).includes('helm-tools-shell-v1'));
+  await worker.lifecycle('activate');
+  assert.deepEqual(await worker.caches.keys(), ['helm-tools-shell-v2']);
+  assert.equal(worker.claimCalled, true);
+});
+
+test('service worker ignores cross-origin and non-GET requests', () => {
+  let fetchCalls = 0;
+  const worker = createWorker(async () => {
+    fetchCalls += 1;
+    return new Response('network');
+  });
+  const crossOrigin = worker.fetchEvent({
+    method: 'GET', mode: 'navigate', url: 'https://elsewhere.test/'
+  });
+  const nonGet = worker.fetchEvent({
+    method: 'POST', mode: 'navigate', url: 'https://helm.test/'
+  });
+  assert.equal(crossOrigin, undefined);
+  assert.equal(nonGet, undefined);
+  assert.equal(fetchCalls, 0);
 });
 
 test('application registers the service worker only in secure contexts', () => {
