@@ -23,6 +23,10 @@
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" id="themeColor" content="#161c1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Helm Tools">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <style>
         /* ============================================
@@ -5118,6 +5122,15 @@
     calculateSpeed();
     calculateInterpolation();
     calculateAnchorage();
+
+    // Cache the app shell so all calculators remain available after the first online visit.
+    if ('serviceWorker' in navigator && window.isSecureContext) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/service-worker.js').catch(error => {
+                console.warn('Helm Tools offline support could not be enabled:', error);
+            });
+        }, { once: true });
+    }
 </script>
 
 </body>

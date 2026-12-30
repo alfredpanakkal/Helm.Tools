@@ -413,3 +413,63 @@ Latest evidence on current PR head:
 | F4 | Major | index.html — decimalToTime() | Absolute-value formatting discarded the sign of negative elapsed time. | Prefix a minus sign only when the displayed components are nonzero. | Fixed in PR #43; negative and negative-zero tests pass. |
 
 **Verification:** Implementation workflow #52522272653 passed 143 Node tests, 23 local Playwright tests and 23 deployed-preview Playwright tests. The test-only commit #c61bb01 first reproduced six failures. PR #43 remains draft/open and unmerged. No production changes occurred.
+
+
+---
+
+## 2026-12-29 — PWA / offline app-shell review findings
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-031 | Minor (test maintenance) | `tests/cloudflare-preview-config.test.mjs:18` | The exact public asset allowlist assertion still expected the pre-PR file list and rejected the already-added `!service-worker.js` entry. | Updated the expected allowlist to include only the explicitly required service worker in addition to the existing public files. The allowlist remains restrictive. | **Fixed — 147 Node tests passed in run #52489715163.** |
+| R-032 | Major (CI reliability) | `.github/workflows/ci.yml:108,135` | Cloudflare can deploy a preview commit newer than the PR event checkout. The resolver compared that commit with a SHA unavailable in the checkout and failed before running preview tests. | Fetch the current PR head branch before comparing commit trees. Added a regression assertion for the workflow contract. The resolver now detects newer runtime changes and refuses stale previews rather than failing on a missing Git object. | **Fixed — exact preview resolution and 25 deployed browser tests passed in run #52489715163.** |
+| R-033 | Minor (offline cache safety) | `service-worker.js:51,59` | A successful HTTP 200 response could be cached as the app shell even if the response body was not HTML, replacing the usable offline page with unrelated content. | Require `text/html` in addition to HTTP 200, direct root path and non-redirected response before updating the cached shell. Added a non-HTML 200 regression test. | **Fixed — 147 Node tests and 25 local/deployed browser tests passed in run #52489715163.** |
+| R-034 | Minor (preview test assumption) | `browser-tests/offline-pwa.test.mjs:21` | The first Cloudflare preview check assumed `/index.html` redirects to `/`. The live preview instead serves the document at `/index.html` with HTTP 200. | Changed the assertion to accept either valid entry path while continuing to verify that offline navigation falls back to the cached canonical root. Recorded the observed route behaviour in the implementation plan. | **Fixed — 25 deployed browser tests passed in run #52489715163.** |
+
+### Phase 1 review summary
+
+- Reviewed the service-worker install/activate/fetch lifecycle, cache versioning, same-origin GET boundary, timeout/abort handling, cache refresh guard and offline fallback.
+- Runtime changes are isolated to `service-worker.js`; the application HTML, calculator formulas, input state, persisted preferences and UI are unchanged.
+- Runtime behaviour is exercised by Node VM tests and Playwright tests against both the local server and the exact Cloudflare PR preview.
+- No new application dependency, remote calculation service, account, backend, database or production configuration change was introduced.
+- Whole-codebase independent review remains part of Phase 5; this section records focused Phase 0/1 findings only.
+
+
+## 2026-12-29 — Phase 5 PWA whole-codebase author review
+
+| ID | Severity | File / line | Problem | Fix | Status |
+|---|---|---|---|---|---|
+| R-035 | Minor (offline resilience) | `service-worker.js:76-80`; `tests/offline-app-shell.test.mjs:197-210` | If Cache API `put()` failed (for example, storage quota), the outer navigation catch returned the old cached page even though the network had returned a complete successful app shell. | Isolated cache-write failure handling so the successful network response is still served while the known-good offline cache remains unchanged. Added a simulated cache-write failure regression test. | **Fixed — 156 Node tests passed in run #52514641348.** |
+| R-036 | Minor (asset freshness) | `_headers:9-24`; `tests/pwa-installability.test.mjs:86-93`; `browser-tests/offline-pwa.test.mjs:180-216` | Favicon, share and PWA icon assets used a 24-hour HTTP cache lifetime. A new service-worker cache version could therefore receive stale branding/icon files from the browser HTTP cache. | Set app-shell branding and icon assets to `public, max-age=0, must-revalidate`; bumped the app-shell cache to v4; added static header and deployed-preview header assertions. | **Fixed — direct preview headers and 26 deployed-preview browser tests passed in run #52514641348.** |
+| R-037 | Major (offline timeout correctness) | `service-worker.js:56-65`; `tests/offline-app-shell.test.mjs:165-186` | Fetch resolves when response headers arrive, not when the HTML body is fully downloaded. The original 3-second race could therefore return a response whose body stalled indefinitely instead of falling back to the cached app shell. | Consume a clone of the response body inside the same bounded race. The timeout now covers headers and body; abort returns the last known-good cached root. Added a stalled-body regression test that failed before the fix. | **Fixed — 156 Node tests and 26 local/deployed browser tests passed in run #52514641348.** |
+
+### Whole-codebase author-context review summary
+
+- Reviewed the full PR diff, the single-file application boundary, all seven calculator entry points, service-worker lifecycle, cache version/refresh/timeout logic, Cloudflare asset allowlist and response headers, manifest/icon metadata, browser tests, Node tests, README, repository guidance and CI workflow.
+- Calculator formulas, stable tool IDs, calculation handlers, local preference keys, theme logic, backend/network dependencies and unrelated UI are unchanged.
+- The worker remains limited to same-origin GET requests. Navigation cache updates require a direct canonical-root HTTP 200 HTML response. The previous cache is retained on failed network requests or cache-write errors.
+- Manifest and icons are local assets; the app still has no account, backend, database, remote calculation service or new runtime dependency.
+- No production Worker setting, route, domain, DNS record, secret or deployment was changed.
+- No new Critical or Major application/security finding remains open from this author-context review. This is not an independent security review.
+
+### Independent and owner-side gates
+
+- Independent whole-codebase review requested from Copilot on PR #42 (comment 8184212886); no review response has arrived. Existing R-003/R-018 remain open.
+- No Android/iOS device or emulator is connected. The Chrome install prompt and iOS Add to Home Screen flow remain unverified; R-020 remains open.
+- Production live/version/log verification is post-merge and remains open under R-019. PR #42 has not been merged and production was not touched.
+- Keep PR #42 draft/open. Do not merge until the independent review and owner-side installability decision are resolved.
+
+
+---
+
+## 2026-12-29 — Owner-supplied Service Worker faults F5–F7
+
+| Finding | Severity | Location | Root cause | Fix | Status |
+|---|---|---|---|---|---|
+| F5 | Major | service-worker.js — navigation fetch handler | The 3-second timeout aborted a valid slow download, so a consistently slow connection could keep an old shell indefinitely. | Return cached / at the 3-second response deadline while the original fetch and complete-body read continue under synchronously registered event.waitUntil(); enforce a 30-second hard abort limit. Cache only a complete, direct, non-redirected HTTP 200 HTML response for /. | Fixed in PR #42 head 5565a97; slow-response refresh and stalled-body tests pass. |
+| F6 | Minor | service-worker.js — unsuccessful navigation response | Any failed/non-HTML navigation could be replaced by the app shell, including unrelated paths and missing pages. | Restrict cached-app fallback to / and /index.html; return network responses unchanged for all other paths. | Fixed in PR #42 head 5565a97; missing-page and index-fallback tests pass. |
+| F7 | Minor | service-worker.js — CACHE_NAME | Cache-first shell assets could remain stale after app-shell changes unless the cache version changed. | Bump cache version to v5 and document the release-time version bump; assert the version in tests. | Fixed in PR #42 head 5565a97. |
+
+**Verification:** Workflow #52522985857 passed 161 Node tests, 26 local Playwright tests and 26 Cloudflare preview Playwright tests. Preview: https://0c22b065-helm-tools.alfredpanakkal.workers.dev. PR #42 remains draft/open; no production change occurred.
+
+**Separate calculator scope:** F1–F4 are handled in PR #43 from main. After PR #43 is merged by the owner, update PR #42 from main and rerun all checks.

@@ -976,3 +976,257 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Workflow #52530842273 passed: 143/143 Node tests, 27/27 local Playwright tests, 27/27 deployed Cloudflare-preview Playwright tests, and all static repository checks.
 - Cloudflare preview was resolved to the exact deployed commit `15d1b1347b27ec89a5dd7350103991e3390526d0`; F1–F4 browser tests passed against that preview.
 - PR #43 remains draft/open. No merge or production deployment was performed. Physical-device verification and independent review remain outstanding.
+
+
+## 2026-12-29 — PWA / mobile installation plan committed
+
+- Added [PWA_ANDROID_IMPLEMENTATION_PLAN.md](PWA_ANDROID_IMPLEMENTATION_PLAN.md) as the phase-by-phase implementation and verification roadmap for PR #42.
+- PR #42 remains open, draft and unmerged on feat/offline-app-shell. Planning changes are being added to this same PR.
+- The roadmap covers offline app-shell reliability, installability metadata/icons, Cloudflare preview verification, Android/iOS device QA, final review and optional Play Store TWA packaging.
+- The source PR implementation has not yet been changed by this planning update. The three identified service-worker issues remain open: /index.html cache/fallback, missing 3-second timeout, and lack of safe successful-response cache refresh.
+- Automated CI and preview verification for the newly committed plan have not yet been reported. Physical-device QA remains an owner-side gate. No production Worker settings or deployment were changed.
+- Plan commit: 51b5c3167c9be75b202464839f6ecbc47d615dbe.
+
+
+### CI baseline finding — PR #42 plan update
+
+- PR workflow run [#52485447054](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52485447054) failed in the Node regression suite: **139 passed, 1 failed**.
+- The failing test is “Worker asset upload is restricted to the public app files” in tests/cloudflare-preview-config.test.mjs. Its expected .assetsignore array omits the existing !service-worker.js entry added by PR #42. This is a stale test expectation, not evidence that the Worker uploaded an unintended file.
+- The browser regression job was skipped because the static-check job failed.
+- Added this as a Phase 0 prerequisite in PWA_ANDROID_IMPLEMENTATION_PLAN.md: update the expected allowlist narrowly, retaining the restrictive allowlist, then rerun CI.
+- No test or application code was changed in this plan-only update.
+
+
+---
+
+## 2026-12-29 — PWA / Android plan execution
+
+**Active plan:** [PWA_ANDROID_IMPLEMENTATION_PLAN.md](PWA_ANDROID_IMPLEMENTATION_PLAN.md)
+**PR:** [#42](https://github.com/alfredpanakkal/Helm.Tools/pull/42) — draft, open, unmerged
+**Branch:** feat/offline-app-shell
+**Base:** main at 9f627b4adc11ee4efe082b1593a2622aae7261f1
+**Current recorded head at this update:** 60b085338f62d5dd02538669705b052eac07b3de
+**Branch relationship:** 17 commits ahead of main, 0 behind. Other open PRs #40 and #36 were inspected and left untouched.
+
+### Phase status
+
+| Phase | Status | Evidence / remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | Read the active plan, README, AGENTS.md, CLAUDE.md, PLAN.md, PROGRESS.md, REVIEW_FINDINGS.md, CI workflow, service worker and relevant tests. Inspected recent commit history, branches and open PRs. PR CI run [#52486038491](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52486038491) passed: 140 Node tests, 23 local browser tests and 23 deployed Cloudflare preview browser tests. Static entry-point, docs and whitespace checks passed. |
+| 1. Reliable offline app shell | **Partial — implementation committed; final browser run pending** | Added runtime service-worker regression tests; fixed canonical root fallback, 3-second timeout, safe HTTP 200 refresh, v2 cache lifecycle and browser offline reload test. README updated. Node suite passed 145/145 in run [#52486601069](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52486601069); local and deployed browser tests for the final head are still running in newer workflow runs. |
+| 2. Installable PWA assets and metadata | Not started | Manifest, icons, iOS metadata and asset allowlist remain to be implemented. |
+| 3. Release candidate and real-device QA | Not started | Exact-head preview and owner-side Android/iOS device checks remain. |
+| 4. Optional Google Play TWA | Not started — approval gate | No Play Console spending, package ID selection or signing work without explicit owner approval. |
+| 5. Final review and handoff | Not started | Whole-codebase and independent review, final evidence and PR handoff remain. |
+
+### Phase 0 findings and decisions
+
+- Repository is a static vanilla-JavaScript app with no application build, lint or TypeScript scripts configured. The applicable automated checks are the Node regression suite and Playwright browser suite.
+- Local checkout/dependency installation/CLI execution are unavailable in this execution environment; CI is the execution path. CI installs the pinned development dependencies and runs the configured suites.
+- Open PRs at baseline: #42 (this work), #40 (Bento dashboard documentation) and #36 (Speed/Time/Distance follow-up documentation). No unrelated PR or branch was merged or modified.
+- Fixed a stale test expectation in tests/cloudflare-preview-config.test.mjs: it did not include the existing !service-worker.js allowlist entry. The allowlist remains restrictive. CI run #52486038491 then passed 140/140 Node tests and both 23-test browser suites.
+- No production Worker, DNS, route, secret or deployment configuration was changed.
+
+### Phase 1 implementation
+
+- Test-first regression commit: [07cdbeb](https://github.com/alfredpanakkal/Helm.Tools/commit/07cdbeb1c3e6b7fa03c3f723d1d999a1e74d41e8). The expected red run [#52486442249](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52486442249) showed 138 passed and 7 failed specifically on missing root fallback, timeout, successful refresh, non-200 preservation, redirect handling and cache version lifecycle.
+- Implementation commit: [245c3cb](https://github.com/alfredpanakkal/Helm.Tools/commit/245c3cb4ad83f4b551cd8b9675f31ffb796ebcd7).
+- Browser offline reload test: [30a5fa0](https://github.com/alfredpanakkal/Helm.Tools/commit/30a5fa0cad873e550f118913cf9c444ae70ed71e).
+- README behaviour documentation: [60b0853](https://github.com/alfredpanakkal/Helm.Tools/commit/60b085338f62d5dd02538669705b052eac07b3de).
+- Changed files: service-worker.js, tests/offline-app-shell.test.mjs, browser-tests/offline-pwa.test.mjs and README.md.
+- Service worker now precaches / rather than /index.html, uses a 3-second bounded network attempt, serves the known-good cached root on failure/non-success, refreshes only direct successful root navigations, restricts interception to same-origin GET, and activates a new versioned cache before removing old versions.
+- No calculator formulas, calculator UI, stored preference keys, production settings or runtime dependencies changed.
+- Current risks/gates: deployed browser verification for the new offline test is pending; Cloudflare redirect behaviour for /index.html must still be verified against the current preview; real-device QA remains owner-side.
+
+### Tooling and verification limitations
+
+- No local Git checkout is mounted, so commands could not be run directly in a local shell. GitHub Actions CI is used for Node and Playwright execution.
+- No lint, type-check or production-build scripts exist in this static repository; these are not represented as passed checks.
+- Physical Android/iOS devices are not accessible to this execution environment.
+
+
+## 2026-12-29 — Phase 1 complete: reliable offline app shell
+
+**Status: Done.** Phase 0 and Phase 1 exit gates are satisfied.
+
+- Latest verification commit: [2cff93f](https://github.com/alfredpanakkal/Helm.Tools/commit/2cff93fdfd25bcbcbc2919ebc0fee898c9502a6d).
+- Full PR workflow run [#52489715163](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52489715163) passed:
+  - Node regression suite: **147 passed, 0 failed**.
+  - Local Playwright browser suite: **25 passed, 0 failed**.
+  - Cloudflare PR preview Playwright suite: **25 passed, 0 failed**.
+  - Static app entry-point, documentation and `git diff --check`: passed.
+- Exact deployed preview used by that run: https://3603fd49-helm-tools.alfredpanakkal.workers.dev (deployed commit 2cff93f).
+- Browser coverage includes initial online visit, service-worker control, offline reload, all seven calculators opening offline, and a successful reconnect refreshing cached HTML for the next offline visit.
+- Cloudflare route observation: the preview serves `/index.html` with HTTP 200 and retains that path; it does **not** redirect to `/`. The test was corrected to accept either valid app path. The service worker still caches only canonical `/` and uses that cached root for offline navigation fallback. This is a correction to the plan's earlier redirect assumption, based on the live preview.
+- The service worker now caches only successful HTTP 200 HTML root responses. Non-HTML 200 responses, redirects, errors and failed requests do not replace the known-good shell.
+- The preview resolver workflow now fetches the current PR branch before comparing a newer Cloudflare preview commit with an older workflow checkout. This prevents false failures when concurrent documentation/test commits advance the preview.
+- A test-only assertion that had omitted the existing `!service-worker.js` asset allowlist entry was corrected; the allowlist remains explicit and restrictive.
+- No production Worker, domain, route, DNS, secret or deployment settings changed. No calculator formulas, state keys or calculator UI changed.
+
+### Updated phase status
+
+| Phase | Status | Remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | None |
+| 1. Reliable offline app shell | **Done** | None |
+| 2. Installable PWA assets and metadata | Not started | Manifest, icons, metadata, caching and installability tests |
+| 3. Release candidate and real-device QA | Not started | Exact-head preview plus owner-side Android/iOS checks |
+| 4. Optional Google Play TWA | Approval-gated | Do not spend or choose irreversible app identity without explicit approval |
+| 5. Final review and handoff | Not started | Whole-codebase review and final evidence |
+
+### Phase 1 decisions
+
+- Keep `/` as the sole canonical cached app-shell key; do not precache `/index.html`.
+- Do not depend on Cloudflare redirect behaviour. Both `/` and `/index.html` are accepted as valid online entry paths; offline fallback always serves the cached root response.
+- Cache refresh requires HTTP 200 plus `text/html`, a direct root request and a non-redirected response.
+- The 3-second timeout aborts the network request and falls back to the last known-good root.
+- Cache version is now v2; future app-shell changes must increment it. New shell precache must complete before old cache deletion.
+
+
+## 2026-12-29 — Phase 2 implementation complete; physical install QA outstanding
+
+**Phase status: Partial.** PWA implementation and automated verification are complete. Android Chrome and iOS Safari install-flow confirmation remains part of Phase 3 because no Android/iOS device or Android emulator is attached to this execution environment.
+
+- Exact implementation/verification head: `3320f17f771316df51f4df57810f52f2a70b8145`.
+- Full PR workflow [#52495891350](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52495891350) passed on that exact head:
+  - Node regression tests: **153 passed, 0 failed**.
+  - Local Playwright browser tests: **26 passed, 0 failed**.
+  - Cloudflare PR preview Playwright tests: **26 passed, 0 failed**.
+  - Static app entry-point, documentation and `git diff --check`: passed.
+- Exact deployed preview: https://b92411ac-helm-tools.alfredpanakkal.workers.dev (Cloudflare reported deployed commit `3320f17`).
+- Added `manifest.webmanifest` with stable app identity, standalone display and Helm theme/background colors.
+- Added local PNG icons: 192×192, 512×512, maskable 512×512 and 180×180 Apple touch icon. Inspected the maskable icon: solid background, centered mark and safe-area margin.
+- Added manifest/theme/iOS home-screen metadata to `index.html`.
+- Added manifest and all icons to the service-worker app shell and the explicit Cloudflare asset allowlist.
+- Added `tests/pwa-installability.test.mjs` for manifest, metadata, icon dimensions, cache entries and allowlisting.
+- Extended `browser-tests/offline-pwa.test.mjs` to verify manifest MIME type, all icon HTTP 200/image/png responses, service-worker control and offline availability.
+- Updated README with Android Chrome and iOS Safari installation steps.
+- No runtime dependencies, calculator logic, formulas, preference keys, production Worker settings, routes, domains, secrets or DNS were changed.
+- Android emulator QA skill was consulted, but `adb` is not installed and no emulator/device is attached. Therefore Android install prompt and iOS Add to Home Screen behaviour are not claimed as tested.
+
+### Phase status after Phase 2
+
+| Phase | Status | Evidence / remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | CI baseline recorded; stale allowlist assertion fixed. |
+| 1. Reliable offline app shell | **Done** | 147 Node tests, 25 local and 25 preview browser tests passed in run #52489715163. |
+| 2. Installable PWA assets and metadata | **Partial** | Manifest, icons, metadata, caching and automated install/offline tests pass in run #52495891350; physical Android/iOS install-flow checks remain. |
+| 3. Release candidate and real-device QA | **Partial / in progress** | Exact preview and browser checks pass; physical-device QA is not available to this execution environment. |
+| 4. Optional Google Play TWA | **Deferred — approval-gated** | No Play Store approval requested; no package ID, signing key or spend initiated. |
+| 5. Final review and handoff | **Not started** | Whole-codebase review and review-finding reconciliation remain. |
+
+### Phase 3 — agent-side verification
+
+- [x] Exact current PR head passed Node/static checks.
+- [x] Exact Cloudflare preview was resolved and deployed at the matching commit.
+- [x] Preview browser suite passed all 26 tests, including offline app-shell, seven calculator navigation, cache refresh and PWA manifest/icon availability.
+- [ ] Physical Android test: install from preview, restart in airplane mode, run all seven calculators, test keyboard/Back/rotation/themes and pinned-tool persistence.
+- [ ] Physical iOS Safari test if an iPhone/iPad is available.
+- [ ] Record physical-device model, OS/browser and evidence after owner-side testing.
+
+**Tooling limitation:** `adb` is absent in the current execution environment; no physical mobile device is connected. The Android emulator QA plugin therefore cannot execute its device-driven workflow here. No physical-device result is inferred from desktop Chromium tests.
+
+
+## 2026-12-29 — Phase 3 agent-side release-candidate verification complete
+
+**Status: Done for agent-side work.** The Phase 3 exit gate allows owner device checks to remain outstanding when they are explicitly recorded; they are not represented as passed.
+
+- Exact PR head `aec06ea1ad21b3d41d618fd6c5616adfb0aa25d4` passed workflow [#52512565080](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52512565080):
+  - Node regression tests: **153 passed, 0 failed**.
+  - Local Playwright browser tests: **26 passed, 0 failed**.
+  - Cloudflare preview Playwright tests: **26 passed, 0 failed**.
+  - Static app entry-point, documentation and `git diff --check`: passed.
+- Cloudflare preview: https://66835d37-helm-tools.alfredpanakkal.workers.dev, deployed for the exact PR head `aec06ea`.
+- Read-only HTTP verification on the preview confirmed:
+  - `/` and `/index.html`: HTTP 200, `text/html`, `public, max-age=0, must-revalidate`.
+  - `/service-worker.js`: HTTP 200, JavaScript, `no-cache, must-revalidate`, `Service-Worker-Allowed: /`.
+  - `/manifest.webmanifest`: HTTP 200, `application/manifest+json`, `no-cache, must-revalidate`.
+  - All four PNG icon assets: HTTP 200, `image/png`, expected dimensions already verified by Node tests.
+- Browser preview tests cover the seven calculators opening offline, reconnect/cache refresh, manifest delivery, icon response types/statuses, service-worker control and offline availability of the install assets.
+- Owner-side physical Android/iOS tests remain outstanding. The Android emulator QA skill was consulted, but `adb` is unavailable and no mobile device/emulator is attached. Do not mark install prompt, iOS Add to Home Screen, airplane-mode restart, keyboard, Android Back, rotation or physical persistence checks as passed.
+- No production deployment, Worker settings, routes, domains, secrets or DNS were changed.
+
+### Plan/documentation authority reconciliation
+
+- `AGENTS.md` contains an older instruction to use `build/integration` as the staging branch. The active authoritative plan explicitly directs all work into PR #42 on `feat/offline-app-shell`; that plan instruction was followed.
+- The earlier appended PWA note in `PLAN.md` said implementation had not started. It was stale relative to the subsequent Phase 1/2 commits and has been corrected to the current phase state.
+- The heading “Current Baseline” in the active plan described the pre-Phase-0 state. It has been renamed “Initial Baseline (before Phase 0)” so it is not mistaken for the current implementation.
+
+### Phase status
+
+| Phase | Status | Evidence / remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | Baseline and CI recorded; stale asset allowlist assertion fixed. |
+| 1. Reliable offline app shell | **Done** | 147 Node, 25 local and 25 preview browser tests passed in #52489715163. |
+| 2. Installable PWA assets and metadata | **Partial** | Implementation and automated tests pass; physical Android/iOS install-flow confirmation remains. |
+| 3. Release candidate and real-device QA | **Done — agent-side** | Exact-head CI and preview passed in #52512565080; physical device checks explicitly outstanding. |
+| 4. Optional Google Play TWA | **Deferred — approval-gated** | No spending, package ID selection, signing or publishing. |
+| 5. Final review and handoff | **In progress** | Whole-codebase review, resilience fixes, findings and independent review response remain. |
+
+
+## 2026-12-29 — Phase 5 author review and resilience fixes verified
+
+**Phase 5 status: Partial.** The author-context whole-codebase review is complete and all three new findings are fixed. Independent fresh-context review and physical Android/iOS install-flow verification remain open.
+
+### Final implementation verification
+
+- Latest implementation commit: `8ec138622740dd7ad4af63eaa18b18b56e0fb100`.
+- Exact PR workflow [#52514641348](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52514641348) completed successfully:
+  - Node regression suite: **156 passed, 0 failed**.
+  - Local Playwright browser suite: **26 passed, 0 failed**.
+  - Cloudflare PR preview Playwright suite: **26 passed, 0 failed**.
+  - Static app entry-point, project documentation and `git diff --check`: passed.
+- Exact Cloudflare preview: https://f2f91e3b-helm-tools.alfredpanakkal.workers.dev, deployed for commit `8ec1386`.
+- Read-only preview inspection confirmed service-worker cache `helm-tools-shell-v4`, 3,000 ms timeout, full response-body wait, and cache-write failure handling.
+- Interactive browser verification on the exact preview confirmed service-worker control, offline reload, and navigation into all seven calculator screens while offline.
+- Preview HTTP checks (same asset/header configuration on the final preview) confirmed root revalidation, worker/manifest no-cache, manifest MIME type and HTTP 200 PNG icon responses. The deployed-preview Playwright suite also asserts the app-shell asset revalidation headers.
+
+### Phase 5 findings fixed (TDD red/green)
+
+- **R-035 — Cache API write failure:** test first failed in run #52513440239 (153 passed, 1 failed). Fixed the navigation handler so a cache-write error does not replace a successful online response with stale cached HTML. Regression test passes in the final 156-test suite.
+- **R-036 — Stale icon/branding HTTP cache:** the first header regression test exposed the old 24-hour policy. Changed favicon/share/manifest-icon asset policy to revalidate, bumped the service-worker cache to v4, and added a deployed-preview header assertion. Final local and deployed browser suites pass.
+- **R-037 — Timeout only covered response headers:** regression test first failed in run #52514537941 (155 passed, 1 failed) when a 200 HTML response body stalled after headers. The worker now consumes a clone within the same 3-second race so the timeout covers the full body; the last-known-good cached root is returned on timeout. Final 156-test suite passes.
+- Updated `REVIEW_FINDINGS.md` with R-035, R-036 and R-037, all marked Fixed.
+- Run #52513328598 failed its preview resolver because the branch advanced to a runtime commit while Cloudflare was still deploying the prior preview. The exact-head run #52514641348 subsequently passed all preview checks; this stale run is superseded, not a current failure.
+- Run #52513883248 exposed a test expectation mismatch (the test expected `no-cache`, while the chosen correct policy is `public, max-age=0, must-revalidate`). The assertion was corrected to match the revalidation policy; final run #52514641348 passed.
+
+### Whole-codebase review boundary
+
+- Reviewed all changed modules and their interactions with the static single-page application, all seven calculator entry points, app-shell cache lifecycle, Cloudflare Worker asset rules/headers, manifest/icons, test suites, documentation and CI workflow.
+- No calculator formula, stable ID, calculation handler, local preference key, theme behaviour, backend, database, remote calculation service, runtime dependency, secret or production configuration was changed.
+- No Critical or Major application/security issue remains open from the author-context review.
+- Independent review remains pending; the owner has chosen Claude to conduct the review and will provide the report. Existing R-003/R-018 remain open.
+- Physical Android/iOS install-flow checks remain outstanding; `adb` is unavailable and no device/emulator is attached. R-020 remains open.
+- Production live/version/log verification is post-merge and remains open under R-019. No production change or deployment occurred.
+
+### Current phase status
+
+| Phase | Status | Evidence / remaining gate |
+|---|---|---|
+| 0. Baseline and branch safety | **Done** | Baseline recorded; stale asset allowlist assertion fixed. |
+| 1. Reliable offline app shell | **Done** | Cached response at 3 seconds; background fetch continues up to 30 seconds, complete-body validation, safe refresh, scoped fallback and cache v5 verified. |
+| 2. Installable PWA assets and metadata | **Partial** | Manifest, icons, metadata, cache and automated preview tests pass; physical Android/iOS install-flow checks remain. |
+| 3. Release candidate and real-device QA | **Done — agent-side** | Exact-head CI and preview pass; physical device checks explicitly recorded outstanding as allowed by the plan exit gate. |
+| 4. Optional Google Play TWA | **Deferred — approval-gated** | No Play Console spend, package ID, signing or publication. |
+| 5. Final review and handoff | **Partial** | Author review and R-035–R-037 / F5–F7 fixes complete; owner Claude review and device QA remain. |
+
+**Release decision:** Keep PR #42 draft/open. Do not merge until the independent review and owner-side installability decision are resolved.
+
+
+---
+
+## 2026-12-29 — Owner-supplied Service Worker faults F5–F7 fixed
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/42
+**Branch:** feat/offline-app-shell
+**Verified head:** 5565a97cf50fce84f9dec3126ad33297f069af52
+
+- **F5:** navigation now returns cached / after the 3-second response deadline without aborting the active fetch. The fetch/body download remains alive through a synchronously registered event.waitUntil() and has a 30-second hard abort limit. Only a complete direct HTTP 200 HTML response for / refreshes the shell.
+- **F6:** failed/non-HTML navigation falls back to the app shell only for / and /index.html. Other paths return their network response, including 404s.
+- **F7:** cache version bumped to v5; README documents the required version bump for app-shell changes.
+- Test-first commit d238772bd85b0012bf08c5176eb2a872469f8a4b added regression coverage before implementation. The first red run also exposed stale v4 cache assertions and the old abort-at-3s test assumption; both test issues were corrected to match the new contract.
+- Latest workflow #52522985857 passed 161/161 Node tests, 26/26 local Playwright tests and 26/26 Cloudflare preview Playwright tests. Static entry-point, docs and whitespace checks passed.
+- Cloudflare preview for the verified head: https://0c22b065-helm-tools.alfredpanakkal.workers.dev.
+- No production Worker settings, routes, domains, secrets, DNS or deployment changed. PR #42 remains draft/open.
+
+**Sequencing:** F1–F4 are isolated in PR #43. After the owner merges PR #43, update PR #42 from main and rerun all tests. Do not synchronize before that merge or merge/deploy either PR without owner authorization.
