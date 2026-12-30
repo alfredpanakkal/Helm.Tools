@@ -181,3 +181,19 @@ The PWA work is complete when Phases 0–3 pass and the exact PR head is ready f
 - Owner-approved calculator findings F1–F4 are implemented separately in draft PR #43 from main. PR #42 remains limited to PWA work and F5–F7.
 - Do not update feat/offline-app-shell from main until the owner merges PR #43. After that merge, synchronize PR #42 from main and rerun the full Node, local browser, Cloudflare-preview browser, static-entry, docs and whitespace checks.
 - PR #42 remains draft/open. No merge, production deployment or production configuration change is authorized.
+
+
+---
+
+## 2026-12-30 — Owner QA and merge completion
+
+**Status: PWA implementation merged; production deployment remains separate.**
+
+- Owner confirmed physical Android and iOS testing was completed and approved the code review.
+- PR #43 (F1–F4 calculator corrections) was merged first. Main merge commit: `047ce708c6df057b2a111f1e47692fcca86a3686`.
+- PR #42 (offline/PWA) was synchronized with the updated main branch, then merged. Final main merge commit: `519eebb511634c395497486f2b47572c07f52098`.
+- Main workflow #52719131264 passed on the final merge commit: **169/169 Node tests**, static entry-point, documentation and whitespace checks all passed. The browser job was skipped on a main-branch push by the current workflow condition.
+- The PR-specific browser suites had already passed on their respective latest heads: PR #42 workflow #52524290666 (26 local and 26 Cloudflare-preview browser tests); PR #43 workflow #52531621940 (27 local and 27 Cloudflare-preview browser tests). These are separate pre-merge head runs, not a combined browser run on the final merge commit.
+- Phase 0, Phase 1, Phase 2 and Phase 3 are complete, including owner-confirmed physical-device QA. Phase 5 is owner-approved and merged. Phase 4 (Google Play TWA) remains optional and deferred; it is not required for PWA completion.
+- No production deployment was initiated as part of the merge. Cloudflare has no Workers Builds configuration associated with the `helm-tools` Worker, and the repository CI workflow contains no deployment step. The latest observed Worker deployment was version 21, uploaded via Wrangler at 2026-12-30 09:14:19 UTC, before PR #42 merged at 09:14:49 UTC; no later deployment was observed.
+- **Owner-side remaining action:** deploy the final `main` revision to the production Worker using the established release process, then verify the production URL, offline reopen, PWA install assets and calculator behaviour. Do not treat the GitHub merge as a production release.
