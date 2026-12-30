@@ -1352,3 +1352,41 @@ The mandatory two-independent-source gate remains open. The following primary-so
 | 4. Wheel-Over Point | Not started | Approximate geometric mode approved; vessel-data mode must remain ship-specific. |
 | 5. Distance Off | Not started | Implement only independently verified methods. |
 | 6. Integration and release review | Not started | Preserve all seven existing calculators, mobile themes and offline PWA. |
+
+
+---
+
+## 2026-12-31 — Phase 0 continuation: CI whitespace repair and source evidence
+
+**Active PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators`
+**Commit:** `5a0e06cc520445ddd2d5e6ae33dd913aee168a81`
+
+### CI repair
+- Removed the two trailing spaces from the active PR #48 status lines in this log.
+- Exact-head GitHub Actions run #52841231630: static repository checks **passed**, including 169/169 Node tests, static entry point, documentation and `git diff --check`.
+- Browser regression job has started; its local Playwright setup and Chromium installation passed. Browser test execution and Cloudflare preview checks are not yet complete.
+- No local commands were run because this session has no repository checkout.
+
+### Source evidence inspected
+- Route / Great Circle: NGA, *The American Practical Navigator*, Pub. No. 9, Vol. II, 2024, §§902–903 and 913; printed pp. 284–299. Supports rhumb-line characteristics, great-circle definitions, formulae and worked examples. Exact lines around 25569–25583 and 25585–25603; computed example at 26649–26666. GeographicLib / Karney, “Algorithms for geodesics,” *Journal of Geodesy* 87 (2013), DOI 10.1007/s00190-012-0578-z, independently documents ellipsoidal inverse/direct geodesic algorithms and convergence behaviour. Bowditch's spherical great-circle formula is not the WGS-84 ellipsoidal inverse; keep these as distinct calculation methods and label their models.
+- Course to Steer: NGA, *The American Practical Navigator*, Pub. No. 9, Vol. I, 2019, §908, printed pp. 161–162; examples for course made good and course to steer (lines 12245–12338). Independent educational source: U.S. Coast Guard Auxiliary, *Advanced Coastal Navigation*, 4th ed. (2002), Chapter 7, “Determination of a Course to Steer (Current Given)” and current-problem categories (lines 4408–4593). Both use set/drift vector construction. Bowditch Example 2: track 095°, current set 170°/2.5 kn, STW 12 kn gives CTS 083.5° and SMG 12.4 kn. Reverse mode still needs a separately transcribed and independently calculated expected-value test.
+- Distance Off: U.S. Coast Guard Auxiliary, *Advanced Coastal Navigation*, 4th ed. (2002), Chapter 6, “Piloting,” §6-26, two-bearing running fix and equations for distance off at second bearing and abeam (lines 3629–3637), with a numerical example continuing below. An independent historic U.S. Naval Institute navigation article (1907) confirms doubling-angle and bow-and-beam geometry. Bowditch Vol. II includes vertical-angle distance-off methods and limitations (§502), but does not yet establish a second independent source for every planned bearing method. Do not claim all Distance Off modes source-verified.
+- Wheel-Over: D.J. House, *Ship Handling: Theory and Practice*, 1st ed. (2007), section “Wheel over points,” printed pp. 56–57 (PDF lines 1806–1813), states wheel-over point is ahead of waypoint and uses advance/transfer from ship sea-trial/performance data. U.S. Navy NAVEDTRA 14220, *Quartermaster 1 & C* (April 1995), Chapter 11, printed pp. 11-7 onward (lines 9310–9350), defines advance/transfer and explains ship-specific tactical characteristics. These support the vessel-data mode. The generic constant-radius estimate remains explicitly approximate under the owner-approved scope.
+
+### Updated phase status
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| 0. Baseline and source verification | Partial | Baseline CI repaired and static checks pass. Source candidates inspected; exact worked-example transcriptions, per-mode independent expected values, distance-off method coverage and discrepancy register remain. |
+| 1. Shared explanation architecture | Not started | Await Phase 0 source gates and browser baseline completion. |
+| 2. Route Calculator | Not started | WGS-84 ellipsoidal inverse must be distinct from spherical great-circle method; rhumb-line formula and direct/inverse cases need independent expected values. |
+| 3. Course to Steer | Not started | Bowditch and USCG Auxiliary sources inspected; both vector modes need independently checked numerical fixtures. |
+| 4. Wheel-Over Point | Not started | Ship-data source pair inspected; approximate constant-radius geometry must be separately described/tested and must not be conflated with advance/transfer. |
+| 5. Distance Off | Not started | Two-bearing and doubling-angle source inspected; verify each chosen mode independently and narrow modes if source gate is not met. |
+| 6. Integration and release review | Not started | Preserve existing seven calculators, theme, mobile and offline behaviour. |
+
+### Scope and branch handling
+- Continue PR #48 on `feature/five-navigation-calculators`; do not create a duplicate branch or PR.
+- Preserve `build/integration` and its unmerged homepage/Bento work. Its current ancestry is diverged from main (8 commits ahead, 17 behind); do not merge or overwrite it as part of this calculator PR without a separately verified, non-destructive integration plan.
+- The approved calculator plan does not authorize a homepage redesign. Add the four calculator entries using the existing catalogue conventions; keep the Bento redesign as preserved separate work.
+- Draft Survey remains excluded.
