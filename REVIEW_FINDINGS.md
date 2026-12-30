@@ -473,3 +473,14 @@ Latest evidence on current PR head:
 **Verification:** Workflow #52522985857 passed 161 Node tests, 26 local Playwright tests and 26 Cloudflare preview Playwright tests. Preview: https://0c22b065-helm-tools.alfredpanakkal.workers.dev. PR #42 remains draft/open; no production change occurred.
 
 **Separate calculator scope:** F1–F4 are handled in PR #43 from main. After PR #43 is merged by the owner, update PR #42 from main and rerun all checks.
+
+
+---
+
+## 2026-12-30 — Owner approval and merge verification
+
+- Owner approved the code review and confirmed physical Android and iOS testing was completed.
+- PR #43 (F1–F4) merged at `047ce708c6df057b2a111f1e47692fcca86a3686`; PR #42 (PWA/F5–F7) merged at `519eebb511634c395497486f2b47572c07f52098`.
+- Final main workflow #52719131264 passed 169/169 Node tests and all static repository checks. The browser job was skipped on the main push. Separate latest PR browser workflows passed 26/26 and 27/27 local and Cloudflare-preview tests respectively; there is no combined browser run on the final main commit.
+- The owner-approved code review and device QA gates are satisfied. This records owner approval; it does not claim a separate third-party security review.
+- Production release verification remains open: no deployment was initiated by this merge, no Cloudflare Workers Builds configuration is associated with `helm-tools`, and no post-merge Worker deployment was observed. Verify the final main revision after the owner deploys it through the established production process.
