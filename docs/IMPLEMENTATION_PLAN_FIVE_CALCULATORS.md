@@ -1,6 +1,6 @@
 # Helm.Tools — Five New Maritime Calculators Implementation Plan
 
-**Status:** Proposed plan for owner review. Documentation only; no calculator implementation is authorized by this plan.
+**Status:** Owner-approved implementation plan. Implementation is authorized subject to the source-verification, testing, review and release gates below.
 **Scope:** Add five grouped calculators to the existing static Helm.Tools application, with a shared expandable teaching explanation for every result.
 
 ## 1. Goals and non-goals
@@ -206,4 +206,4 @@ These are research candidates, not claims that every selected formula has alread
 - Approval before changing selected methods, adding external data services, or using non-vessel-specific assumptions for operational outputs.
 - Approval before merge and separately before production deployment.
 
-**Current state:** Documentation plan only. No source code, calculator UI, formulas, homepage entries, production configuration or deployed application has been changed.
+**Approval state:** Owner-approved for phased implementation. No source code, calculator UI, formulas, homepage entries, production configuration or deployed application has been changed by this documentation update.
