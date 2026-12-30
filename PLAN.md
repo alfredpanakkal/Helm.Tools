@@ -242,3 +242,14 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - Owner-approved findings F1–F4 are isolated in PR #43 from main; they are not part of PWA PR #42.
 - No other formulas or rounding, calculator IDs, local-storage keys, themes or Cloudflare production settings may change.
 - After the owner merges PR #43, update PR #42 from main and rerun all applicable tests. Do not synchronize PR #42 before that merge, and do not merge or deploy without explicit owner authorization.
+
+
+---
+
+## 2026-12-30 — Helm.Tools calculator and PWA merge completion
+
+- PR #43 (F1–F4 calculator corrections) merged first at `047ce708c6df057b2a111f1e47692fcca86a3686`.
+- PR #42 (offline/PWA implementation, including F5–F7) was synchronized with the updated main branch and merged second at `519eebb511634c395497486f2b47572c07f52098`.
+- Owner confirmed Android and iOS physical testing and approved the code review.
+- Final main workflow #52719131264 passed **169/169 Node tests** plus static app entry-point, documentation and whitespace checks. Its browser job was skipped by the main-push workflow condition. PR-specific browser runs had passed separately on their latest pre-merge heads.
+- No production deployment was initiated by this merge. Production release and live verification remain separate owner-side work.
