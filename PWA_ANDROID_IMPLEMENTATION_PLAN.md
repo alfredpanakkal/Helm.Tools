@@ -137,9 +137,9 @@
 
 ## Phase 4 — Optional Google Play Store wrapper (only if approved)
 
-**Status: Deferred — no explicit owner approval for Play Console spending, package identity or signing. This phase is not required for PWA completion.**
+**Status: Preparation complete; Android wrapper implementation not yet started. This phase is optional and is not required for PWA completion.**
 
-**Decision gate:** Do not start unless the owner explicitly chooses Play Store distribution and approves account cost, package identifier and signing setup.
+**Decision gate:** Owner has approved Play Store distribution intent, the permanent package identifier `com.helmology.tools`, and Google Play App Signing with a separate private upload key. Account registration/payment, key generation, Play Console upload and publication remain separate owner-controlled gates.
 
 - [ ] Confirm the PWA is stable and meets the Phase 3 exit gate before packaging.
 - [ ] Choose a permanent Android application ID (example only: com.helmology.tools). Confirm it before generating the wrapper; changing it later requires a different app identity.
@@ -155,17 +155,16 @@
 
 ## Phase 5 — Final review and handoff
 
-**Status: Partial — author-context whole-codebase review and all identified code fixes are complete; independent fresh-context review and physical install checks remain open.**
+**Status: Complete for the merged PWA workstream.** The owner approved the review and confirmed physical Android/iOS testing; PRs #42 and #43 are merged. Production deployment verification remains a separate release action.
 
 - [x] Review the complete PR diff and whole-codebase impact against AGENTS.md, including the service-worker lifecycle, Cloudflare configuration, PWA assets, test coverage, repository scripts and security boundaries.
 - [x] Confirm no calculator formulas, stable IDs, calculation code, local preference keys, unrelated UI, production configuration or secrets changed.
 - [x] Fix author-review findings R-035 (cache-write failure), R-036 (stale HTTP cache), R-037 (body timeout), and owner-supplied F5–F7 (background refresh, scoped navigation fallback, cache-version release check); add regression tests.
 - [x] Update PLAN.md, PROGRESS.md, README.md and REVIEW_FINDINGS.md with phase status and evidence.
 - [x] Record automated checks, preview URL/commit, device checks, known limitations and review gaps.
-- [ ] Obtain the independent fresh-context code/security review and resolve any Critical/Major findings. The owner will conduct this review with Claude; the report is pending.
-- [ ] Complete physical Android Chrome install-prompt and iOS Safari Add to Home Screen checks; these remain owner-side and keep Phase 2 Partial.
-- [x] Leave PR #42 open and draft; do not merge without owner review and explicit authorization.
-- [ ] After a later owner-authorized merge, verify production separately; do not deploy or alter production as part of this plan.
+- [x] Owner approved the code review and confirmed physical Android/iOS PWA testing.
+- [x] Merge PR #42 and PR #43 after owner approval; both are merged and their latest PR-head CI checks passed.
+- [ ] Deploy the final `main` revision to the production Worker through the established release process and verify production separately. The GitHub merge did not itself establish production deployment.
 
 ## Owner-side checks
 
