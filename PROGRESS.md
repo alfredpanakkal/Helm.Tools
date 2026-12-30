@@ -1230,3 +1230,20 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - No production Worker settings, routes, domains, secrets, DNS or deployment changed. PR #42 remains draft/open.
 
 **Sequencing:** F1–F4 are isolated in PR #43. After the owner merges PR #43, update PR #42 from main and rerun all tests. Do not synchronize before that merge or merge/deploy either PR without owner authorization.
+
+
+---
+
+## 2026-12-30 — Final merge and verification
+
+**Repository:** `alfredpanakkal/Helm.Tools`
+
+- PR #43 — calculator corrections F1–F4 — merged first. Merge commit: `047ce708c6df057b2a111f1e47692fcca86a3686`.
+- PR #42 — offline app shell and installable PWA, including F5–F7 — synchronized with the updated main branch and merged second. Merge commit: `519eebb511634c395497486f2b47572c07f52098`.
+- Owner confirmed physical Android and iOS testing was completed and approved the code review.
+- Final main workflow [#52719131264](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52719131264) passed **169/169 Node tests**. Static entry-point, documentation and whitespace checks passed. Browser job was skipped on main push by the current CI condition.
+- PR #42's latest pre-merge browser workflow #52524290666 passed 26 local and 26 Cloudflare-preview Playwright tests. PR #43's latest pre-merge browser workflow #52531621940 passed 27 local and 27 Cloudflare-preview Playwright tests. No combined browser run was performed on the final merge commit.
+- Both PRs are closed and merged. No calculator or PWA code work remains in these PRs.
+- Production was not deployed by this merge. Cloudflare has no Workers Builds configuration associated with `helm-tools`; the GitHub CI workflow has no deployment step. Latest observed Worker version was v21 (Wrangler upload at 2026-12-30 09:14:19 UTC), before PR #42 merged at 09:14:49 UTC. No later Worker deployment was observed.
+- **Remaining owner action:** deploy final `main` to the production Worker through the established release process and verify the live site, offline behaviour, PWA install assets and calculator outputs.
+- Google Play TWA remains deferred and is not required for PWA completion.
