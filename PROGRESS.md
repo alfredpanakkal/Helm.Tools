@@ -1247,3 +1247,33 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - The merge operation did not call a production deployment. Cloudflare has no Workers Builds configuration associated with `helm-tools`; the GitHub CI workflow has no deployment step. The initial post-merge check showed Worker version 21, created at 2026-12-30 09:14:19 UTC, before PR #42 merged at 09:14:49 UTC. A subsequent Cloudflare check found Worker version 22 uploaded via Wrangler at 09:15:40 UTC, after the merge. Its metadata does not identify a source commit, so it cannot be attributed to the merged main revision. Production live state remains unverified.
 - **Remaining owner action:** deploy final `main` to the production Worker through the established release process and verify the live site, offline behaviour, PWA install assets and calculator outputs.
 - Google Play TWA remains deferred and is not required for PWA completion.
+
+
+---
+
+## 2026-12-30 — Android TWA preparation merged; remaining owner tasks recorded
+
+- PR [#44](https://github.com/alfredpanakkal/Helm.Tools/pull/44) merged to `main` with squash commit `ee6ce6593854825a6e9f6db2fd642beae1830bb4`.
+- Added `ANDROID_TWA_SETUP.md`, covering the approved package ID `com.helmology.tools`, Google Play App Signing, private upload-key handling, Bubblewrap setup, Digital Asset Links and verification gates.
+- PR workflow [#52794925635](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52794925635) passed static repository checks and browser regression checks.
+- The PR changed documentation only. The Cloudflare preview deployed; no post-merge production deployment was observed in the deployment history check.
+- Owner has approved package identity and signing approach. This is not approval to spend, upload or publish.
+- No Android wrapper/project, upload keystore, AAB, Play Console account, payment, Digital Asset Links file or Play listing exists yet.
+
+### Current remaining work
+
+| Item | Status | Who must act |
+|---|---|---|
+| Confirm current Play Developer fee, account verification and testing requirements | Pending | Owner |
+| Create/verify Play Developer account | Pending | Owner |
+| Generate and securely back up upload keystore | Pending | Owner on trusted computer |
+| Generate TWA project from production PWA manifest | Pending | Owner provides build environment; agent can assist |
+| Build and inspect release AAB | Pending | Agent can assist once toolchain/key are available |
+| Upload internal/closed test build and enable Play App Signing | Pending | Owner |
+| Add Digital Asset Links using the Play App Signing certificate fingerprint | Blocked on Play Console certificate | Agent can implement after owner supplies exact fingerprint |
+| Verify installed TWA full-screen and offline behaviour, all seven calculators, themes and Android Back | Pending | Owner/device QA with agent guidance |
+| Finish Play policy declarations, store listing and required testing | Pending | Owner |
+| Publish app | Not authorized | Separate explicit owner approval required |
+
+**Not part of the remaining work:** The seven web calculators, PWA/offline implementation and Android/iOS browser-PWA install work are not reopened by this optional Play Store workstream. Production deployment of the website is a separate release operation and is not implied by PR #44.
+
