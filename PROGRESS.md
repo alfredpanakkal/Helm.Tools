@@ -1277,3 +1277,55 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 **Not part of the remaining work:** The seven web calculators, PWA/offline implementation and Android/iOS browser-PWA install work are not reopened by this optional Play Store workstream. Production deployment of the website is a separate release operation and is not implied by PR #44.
 
+
+
+---
+
+## 2026-12-31 — Five-calculator plan: Phase 0 resumed
+
+**Active PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48  
+**Branch:** `feature/five-navigation-calculators` (kept separate from the preserved `build/integration` branch)  
+**Baseline head:** `5b032bbec69e887788e810d0f8193a18e8b9af51`
+
+### Repository and CI baseline
+
+- Revalidated PR #48: open, draft, mergeable; base `main`; head `5b032bbec69e887788e810d0f8193a18e8b9af51`.
+- The exact-head GitHub Actions run for this PR is now **completed / success** (workflow: “Helm Tools checks”). The initial observation that it was in progress is superseded.
+- This plan-only baseline run does not constitute a baseline numerical/browser regression run: the feature implementation has not started.
+- The local execution environment has no checked-out repository, so local Node/Playwright commands cannot be run here. Use GitHub Actions and the exact Cloudflare PR preview for verification; never report local tests as run.
+- No code, production configuration, production deployment, or `build/integration` changes have been made.
+
+### Source verification — preliminary evidence, not approval to implement
+
+The mandatory two-independent-source gate remains open. The following primary-source material has been inspected:
+
+| Area | Inspected source | What it supports | Status |
+|---|---|---|---|
+| Route / Great Circle | NGA, *The American Practical Navigator*, Pub. No. 9, Vol. II, 2024 edition; sections around Great Circle Sailing (PDF lines 25592–25606; exact printed page/section still to be indexed) | Great-circle versus rhumb-line characteristics, route waypoints, composite sailing context | One source only; WGS-84 inverse and rhumb-line calculation formulas still require exact sections and a second independent authoritative source |
+| Course to Steer | U.S. Coast Guard Auxiliary, *Advanced Coastal Navigation*, 4th ed. (2002), Chapter 7, “Current Sailing,” especially “Determination of a Course to Steer (Current Given)” and “Current Compensation When the SOA Is Prespecified” (PDF lines 4408–4593) | Vector construction, known-current course-to-steer, SOA, and worked examples | One inspected source; second independent authoritative source and convention cross-check still required |
+| Distance Off | U.S. Coast Guard Auxiliary, *Advanced Coastal Navigation*, 4th ed. (2002), Chapter 6, “Piloting,” “Angle on the Bow” (PDF lines 3628–3639); includes equations for distance at second bearing and abeam and a numerical example | Doubling-angle and general two-bearing geometry | One inspected source; second independent authoritative source required; other grouped methods need separate verification |
+| Draft Survey | North of England P&I Association, *Draught Surveys: A Guide to Good Practice*, Chapter 4, pages 23–26 in inspected extract (PDF lines 36–240) | Hog/sag, first trim correction, sign convention, worked example; a separate inspected search extract also contained density correction | One industry source; independent authoritative source for the selected complete sequence still required |
+| Wheel-Over | No qualifying pair inspected yet | None established | Blocked pending source research |
+
+**Important source-quality boundary:** The USCG Auxiliary text is an endorsed training publication for coastal navigation; it is not treated as an official statutory rule or a substitute for ship-specific procedures. The North of England P&I guide is a recognised industry publication, but a second independent source is still required. Informal websites and a second page that merely repeats the same source do not satisfy the independence gate.
+
+### Current Phase 0 status
+
+| Phase | Status | Exit evidence / remaining work |
+|---|---|---|
+| 0. Baseline and source verification | **Partial** | Repository baseline and exact-head CI recorded. Source matrix started; exact references, second independent sources, method-by-method worked examples, discrepancies and expected-value tests remain. No implementation may start for a method until its gate is complete. |
+| 1. Shared explanation architecture | Not started | Wait for Phase 0 source gate and baseline design/test inspection. |
+| 2. Route Calculator | Not started | Source gate incomplete. |
+| 3. Course to Steer | Not started | Source gate incomplete. |
+| 4. Wheel-Over Point | Blocked | No qualifying source pair established. |
+| 5. Distance Off | Not started | Source gate incomplete for all selected modes. |
+| 6. Draft Survey | Not started | Source gate incomplete for complete correction sequence. |
+| 7. Integration and release review | Not started | Dependent on implementation phases. |
+
+### Next Phase 0 actions
+
+- Inspect exact NGA Bowditch sections and printed page numbers for route, rhumb-line, current and distance-off methods.
+- Find independent authoritative sources for each calculation mode; record edition, exact page/section, conventions and worked examples.
+- Investigate wheel-over methods separately, distinguishing geometric estimate from ship-specific manoeuvring data.
+- Define the draft-survey calculation sequence only where two independent sources agree or differences can be explicitly resolved; require user-provided vessel hydrostatic data.
+- Add expected-value cases and record source discrepancies before coding.
