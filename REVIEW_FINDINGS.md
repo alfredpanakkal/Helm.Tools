@@ -399,3 +399,17 @@ Latest evidence on current PR head:
 - Independent fresh-context review requested from Copilot on PR #41 (comment 8130370798); response pending. Existing R-003/R-018 remain open until an independent review is received and any findings are resolved.
 - Existing R-019 production live/version/log verification and R-020 physical Android/iOS verification remain open. The PR preview is verified, but production and physical devices were not tested.
 - Keep PR #41 draft/open. Do not merge while these required review/release gates remain open.
+
+
+---
+
+## 2026-12-29 — Owner-approved calculator fault fixes (PR #43)
+
+| Finding | Severity | Location | Root cause | Fix | Status |
+|---|---|---|---|---|---|
+| F1 | Critical | index.html — BEAUFORT_SCALE, getBeaufortData() | Fractional knot values in gaps missed every integer band and fell through to Force 12; the overlapping Force 0 upper bound also classified exactly 1 kt as Force 0. | Round only the lookup speed; set Force 0 to rounded 0 and Force 1 to rounded 1–3. Displayed wind speed remains unchanged. | Fixed in PR #43; fractional and boundary cases tested. |
+| F2 | Critical | index.html — CPA aspect | Aspect side used CPA bearing and reversed the relative side instead of the latest observed bearing. | Use normalizeAngle(bearing2 + 180 - tgtTrueCourse); test Green, mirrored Red and rounding near 0°/180°. | Fixed in PR #43; regression tests pass. |
+| F3 | Major | index.html — calculateInterpolation() | Linear interpolation did not unwrap reference/value angle intervals across north and did not identify the 180° ambiguity. | Unwrap both intervals on the shorter arc; show a validation message and no result when either pair of endpoints is exactly 180° apart. | Fixed in PR #43; shorter-arc, north-crossing and ambiguity tests pass. |
+| F4 | Major | index.html — decimalToTime() | Absolute-value formatting discarded the sign of negative elapsed time. | Prefix a minus sign only when the displayed components are nonzero. | Fixed in PR #43; negative and negative-zero tests pass. |
+
+**Verification:** Implementation workflow #52522272653 passed 143 Node tests, 23 local Playwright tests and 23 deployed-preview Playwright tests. The test-only commit #c61bb01 first reproduced six failures. PR #43 remains draft/open and unmerged. No production changes occurred.

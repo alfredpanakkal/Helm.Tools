@@ -520,3 +520,41 @@ test('CPA priority comparator is transitive for near-equal CPA values in any row
     assert.equal(winner.name, 'smallest CPA');
   }
 });
+
+
+test('CPA aspect uses the latest observed bearing and reports Green/Red sides', () => {
+  const cases = [
+    { bearing1: '354.2894', range1: '5.0249', bearing2: '000', range2: '5', expected: 'G90' },
+    { bearing1: '312.2737', range1: '7.4330', bearing2: '315', range2: '7.0711', expected: 'G45' },
+    { bearing1: '000', range1: '5.5', bearing2: '000', range2: '5', expected: 'G0' },
+    { bearing1: '5.7106', range1: '5.0249', bearing2: '000', range2: '5', expected: 'R90' },
+    { bearing1: '47.7263', range1: '7.4330', bearing2: '045', range2: '7.0711', expected: 'R45' }
+  ];
+  for (const fixture of cases) {
+    const ctx = makeCPAContext({
+      ownSpeed: '0', tgtTime1_1: '1200',
+      tgtBearing1_1: fixture.bearing1, tgtRange1_1: fixture.range1,
+      tgtTime2_1: '1206', tgtBearing2_1: fixture.bearing2, tgtRange2_1: fixture.range2
+    });
+    ctx.calculateCPA();
+    assert.equal(ctx.rows.length, 1);
+    assert.match(ctx.rows[0].innerHTML, new RegExp('data-label="Aspect">' + fixture.expected + '<'));
+  }
+});
+
+test('CPA aspect rounds correctly at the 0 and 180 degree boundaries', () => {
+  const fixtures = [
+    { bearing1: '359.9918368051', range1: '4.9000024867', expected: 'G180' },
+    { bearing1: '0.0078430772', range1: '5.0999976109', expected: 'R0' }
+  ];
+  for (const fixture of fixtures) {
+    const ctx = makeCPAContext({
+      ownSpeed: '0', tgtTime1_1: '1200',
+      tgtBearing1_1: fixture.bearing1, tgtRange1_1: fixture.range1,
+      tgtTime2_1: '1206', tgtBearing2_1: '000', tgtRange2_1: '5'
+    });
+    ctx.calculateCPA();
+    assert.equal(ctx.rows.length, 1);
+    assert.match(ctx.rows[0].innerHTML, new RegExp('data-label="Aspect">' + fixture.expected + '<'));
+  }
+});

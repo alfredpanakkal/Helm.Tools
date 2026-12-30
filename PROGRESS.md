@@ -945,3 +945,34 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 - Requested an independent fresh-context whole-codebase review from Copilot in PR #41 comment [8130370798](https://github.com/alfredpanakkal/Helm.Tools/pull/41#issuecomment-8130370798). No independent response is evidenced yet.
 - Existing release gates R-003/R-018 (independent review), R-019 (production verification/log visibility) and R-020 (physical-device QA) remain open. They predate this UI-only change; this PR does not alter production or claim device verification.
 - Keep PR #41 in draft and do not merge until the independent review and any required owner/device gates are resolved. No production deployment is claimed.
+
+
+---
+
+## 2026-12-29 — Owner-approved calculator faults F1–F4
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/43 — draft, open, unmerged
+**Branch:** fix/calculator-regressions-f1-f4 → main
+**Base:** 9f627b4adc11ee4efe082b1593a2622aae7261f1
+
+- Test-first commit c61bb01c25c60d844005ce0efd4fa5b491256fa6 added focused tests and reproduced six failures in workflow #52522020736.
+- Implementation commit 01969d5c53ae37ad2ef7750bf8aaedb41931d9c5 applies only F1–F4.
+- Final implementation workflow #52522272653 passed: 143/143 Node tests, 23/23 local Playwright tests and 23/23 deployed-preview Playwright tests. Static entry-point, docs and whitespace checks passed.
+- F1 rounds only the Beaufort lookup speed; rounded 0 is Force 0 and 1–3 is Force 1. Displayed speed is unchanged.
+- F2 derives aspect from the latest observed bearing bearing2; Green, mirrored Red and 0-degree/180-degree rounding boundaries are covered.
+- F3 unwraps both reference and value angles on the shorter arc; exactly 180-degree endpoints show an ambiguity message instead of a result.
+- F4 preserves negative formatted time and suppresses negative zero.
+- No other formulas or rounding, IDs, storage keys, themes, or production configuration changed.
+- PR #43 remains draft/open. No merge or deployment occurred.
+
+**Sequencing gate:** The owner requested that PR #42 remain separate until PR #43 is merged. After the owner merges PR #43, update feat/offline-app-shell from main and rerun the complete Node, local browser, Cloudflare-preview, static-entry, documentation and whitespace checks. Do not merge PR #43 or synchronize PR #42 without the owner's instruction.
+
+
+### PR #43 verification follow-up — exact UI regression coverage
+
+- Added `browser-tests/calculator-faults.test.mjs` to exercise F1–F4 through the calculator UI, including 3.50 kt displayed with Beaufort Force 2, Green and Red CPA aspect, shorter-arc interpolation and 180° ambiguity, and negative-time interpolation without negative zero.
+- The first browser run exposed a test-fixture issue: the time-value controls are nested in the time-reference row. Corrected the F4 fixture to use time for both reference and value inputs, then reran the suite.
+- Latest head: `15d1b1347b27ec89a5dd7350103991e3390526d0`.
+- Workflow #52530842273 passed: 143/143 Node tests, 27/27 local Playwright tests, 27/27 deployed Cloudflare-preview Playwright tests, and all static repository checks.
+- Cloudflare preview was resolved to the exact deployed commit `15d1b1347b27ec89a5dd7350103991e3390526d0`; F1–F4 browser tests passed against that preview.
+- PR #43 remains draft/open. No merge or production deployment was performed. Physical-device verification and independent review remain outstanding.
