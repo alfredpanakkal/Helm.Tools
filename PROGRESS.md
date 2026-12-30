@@ -1329,3 +1329,26 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Investigate wheel-over methods separately, distinguishing geometric estimate from ship-specific manoeuvring data.
 - Define the draft-survey calculation sequence only where two independent sources agree or differences can be explicitly resolved; require user-provided vessel hydrostatic data.
 - Add expected-value cases and record source discrepancies before coding.
+
+
+---
+
+## 2026-12-31 — Owner scope decision: four calculators
+
+- Owner approved proceeding with Route Calculator, Course to Steer, Wheel-Over Point and Distance Off.
+- Draft Survey is removed from this PR because of its complexity and dependence on vessel-specific hydrostatic data. Do not implement it in this workstream.
+- Wheel-Over Point may include a generic geometric approximation as a handy planning aid. It must be prominently labelled **Approximate estimate — not vessel-specific**, explain idealised constant-radius geometry and limitations, and never imply it replaces approved manoeuvring data or passage-planning/bridge checks.
+- Retain a separate vessel-data mode only where the user supplies relevant approved manoeuvring particulars; do not infer or invent vessel data.
+- Continue with source verification, test-first implementation, one PR and full regression/preview/review gates. No merge or production deployment is authorized by this decision.
+
+### Revised phase status
+
+| Phase | Status | Notes |
+|---|---|---|
+| 0. Baseline and source verification | Partial | Baseline CI and initial sources recorded; remaining method-by-method source checks and worked examples are required. |
+| 1. Shared explanation architecture | Not started | Build once and reuse across the four calculators. |
+| 2. Route Calculator | Not started | Direct/WGS-84, Rhumb Line, Great Circle. |
+| 3. Course to Steer | Not started | Both vector modes and explicit current-towards convention. |
+| 4. Wheel-Over Point | Not started | Approximate geometric mode approved; vessel-data mode must remain ship-specific. |
+| 5. Distance Off | Not started | Implement only independently verified methods. |
+| 6. Integration and release review | Not started | Preserve all seven existing calculators, mobile themes and offline PWA. |

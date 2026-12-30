@@ -1,20 +1,20 @@
-# Helm.Tools — Five New Maritime Calculators Implementation Plan
+# Helm.Tools — Four New Maritime Calculators Implementation Plan
 
 **Status:** Owner-approved implementation plan. Implementation is authorized subject to the source-verification, testing, review and release gates below.
-**Scope:** Add five grouped calculators to the existing static Helm.Tools application, with a shared expandable teaching explanation for every result.
+**Scope:** Add four grouped calculators to the existing static Helm.Tools application, with a shared expandable teaching explanation for every result.
 
 ## 1. Goals and non-goals
 
 ### Goals
-- Add five homepage entries: Route Calculator; Course to Steer; Wheel-Over Point; Distance Off; Draft Survey.
+- Add four homepage entries: Route Calculator; Course to Steer; Wheel-Over Point; Distance Off.
 - Group related methods inside each calculator, following the existing Speed / Time / Distance pattern.
-- Add a reusable **Detailed Calculation** disclosure, collapsed by default, to all five calculators.
+- Add a reusable **Detailed Calculation** disclosure, collapsed by default, to all four calculators.
 - Explain calculations in a cadet-friendly style while retaining standard nautical terminology, formulas, units and sign conventions.
 - Keep calculations local, offline-capable and free of runtime network dependencies.
 - Verify every implemented method against two independent authoritative sources and worked examples before accepting implementation.
 
 ### Non-goals
-- No separate homepage entries for Rhumb Line, Great Circle or Draft Survey sub-calculations.
+- No separate homepage entries for Rhumb Line or Great Circle sub-calculations. Draft Survey is excluded from this release.
 - No separate Route Plan calculator.
 - No compass, celestial-navigation, nautical-almanac or moon-phase features; these belong in Helm Almanac.
 - No automatic chart, tide, weather or current data services.
@@ -29,7 +29,7 @@
 | Course to Steer | Course to steer from current; resulting track/speed from course and current |
 | Wheel-Over Point | Radius-based estimate; vessel-data-based wheel-over using advance/transfer or approved manoeuvring data |
 | Distance Off | Two bearings and run; doubling the angle on the bow; bow-and-beam; distance abeam; running fix where inputs support it |
-| Draft Survey | Initial/final survey; draft corrections; displacement; density correction; deductions; cargo quantity |
+
 
 Use existing homepage navigation, calculator cards, theme tokens, touch targets and interaction conventions. Do not redesign the homepage or change existing tool order/IDs without owner approval.
 
@@ -90,7 +90,7 @@ Current set is the direction TOWARDS which water flows. Do not confuse it with w
 
 ### 4.3 Wheel-Over Point
 
-**Modes:** (a) Simplified radius-based estimate, clearly labelled as an estimate. (b) Vessel-data mode using supplied manoeuvring particulars, such as advance, transfer, turning radius/curves or approved wheelhouse-poster data.
+**Modes:** (a) Simplified geometric radius-based estimate, clearly labelled as an approximation and handy planning aid, not an operational manoeuvring prediction. (b) Vessel-data mode using supplied manoeuvring particulars, such as advance, transfer, turning curves or approved wheelhouse-poster data.
 
 **Inputs:** Present position and planned track; present course and new course/alteration angle; vessel speed where required; turning radius or vessel-specific manoeuvring data required by the selected method.
 
@@ -98,7 +98,7 @@ Current set is the direction TOWARDS which water flows. Do not confuse it with w
 
 **Edge cases:** Port/starboard turns; small, large and near-180° alterations; missing/contradictory manoeuvring data; unit and speed dependence. Advance, transfer, tactical diameter and turning radius must not be treated as interchangeable.
 
-**Acceptance:** No generic vessel characteristics are presented as actual ship data. The UI distinguishes estimates from vessel-specific calculations. Test against independently sourced worked examples and geometric cases. Warn that the result must be checked against approved vessel manoeuvring information and the passage plan.
+**Acceptance:** The geometric mode must be labelled **Approximate estimate — not vessel-specific** and must state its assumptions (constant-radius idealised turn, planar geometry, no allowance for ship response, speed, wind, current, bank effect or rudder dynamics). Never present generic vessel characteristics as actual ship data. The vessel-data mode must distinguish supplied ship-specific data from the approximation. Warn that all wheel-over positions must be checked against approved vessel manoeuvring information, the passage plan and bridge procedures.
 
 ### 4.4 Distance Off
 
@@ -112,21 +112,13 @@ Current set is the direction TOWARDS which water flows. Do not confuse it with w
 
 **Acceptance:** Each method is a separate mode with validated inputs. Insufficient observations cannot produce a result. Worked examples match independent references. Do not imply chart-quality position accuracy from approximate bearing observations.
 
-### 4.5 Draft Survey
+### Draft Survey removed
 
-**Stages:** Stage 1 core initial/final survey and cargo quantity. Stage 2 advanced corrections only after source sequence and required vessel hydrostatic data are verified.
-
-**Inputs:** Initial/final observed drafts at required marks/sides; vessel hydrostatic particulars/table values supplied by the user or entered from approved vessel documents; water density for each survey condition; required displacement and relevant LCF/MTC/TPC or other correction parameters; ballast, fuel, fresh water, stores, constants and other deductions/additions required by the selected procedure.
-
-**Outputs:** Corrected mean drafts and trim/list data where supported; displacement for each condition; density-corrected displacement; net cargo quantity with itemised deductions/additions; detailed trace and missing-data warnings.
-
-**Safety/data boundaries:** Never embed invented or generic vessel hydrostatic tables. Require approved vessel-specific hydrostatic particulars. Do not apply trim, hogging/sagging or other corrections unless required data and method are supported and sourced. Distinguish observed, corrected and interpolated values. Show the exact density and hydrostatic data used. The result must be checked against approved stability information and survey procedure.
-
-**Acceptance:** Initial/final cases pass independently verified examples; each correction is itemised and testable; missing hydrostatic data blocks a definitive result rather than silently assuming values; independent review verifies the full cargo-quantity sequence.
+Draft Survey is excluded from this PR and is not to be implemented. It may be proposed as a separate future project after a dedicated data and source study.
 
 ## 5. Two-source verification gate — mandatory before coding each method
 
-No formula or teaching sequence is approved solely because it appears in an informal website or a single textbook. For every calculation mode:
+No formula or teaching sequence is approved solely because it appears in an informal website or a single textbook. For each numerical navigation method, apply the source-verification process below. The owner has approved the Wheel-Over geometric approximation as a clearly labelled estimate; it is not represented as a vessel-specific manoeuvring calculation. For every other calculation mode:
 
 1. Identify two independent authoritative sources.
 2. Prefer official government/navigation publications, maritime administration guidance or recognised professional technical publications.
@@ -148,7 +140,7 @@ These are research candidates, not claims that every selected formula has alread
 | Course to Steer | NGA, The American Practical Navigator (Bowditch); USCG navigation publications or official current-navigation training material | Verify vector triangle, set/drift convention, course-to-steer and speed-of-advance equations. |
 | Wheel-Over Point | Flag-state/administration guidance on manoeuvring information, including MCA guidance where applicable; official navigation or ship-manoeuvring reference | Confirm calculations use ship-specific data. Verify advance/transfer and any geometric approximation separately. |
 | Distance Off | NGA, The American Practical Navigator (Bowditch); USCG navigation publications or official coastal-navigation training material | Verify each bearing method independently, including assumptions and bearing/run conventions. |
-| Draft Survey | Recognised maritime administration or official survey guidance; recognised professional draft-survey technical publication | Establish two genuinely independent authoritative references for the complete correction sequence. Vessel stability/hydrostatic documents are input data, not generic reference substitutes. |
+
 
 **Source status:** Candidate identification only. Phase 0 must replace this register with exact checked citations and a per-method verification matrix before implementation starts. Do not mark a method source-verified until both sources and worked examples have been inspected.
 
@@ -156,14 +148,14 @@ These are research candidates, not claims that every selected formula has alread
 
 | Phase | Scope | Exit gate |
 |---|---|---|
-| 0. Baseline and source verification | Read app/design/tests; create method-by-method source matrix; inspect two sources and worked examples; define formulas, units, edge cases and expected values. | Owner can review five calculation specifications and source evidence before coding. |
+| 0. Baseline and source verification | Read app/design/tests; create method-by-method source matrix; inspect two sources and worked examples; define formulas, units, edge cases and expected values. | Owner can review four calculation specifications and source evidence before coding. |
 | 1. Shared explanation architecture | Define trace schema; implement collapsed/expanded disclosure; accessible interaction; formula/unit rendering; warnings and references; trace/result consistency tests. | Reusable component works in a fixture and is mobile/theme/offline safe. |
 | 2. Route Calculator | Implement/test Direct/WGS-84, Rhumb Line and Great Circle. | Each method passes source and independent test gates. |
 | 3. Course to Steer | Implement both vector modes, conventions and infeasible-solution handling. | Forward/reverse vector tests and source-backed examples pass. |
 | 4. Wheel-Over Point | Implement estimate and vessel-data modes with clear data provenance. | Estimate versus ship-specific labelling and manoeuvring tests pass. |
 | 5. Distance Off | Implement each selected bearing method as an isolated mode. | Each method has adequate-input validation and independent worked-example tests. |
-| 6. Draft Survey | Implement core initial/final survey; add advanced corrections only where verified and supported by vessel data. | Worked examples, correction audit and missing-data tests pass. |
-| 7. Integration and release review | Integrate five homepage entries; test existing tools, themes, keyboard, mobile, offline and PWA; review security/source attribution; update docs. | Full regression and preview suites pass; review findings resolved; owner separately approves merge. |
+
+| 7. Integration and release review | Integrate four homepage entries; test existing tools, themes, keyboard, mobile, offline and PWA; review security/source attribution; update docs. | Full regression and preview suites pass; review findings resolved; owner separately approves merge. |
 
 ## 7. Testing strategy
 
@@ -193,7 +185,7 @@ These are research candidates, not claims that every selected formula has alread
 
 - Update PLAN.md only after this proposal is approved and becomes the active implementation plan.
 - Update PROGRESS.md with phase evidence, source verification status, test counts, PR and preview links.
-- Update README.md with the five calculator entries and grouped modes after implementation.
+- Update README.md with the four calculator entries and grouped modes after implementation.
 - Add source attributions and edition/page references in the relevant Detailed Calculation panel and/or compact in-app references section.
 - Preserve THIRD_PARTY_NOTICES.md if new external material/assets are included.
 - Implement through one feature PR with phased commits and isolated Cloudflare preview.
@@ -206,4 +198,4 @@ These are research candidates, not claims that every selected formula has alread
 - Approval before changing selected methods, adding external data services, or using non-vessel-specific assumptions for operational outputs.
 - Approval before merge and separately before production deployment.
 
-**Approval state:** Owner-approved for phased implementation. No source code, calculator UI, formulas, homepage entries, production configuration or deployed application has been changed by this documentation update.
+**Approval state:** Owner-approved for phased implementation of four calculators. Draft Survey is explicitly excluded. The Wheel-Over geometric mode is approved as an approximate handy tool with clear limitations; ship-specific mode remains data-driven. No production configuration or deployment is authorized.
