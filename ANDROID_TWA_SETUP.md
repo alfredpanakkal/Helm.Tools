@@ -1,6 +1,29 @@
 # Helm.Tools Android TWA — Phase 4 Preparation
 
-**Status:** Preparation only. The Android wrapper has not yet been generated, no signing key has been created, and no Play Console account or listing has been created.
+**Status (2026-12-30):** TWA preparation documentation is merged in PR #44. The owner has approved package ID `com.helmology.tools` and Google Play App Signing with a private upload key. The Android wrapper, upload key, Play Console account, AAB and Play listing have **not** been created.
+
+## Current status and remaining work
+
+The PWA itself is implemented and merged. Its existing website remains the source of truth; Play Store packaging is an optional distribution step.
+
+**Completed**
+- [x] Owner approved the permanent package ID: `com.helmology.tools`.
+- [x] Owner approved Google Play App Signing and a separate private upload key.
+- [x] TWA preparation and security instructions merged in [PR #44](https://github.com/alfredpanakkal/Helm.Tools/pull/44).
+- [x] Automated PWA/offline implementation and owner-reported Android/iOS PWA checks completed in the preceding workstream.
+
+**Still outstanding**
+- [ ] Owner creates or verifies a Google Play Developer account and reviews current registration/testing requirements and fees before paying.
+- [ ] Owner generates and securely backs up the upload keystore on a trusted computer.
+- [ ] Generate the Bubblewrap TWA project and verify package ID, production host, start URL and scope.
+- [ ] Build and inspect a release Android App Bundle (AAB).
+- [ ] Upload to an internal/closed testing track and enable Play App Signing.
+- [ ] Obtain the Play App Signing certificate SHA-256 fingerprint and add the production Digital Asset Links file.
+- [ ] Verify trusted full-screen launch, offline behaviour, all seven calculators, theme persistence and Android Back behaviour on the installed TWA.
+- [ ] Complete Play Console policy, testing and store-listing requirements.
+- [ ] Obtain separate owner approval before production publication.
+
+**Owner-only gates:** Account registration/payment, creation and custody of the private signing key, Play Console actions, and final publication remain owner-controlled. No keystore, password, account, AAB or app listing has been created by this documentation update.
 
 ## Confirmed decisions
 

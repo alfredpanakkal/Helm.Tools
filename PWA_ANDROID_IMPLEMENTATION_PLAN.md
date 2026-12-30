@@ -137,9 +137,9 @@
 
 ## Phase 4 — Optional Google Play Store wrapper (only if approved)
 
-**Status: Deferred — no explicit owner approval for Play Console spending, package identity or signing. This phase is not required for PWA completion.**
+**Status: Preparation complete; Android wrapper implementation not yet started. This phase is optional and is not required for PWA completion.**
 
-**Decision gate:** Do not start unless the owner explicitly chooses Play Store distribution and approves account cost, package identifier and signing setup.
+**Decision gate:** Owner has approved Play Store distribution intent, the permanent package identifier `com.helmology.tools`, and Google Play App Signing with a separate private upload key. Account registration/payment, key generation, Play Console upload and publication remain separate owner-controlled gates.
 
 - [ ] Confirm the PWA is stable and meets the Phase 3 exit gate before packaging.
 - [ ] Choose a permanent Android application ID (example only: com.helmology.tools). Confirm it before generating the wrapper; changing it later requires a different app identity.
@@ -155,17 +155,16 @@
 
 ## Phase 5 — Final review and handoff
 
-**Status: Partial — author-context whole-codebase review and all identified code fixes are complete; independent fresh-context review and physical install checks remain open.**
+**Status: Complete for the merged PWA workstream.** The owner approved the review and confirmed physical Android/iOS testing; PRs #42 and #43 are merged. Production deployment verification remains a separate release action.
 
 - [x] Review the complete PR diff and whole-codebase impact against AGENTS.md, including the service-worker lifecycle, Cloudflare configuration, PWA assets, test coverage, repository scripts and security boundaries.
 - [x] Confirm no calculator formulas, stable IDs, calculation code, local preference keys, unrelated UI, production configuration or secrets changed.
 - [x] Fix author-review findings R-035 (cache-write failure), R-036 (stale HTTP cache), R-037 (body timeout), and owner-supplied F5–F7 (background refresh, scoped navigation fallback, cache-version release check); add regression tests.
 - [x] Update PLAN.md, PROGRESS.md, README.md and REVIEW_FINDINGS.md with phase status and evidence.
 - [x] Record automated checks, preview URL/commit, device checks, known limitations and review gaps.
-- [ ] Obtain the independent fresh-context code/security review and resolve any Critical/Major findings. The owner will conduct this review with Claude; the report is pending.
-- [ ] Complete physical Android Chrome install-prompt and iOS Safari Add to Home Screen checks; these remain owner-side and keep Phase 2 Partial.
-- [x] Leave PR #42 open and draft; do not merge without owner review and explicit authorization.
-- [ ] After a later owner-authorized merge, verify production separately; do not deploy or alter production as part of this plan.
+- [x] Owner approved the code review and confirmed physical Android/iOS PWA testing.
+- [x] Merge PR #42 and PR #43 after owner approval; both are merged and their latest PR-head CI checks passed.
+- [ ] Deploy the final `main` revision to the production Worker through the established release process and verify production separately. The GitHub merge did not itself establish production deployment.
 
 ## Owner-side checks
 
@@ -197,3 +196,35 @@ The PWA work is complete when Phases 0–3 pass and the exact PR head is ready f
 - Phase 0, Phase 1, Phase 2 and Phase 3 are complete, including owner-confirmed physical-device QA. Phase 5 is owner-approved and merged. Phase 4 (Google Play TWA) remains optional and deferred; it is not required for PWA completion.
 - No production deployment was initiated by the merge operation. Cloudflare has no Workers Builds configuration associated with the `helm-tools` Worker, and the repository CI workflow contains no deployment step. The initial post-merge check showed Worker version 21, created at 2026-12-30 09:14:19 UTC, before PR #42 merged at 09:14:49 UTC. A subsequent Cloudflare check found Worker version 22 uploaded via Wrangler at 09:15:40 UTC, after the merge. Its metadata does not identify a source commit, so it cannot be attributed to the merged main revision. Production live state remains unverified.
 - **Owner-side remaining action:** deploy the final `main` revision to the production Worker using the established release process, then verify the production URL, offline reopen, PWA install assets and calculator behaviour. Do not treat the GitHub merge as a production release.
+
+
+---
+
+## 2026-12-30 — Phase 4 TWA preparation approved; execution gates remain
+
+**Current status: Preparation complete; Android wrapper implementation not yet started.**
+
+- Owner approved the permanent Android application ID `com.helmology.tools`.
+- Owner approved Google Play App Signing with a separate private upload key.
+- Preparation guide [ANDROID_TWA_SETUP.md](ANDROID_TWA_SETUP.md) was merged through [PR #44](https://github.com/alfredpanakkal/Helm.Tools/pull/44), merge commit `ee6ce6593854825a6e9f6db2fd642beae1830bb4`.
+- PR #44 changed documentation only. Its CI workflow [#52794925635](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52794925635) passed static repository checks and browser regression checks.
+- No Android project, upload keystore, AAB, Play Console account, payment, Digital Asset Links file or Play listing has been created.
+- The PWA remains complete independently of Play Store distribution. Phase 4 is optional.
+
+### Remaining work and ownership
+
+| Step | Owner | Status / gate |
+|---|---|---|
+| Confirm current Play Developer account fees, identity requirements and testing rules | Owner | Before registration/payment |
+| Create/verify Play Developer account | Owner | Not started; payment requires owner action |
+| Generate and securely back up upload keystore | Owner | Not started; trusted computer only; never send key/password in chat or commit to Git |
+| Generate Bubblewrap TWA project from production manifest | Owner + agent | Not started; Android SDK/Java/Bubblewrap toolchain required |
+| Review generated project and build release AAB | Agent can assist; owner controls signing | Not started |
+| Upload internal/closed test build and enable Play App Signing | Owner | Not started |
+| Retrieve Play App Signing SHA-256 and implement production Digital Asset Links | Agent can implement after exact fingerprint is supplied | Blocked on Play Console certificate |
+| Verify installed TWA full-screen, offline, calculators, themes and Back behaviour | Owner/device QA, agent can guide | Not started |
+| Complete store listing, policy declarations and required testing | Owner | Not started |
+| Publish to production | Owner approval required | Not authorized |
+
+**Security and release boundary:** Do not create placeholder Digital Asset Links, commit signing material, pay/register, upload an app, or publish without the relevant owner action and approval. Merging this documentation does not authorize a Play release.
+
