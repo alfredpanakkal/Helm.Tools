@@ -88,6 +88,7 @@ Production is served by the Cloudflare Worker helm-tools on tools.helmology.com 
     ├── DESIGN.md                  # UI, theme and icon conventions
     ├── THIRD_PARTY_NOTICES.md     # Third-party license notices
     ├── PLAN.md                    # Approved implementation/release plan
+    ├── docs/IMPLEMENTATION_PLAN_FIVE_CALCULATORS.md # Proposed five-calculator expansion
     ├── BASELINE.md                # Original repository baseline
     ├── PROGRESS.md                # Phase status and evidence
     ├── REVIEW_FINDINGS.md         # Review findings and fixes

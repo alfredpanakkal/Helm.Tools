@@ -253,3 +253,65 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - Owner confirmed Android and iOS physical testing and approved the code review.
 - Final main workflow #52719131264 passed **169/169 Node tests** plus static app entry-point, documentation and whitespace checks. Its browser job was skipped by the main-push workflow condition. PR-specific browser runs had passed separately on their latest pre-merge heads.
 - No production deployment was initiated by this merge. Production release and live verification remain separate owner-side work.
+
+
+---
+
+## 2026-12-31 — Approved five-calculator expansion
+
+**Status: Owner-approved; implementation is the current planned workstream.** The older workstreams and any incomplete release, verification or follow-up items above remain recorded and are not silently marked complete or removed. Their pending items stay pending unless explicitly closed by their own evidence.
+
+**Detailed specification:** [docs/IMPLEMENTATION_PLAN_FIVE_CALCULATORS.md](docs/IMPLEMENTATION_PLAN_FIVE_CALCULATORS.md).
+
+### Current objective
+
+Add five new grouped maritime calculators to the existing Helm.Tools application while preserving the seven existing calculators:
+
+1. **Route Calculator** — Direct/WGS-84, Rhumb Line and Great Circle.
+2. **Course to Steer** — course to steer from desired track/current, and resulting course made good/speed over ground.
+3. **Wheel-Over Point** — clearly labelled radius estimate and vessel-data-based method.
+4. **Distance Off** — two bearings and run, doubling angle on bow, bow-and-beam/distance abeam, and supported running-fix methods.
+5. **Draft Survey** — initial/final survey and cargo quantity, with advanced corrections only when verified and supported by vessel-specific data.
+
+Each calculator groups its methods internally; do not create separate homepage entries for submethods.
+
+### Shared calculation explanation
+
+All five calculators use a reusable **Detailed Calculation** disclosure, collapsed by default. It must show the exact calculation path used by the engine: Given, Find, formula and symbol definitions, substitution, intermediate steps, result, assumptions/limitations, and verified references. The UI must render a structured trace returned by the calculation engine and must not independently recalculate or fabricate explanations.
+
+### Mandatory source gate
+
+Before implementing each method, verify it against two independent authoritative sources and worked examples where available. Record exact publication, issuing body, edition/revision, section/page, conventions, limitations and expected values. Candidate references in the detailed specification are not yet verified sources. If two suitable sources cannot be established or disagree materially, mark that method blocked and obtain owner direction before coding it.
+
+### Phases and exit gates
+
+| Phase | Work | Exit gate |
+|---|---|---|
+| 0. Baseline and source verification | Inspect current app, tests and design; build a method-by-method source matrix; verify two sources and worked examples for each method. | Reviewable specifications, exact references, conventions and expected values exist before coding. |
+| 1. Shared explanation architecture | Add the structured trace model and accessible collapsed/expanded disclosure. | Trace/result consistency, keyboard, mobile, theme and offline tests pass. |
+| 2. Route Calculator | Implement and test Direct/WGS-84, Rhumb Line and Great Circle. | Each mode passes source-backed examples and edge-case tests. |
+| 3. Course to Steer | Implement both vector modes and explicit current-set convention. | Forward/reverse vector tests and source-backed examples pass. |
+| 4. Wheel-Over Point | Implement estimate and vessel-data methods with clear provenance. | No generic particulars presented as vessel data; geometry and manoeuvring tests pass. |
+| 5. Distance Off | Implement each verified bearing method as an isolated mode. | Adequate-input validation and independent worked-example tests pass. |
+| 6. Draft Survey | Implement core initial/final survey; add only verified advanced corrections supported by vessel data. | Worked examples, correction audit and missing-data tests pass. |
+| 7. Integration and release review | Add five homepage entries; test existing tools, themes, accessibility, mobile and offline; update documentation and review findings. | Full regression/preview suites pass and review findings are resolved. |
+
+### Scope and invariants
+
+- Preserve the current static, single-file/vanilla-JavaScript architecture unless a necessary change is explicitly approved.
+- Keep calculations local-first, offline-capable and free of runtime network dependencies.
+- Preserve all seven existing calculators, their formulas, stable IDs, saved preferences and themes.
+- Use existing Helm visual language and mobile-first patterns; do not redesign unrelated screens.
+- Do not invent hydrostatic tables, vessel manoeuvring particulars, corrections or operational assumptions.
+- Do not add chart, tide, weather, current or other external data services.
+- Do not change production Worker settings, routes, domains, secrets, DNS or deployment state as part of implementation.
+- Use test-first development for numerical methods, independent reference-derived expected values, browser tests and full regression checks.
+
+### Delivery and release
+
+- Execute the approved detailed plan through one implementation PR from `build/integration` to `main`, with phased commits; reuse an existing integration PR if one is already open.
+- Record phase evidence, source verification, test results and limitations in `PROGRESS.md`; record review findings and fixes in `REVIEW_FINDINGS.md`.
+- Perform whole-codebase review and independent review where available. Do not claim unavailable checks passed.
+- Merge only after all required gates pass and the owner authorizes merge. Production deployment remains a separate owner-authorized action.
+- Keep any earlier pending work above visible and pending; this expansion does not close or replace it.
+
