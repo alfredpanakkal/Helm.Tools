@@ -51,6 +51,18 @@ Then run the browser tests with both URLs set:
 
 Playwright and Wrangler are pinned development-only dependencies. Playwright runs browser checks; Wrangler creates Cloudflare Worker Previews from the repository's `wrangler.jsonc`. Neither is required by the application at runtime. No production build, lint or TypeScript check is configured for this static app.
 
+## Offline use
+
+Helm Tools caches its canonical app shell at `/` with a service worker. Open the site once while online and allow the page to finish loading; after the worker has installed and controlled a page load, the seven calculators can be reopened and used offline. Calculator computations run locally in the browser. Theme, pinned-tool and time-format preferences remain in browser storage. The first-ever visit still requires a network connection, and clearing site data or using a different browser/device requires another online visit to populate its cache.
+
+For navigation to `/` or `/index.html`, the worker gives the network three seconds to return a complete response. If no complete response arrives, it serves the last known-good cached `/` immediately while the background fetch continues, kept alive with `event.waitUntil()`, up to a 30-second hard limit. A stalled or aborted body never replaces the cache. Only a complete, direct HTTP 200 HTML response from the canonical `/` path refreshes the cached shell. Unsuccessful or non-HTML responses on `/` and `/index.html` use the cached shell; other paths retain their network response, including 404s. Cache-storage write failure does not prevent a successful online response from being shown. App-shell branding and icon assets revalidate before they are added to a new worker cache. When releasing a new app-shell asset or changing the cache contents, increment `CACHE_NAME` in `service-worker.js`; the new shell is populated during installation before older versions are removed during activation.
+
+## Install on mobile
+
+On Android, open [tools.helmology.com](https://tools.helmology.com/) in Chrome, open the browser menu and choose **Install app** (or **Add to Home screen**, depending on the Chrome version). On iPhone or iPad, open the site in Safari, tap **Share**, then choose **Add to Home Screen**. Launch Helm Tools from the installed icon for the standalone experience supported by the device.
+
+The first visit and initial app-shell installation require an internet connection. After that visit completes, the service worker keeps the app shell, manifest and install icons available offline. Clearing browser/site data or using another browser/device requires opening the site online again. Helm Tools remains a static website; no Play Store package, account or remote calculation service is required.
+
 ## Hosting
 
 Production is served by the Cloudflare Worker helm-tools on tools.helmology.com using static assets. This repository is not deployed as a Cloudflare Pages project; do not follow Pages project-import instructions for production.
@@ -61,6 +73,8 @@ Production is served by the Cloudflare Worker helm-tools on tools.helmology.com 
     ├── index.html                 # UI, styles and calculator logic
     ├── favicon.svg                # Helmology mark
     ├── share.svg                  # Open Graph preview
+    ├── manifest.webmanifest       # PWA identity and install metadata
+    ├── icons/                     # Android and iOS home-screen PNG icons
     ├── _headers                   # Static-asset response headers
     ├── .assetsignore              # Allowlist of public static files
     ├── wrangler.jsonc             # Cloudflare Worker Preview configuration

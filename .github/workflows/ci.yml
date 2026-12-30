@@ -105,6 +105,7 @@ jobs:
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           EXPECTED_COMMIT: ${{ github.event.pull_request.head.sha }}
+          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'NODE'
@@ -131,6 +132,7 @@ jobs:
           let url = row.deployment_urls?.[0];
           if (row.commit_hash !== process.env.EXPECTED_COMMIT) {
             const { execFileSync } = await import('node:child_process');
+            execFileSync('git', ['fetch', '--no-tags', 'origin', `refs/heads/${process.env.HEAD_BRANCH}:refs/remotes/origin/${process.env.HEAD_BRANCH}`], { stdio: 'inherit' });
             const changedFiles = execFileSync('git', ['diff', '--name-only', row.commit_hash + '..' + process.env.EXPECTED_COMMIT], { encoding: 'utf8' })
               .split('\n')
               .filter(Boolean);
