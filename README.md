@@ -63,6 +63,8 @@ On Android, open [tools.helmology.com](https://tools.helmology.com/) in Chrome, 
 
 The first visit and initial app-shell installation require an internet connection. After that visit completes, the service worker keeps the app shell, manifest and install icons available offline. Clearing browser/site data or using another browser/device requires opening the site online again. Helm Tools remains a static website; no Play Store package, account or remote calculation service is required.
 
+Google Play distribution is optional and has not yet been published. The approved Android TWA preparation, signing precautions and remaining owner-side steps are tracked in [ANDROID_TWA_SETUP.md](ANDROID_TWA_SETUP.md).
+
 ## Hosting
 
 Production is served by the Cloudflare Worker helm-tools on tools.helmology.com using static assets. This repository is not deployed as a Cloudflare Pages project; do not follow Pages project-import instructions for production.
