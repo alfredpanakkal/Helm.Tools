@@ -1283,8 +1283,8 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 ## 2026-12-31 — Five-calculator plan: Phase 0 resumed
 
-**Active PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48  
-**Branch:** `feature/five-navigation-calculators` (kept separate from the preserved `build/integration` branch)  
+**Active PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators` (kept separate from the preserved `build/integration` branch)
 **Baseline head:** `5b032bbec69e887788e810d0f8193a18e8b9af51`
 
 ### Repository and CI baseline
