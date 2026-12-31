@@ -94,6 +94,12 @@ test('coordinate parser accepts decimal and degrees/minutes with explicit hemisp
   assert.throws(() => api.parseCoordinate('25 -30', 'latitude', 'N'), /negative/i);
   assert.throws(() => api.parseCoordinate('25.5 30', 'latitude', 'N'), /whole numbers/i);
   assert.throws(() => api.parseCoordinate('25 30.5 10', 'latitude', 'N'), /whole numbers/i);
+  close(api.parseCoordinate('-0 30', 'latitude', 'S'), -0.5, 1e-12, 'negative-zero degrees/minutes');
+  close(api.parseCoordinate('-0 30 0', 'latitude', 'S'), -0.5, 1e-12, 'negative-zero degrees/minutes/seconds');
+  assert.throws(() => api.parseCoordinate('-0 30', 'latitude', 'N'), /conflicts/i);
+  assert.throws(() => api.parseCoordinate('0x10', 'latitude', 'N'), /decimal notation/i);
+  assert.throws(() => api.parseCoordinate('0b10', 'latitude', 'N'), /decimal notation/i);
+  assert.throws(() => api.parseCoordinate('0o10', 'latitude', 'N'), /decimal notation/i);
 });
 
 test('course to steer reproduces Bowditch and USCG worked examples', () => {
@@ -133,6 +139,14 @@ test('current calculator handles zero current and bearing wraparound', () => {
   const across = api.current({ mode: 'cts', track: 359, speed: 10, set: 89, drift: 2 });
   assert.ok(Number.isFinite(across.values.course));
   assert.ok(across.values.course >= 0 && across.values.course < 360);
+});
+
+test('course to steer accepts the feasible cross-current equality boundary', () => {
+  const set = Math.atan2(10, 5) * 180 / Math.PI;
+  const drift = Math.hypot(10, 5);
+  const result = api.current({ mode: 'cts', track: 0, speed: 10, set, drift });
+  close(result.values.course, 270, 1e-9, 'equality-boundary CTS');
+  close(result.values.speed, 5, 1e-9, 'equality-boundary SOA');
 });
 
 test('current calculator rejects infeasible and invalid vector solutions', () => {
@@ -192,10 +206,13 @@ test('two-bearing distance off reproduces Bowditch and USCG worked examples', ()
   close(uscg.values.distanceAbeam, 1.1, 0.05, 'USCG distance abeam');
 });
 
-test('doubling-angle and bow-and-beam methods match their geometric identities', () => {
+test('doubling-angle validation rejects non-doubled small angles and preserves the identity', () => {
   const doubling = api.distanceOff({ mode: 'doubling', run: 4, firstAngle: 30, secondAngle: 60, side: 'port' });
   close(doubling.values.rangeSecond, 4, 1e-12, 'doubling range equals run');
   close(doubling.values.distanceAbeam, 4 * Math.sin(Math.PI / 3), 1e-12, 'doubling abeam');
+  assert.throws(() => api.distanceOff({ mode: 'doubling', run: 4, firstAngle: 0.001, secondAngle: 0.011, side: 'starboard' }), /double/i);
+  const smallExact = api.distanceOff({ mode: 'doubling', run: 4, firstAngle: 0.001, secondAngle: 0.002, side: 'starboard' });
+  close(smallExact.values.rangeSecond, 4, 1e-8, 'small-angle doubling range equals run');
   assert.throws(() => api.distanceOff({ mode: 'doubling', run: 4, firstAngle: 30, secondAngle: 61, side: 'port' }), /double/i);
 
   const bowBeam = api.distanceOff({ mode: 'bowBeam', run: 5, side: 'starboard' });
@@ -204,12 +221,16 @@ test('doubling-angle and bow-and-beam methods match their geometric identities',
   assertTrace(bowBeam, 'bow-and-beam');
 });
 
+test('Distance Off rejects unknown methods instead of falling through to two-bearing geometry', () => {
+  assert.throws(() => api.distanceOff({ mode: 'not-a-method', run: 2, firstAngle: 30, secondAngle: 60 }), /unknown.*method/i);
+});
+
 test('distance-abeam and running-fix modes return relative fix geometry', () => {
   const abeam = api.distanceOff({ mode: 'abeam', run: 2.5, firstAngle: 26, secondAngle: 51, side: 'port' });
   close(abeam.values.distanceAbeam, 2.015284, 0.0001, 'general abeam distance');
 
   const running = api.distanceOff({ mode: 'runningFix', run: 2.5, firstAngle: 26, secondAngle: 51, side: 'port' });
-  close(running.values.alongFromSecond, running.values.distanceAbeam / Math.tan(51 * Math.PI / 180), 1e-9, 'along-track fix offset');
+  close(running.values.alongFromSecond, 1.6319449873390326, 1e-9, 'independent along-track fix offset');
   close(running.values.crossFromSecond, running.values.distanceAbeam, 1e-12, 'cross-track fix offset');
   assert.equal(running.values.side, 'port');
   assertTrace(running, 'running fix');
@@ -227,6 +248,17 @@ test('distance-off methods reject invalid or inadequate observations', () => {
   assert.throws(() => api.distanceOff({ mode: 'twoBearings', run: 2, firstAngle: 20, secondAngle: 20 }), /parallel|greater/i);
   assert.throws(() => api.distanceOff({ mode: 'twoBearings', run: 2, firstAngle: -5, secondAngle: 40 }), /bearing|angle/i);
   assert.throws(() => api.distanceOff({ mode: 'runningFix', run: 2, firstAngle: 20, secondAngle: 40, side: 'unknown' }), /side/i);
+});
+
+test('calculation engines reject non-finite derived values from extreme finite inputs', () => {
+  assert.throws(() => api.current({ mode: 'cts', track: 0, speed: 1e308, set: 90, drift: 1 }), /non-finite/i);
+  assert.throws(() => api.current({ mode: 'cmg', track: 0, speed: 1e308, set: 0, drift: 1e308 }), /non-finite/i);
+  assert.throws(() => api.wheelOver({ mode: 'radius', course: 0, nextCourse: 179, radius: 1e308 }), /non-finite/i);
+});
+
+test('rhumb line rejects the ambiguous exact-180-degree longitude direction', () => {
+  assert.throws(() => api.route({ mode: 'rhumb', lat1: 0, lon1: 0, lat2: 0, lon2: 180 }), /180°.*two.*directions/i);
+  assert.throws(() => api.route({ mode: 'rhumb', lat1: 0, lon1: 0, lat2: 0, lon2: -180 }), /180°.*two.*directions/i);
 });
 
 test('engines reject blank required numeric fields instead of coercing them to zero', () => {
