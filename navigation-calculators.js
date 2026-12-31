@@ -594,13 +594,17 @@
     $('navTrace').innerHTML = renderTrace(result.trace);
   }
 
+  let returnFocusElement = null;
+
   function open(definition) {
+    returnFocusElement = document.activeElement;
     home.hidden = true;
+    home.style.display = 'none';
     document.querySelectorAll('.calc-screen').forEach(item => item.classList.remove('active'));
     screen.classList.add('active');
     const title = $('headerTitle');
     if (title) title.textContent = definition.name;
-    screen.innerHTML = '<button class="nav-back" type="button">← Back to calculators</button><h2 class="screen-heading">' + definition.name + '</h2>' +
+    screen.innerHTML = '<button class="nav-back" type="button">← Back to calculators</button><h2 class="screen-heading" tabindex="-1">' + definition.name + '</h2>' +
       panel('Inputs', definition.screen()) + panel('Result', '<div id="navResult" class="nav-result">—</div><p id="navNotice" class="nav-notice" role="status"></p><button type="button" class="btn-primary" id="navCalculate">Calculate</button>') + '<div id="navTrace"></div>';
     screen.querySelector('.nav-back').addEventListener('click', back);
     $('navCalculate').addEventListener('click', () => {
@@ -629,13 +633,17 @@
       if (event.key === 'Enter') $('navCalculate').click();
     }));
     window.scrollTo(0, 0);
+    screen.querySelector('.screen-heading').focus();
   }
 
   function back() {
     screen.classList.remove('active');
     home.hidden = false;
+    home.style.display = 'block';
     const title = $('headerTitle');
     if (title) title.textContent = 'Helm Tools';
     window.scrollTo(0, 0);
+    if (returnFocusElement && returnFocusElement.isConnected) returnFocusElement.focus();
+    returnFocusElement = null;
   }
 })();
