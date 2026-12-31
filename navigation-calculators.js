@@ -49,6 +49,8 @@
       embedded = trailing[2].toUpperCase();
       text = trailing[1].trim();
     }
+    const validHemispheres = kind === 'latitude' ? ['N', 'S'] : ['E', 'W'];
+    if (embedded && !validHemispheres.includes(embedded)) throw new Error(label + ' hemisphere is invalid.');
     if (embedded && selected && embedded !== selected) throw new Error(label + ' hemisphere conflicts with the selected hemisphere.');
     const sign = embedded || selected;
     const normalized = text.replace(/[°º]/g, ' ').replace(/['’]/g, ' ').replace(/["”]/g, ' ').replace(/,/g, ' ').trim();
@@ -59,6 +61,9 @@
     const negative = parts[0] < 0;
     if (negative && sign && sign !== (kind === 'latitude' ? 'S' : 'W')) throw new Error(label + ' sign conflicts with the selected hemisphere.');
     const absolute = parts.map(Math.abs);
+    if (parts.slice(1).some(part => part < 0)) throw new Error(label + ' minutes and seconds cannot be negative.');
+    if (absolute.length > 1 && !Number.isInteger(absolute[0])) throw new Error(label + ' degrees must be whole numbers when minutes or seconds are supplied.');
+    if (absolute.length === 3 && !Number.isInteger(absolute[1])) throw new Error(label + ' minutes must be whole numbers when seconds are supplied.');
     if (absolute[1] !== undefined && (absolute[1] >= 60 || (absolute[2] !== undefined && absolute[2] >= 60))) {
       throw new Error(label + ' minutes and seconds must be less than 60.');
     }
