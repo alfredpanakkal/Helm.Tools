@@ -1504,5 +1504,5 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Cloudflare preview for `3c424a4`: https://d603d3bc-helm-tools.alfredpanakkal.workers.dev/ . The workflow resolved the deployed commit and completed the preview browser suite.
 - Source matrix now records the second independent Great Circle numerical worked example and this exact-head verification evidence.
 - A fresh Copilot review was requested in PR #48 at `3c424a40ff0218476e513781a494d64be7c2cf4f`; no independent review submission has arrived yet.
-- The source-matrix and progress-log evidence updates are documentation-only commits after the tested code head. Exact-head CI/preview verification will be rerun on the final documentation head.
+- The source-matrix and progress-log evidence updates are documentation-only commits after the tested code head. The final documentation head `6384fedbaa807cdeb9b169358941f6f3abf3ee94` passed [GitHub Actions run #565](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53049324097): 197/197 Node tests, 33/33 browser tests on the checkout and 33/33 against its Cloudflare preview. This progress-log correction is documentation-only.
 - No merge, production deployment, production configuration change, or `main`/`build/integration` modification was made.
