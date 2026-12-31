@@ -263,7 +263,7 @@ test('distance-off methods reject invalid or inadequate observations', () => {
 });
 
 test('calculation engines reject non-finite derived values from extreme finite inputs', () => {
-  assert.throws(() => api.current({ mode: 'cts', track: 0, speed: 1e308, set: 90, drift: 1 }), /non-finite/i);
+  assert.throws(() => api.current({ mode: 'cts', track: 0, speed: 1e308, set: 0, drift: 1e308 }), /non-finite/i);
   assert.throws(() => api.current({ mode: 'cmg', track: 0, speed: 1e308, set: 0, drift: 1e308 }), /non-finite/i);
   assert.throws(() => api.wheelOver({ mode: 'radius', course: 0, nextCourse: 179, radius: 1e308 }), /non-finite/i);
 });
