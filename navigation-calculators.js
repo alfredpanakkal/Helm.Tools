@@ -55,7 +55,7 @@
     const sign = embedded || selected;
     const normalized = text.replace(/[°º]/g, ' ').replace(/['’]/g, ' ').replace(/["”]/g, ' ').replace(/,/g, ' ').trim();
     const tokens = normalized.split(/\s+/).filter(Boolean);
-    const decimalToken = /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/;
+    const decimalToken = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
     if (tokens.length < 1 || tokens.length > 3 || tokens.some(part => !decimalToken.test(part))) {
       throw new Error(label + ' must use decimal degrees or degrees, minutes and optional seconds in decimal notation.');
     }
