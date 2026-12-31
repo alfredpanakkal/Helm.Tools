@@ -272,7 +272,7 @@
     const along = drift * Math.cos(relative);
     if (mode === 'cts') {
       if (speed <= 0) throw new Error('Speed through water must be greater than zero for a course-to-steer solution.');
-      const feasibilityTolerance = 1e-12 * Math.max(1, speed, drift);
+      const feasibilityTolerance = 8 * Number.EPSILON * Math.max(1, speed, drift);
       if (Math.abs(cross) > speed + feasibilityTolerance) throw new Error('No feasible course to steer: cross-track current exceeds vessel speed.');
       const crossRatio = clamp(cross / speed, -1, 1);
       const correction = deg(Math.asin(-crossRatio));
