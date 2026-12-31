@@ -1462,3 +1462,36 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Fresh Cloudflare preview [051654a3-helm-tools.alfredpanakkal.workers.dev](https://051654a3-helm-tools.alfredpanakkal.workers.dev) identified commit `62dfb67` in the Cloudflare bot metadata. Served `index.html` and `navigation-calculators.js` were byte-compared with the checked-out files successfully.
 - The complete browser suite passed **32/32** against that fresh preview, including mobile, Light/Bridge Dark themes, existing calculator regressions and offline/PWA behavior.
 - Independent code/security review remains a separate gate. The final PR description records the latest documentation-only head and its corresponding exact-head checks. No merge or production deployment has been authorized or performed.
+
+---
+
+## 2027-01-01 — PR #48 independent-review remediation
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48  
+**Branch:** `feature/five-navigation-calculators`  
+**Starting reviewed head:** `7a84bdc06c312c0d012cbaa5f0bfb7f806cee701`
+
+### Changes made
+
+- Tightened Distance Off doubling-angle validation from a broad fixed tolerance to a scale-aware 10^-9-degree tolerance; added the reported small-angle adversarial case and an exact small-angle identity fixture.
+- Corrected Course to Steer feasibility handling at the cross-current equality boundary, with a scale-aware floating-point tolerance and a non-negative square-root argument.
+- Added a final-result finite-number guard to public calculation methods so extreme finite inputs cannot return Infinity or NaN as navigation results.
+- Added a strict Distance Off method whitelist.
+- Rhumb-line routes with an exact 180° longitude difference now return an explicit direction-ambiguity error instead of silently selecting west.
+- Coordinate parsing now requires decimal lexical tokens, detects the lexical minus sign for negative-zero DMS, and rejects conflicting hemisphere/sign input.
+- Unified the new calculator's `hidden` and inline `display` state with the existing global navigation; returning Home clears both states.
+- Calculator screens now receive keyboard focus on open and restore focus to the invoking catalogue card on Back.
+- Replaced the self-referential running-fix expected value with an independently calculated fixed numerical fixture.
+- Added a second independent numerical Great Circle source and fixture: Royal Navy *Admiralty Manual of Navigation*, BR 45(5) Supplement, Annex C, C30 (Dakar–Georgetown). The spherical calculation independently reproduces 2,444.268995 NM and 263.319666°T against the published 2,444.3 NM and 263.3°T.
+
+### Review finding disposition
+
+- F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, F-09, F-11 and F-12: code, test or source-evidence remediation committed to this PR branch.
+- F-10: source matrix evidence date and Great Circle source row updated; exact final head, CI run and preview evidence will be recorded after the remediation checks complete.
+- Browser regression now includes the About → Back → reopen sequence, screen visibility, focus entering the calculator and focus restoration to the catalogue card.
+
+### Verification gate
+
+- All changes are confined to the existing PR branch. `main`, `build/integration` and production configuration have not been changed.
+- Exact-head Node, browser, Cloudflare preview and Wrangler dry-run verification are pending CI after the final documentation update.
+- No merge, production deployment or production data change has been performed.
