@@ -1396,8 +1396,8 @@ The mandatory two-independent-source gate remains open. The following primary-so
 
 ## 2026-12-31 — Four navigation calculators: first implementation pushed
 
-**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48  
-**Branch:** `feature/five-navigation-calculators`  
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators`
 **Implementation commits:** `ded3e294ae19b85118fda9120e46eef8cf8cb678`, `a7750e421a4de4351fe8e727e05d653376f1e2bb`, `bbd7a1d53ddcc63225557fc55b90c35d9a701cc2`
 
 ### Implemented in the preview branch
