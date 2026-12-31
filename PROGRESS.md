@@ -1467,8 +1467,8 @@ The mandatory two-independent-source gate remains open. The following primary-so
 
 ## 2027-01-01 — PR #48 independent-review remediation
 
-**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48  
-**Branch:** `feature/five-navigation-calculators`  
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators`
 **Starting reviewed head:** `7a84bdc06c312c0d012cbaa5f0bfb7f806cee701`
 
 ### Changes made
