@@ -39,5 +39,5 @@ A method is marked **verified** only when its formula, units, sign conventions a
 - `node --test tests/navigation-calculators.test.mjs` — independent numerical fixtures and edge cases.
 - `node --test tests/*.test.mjs` — complete dependency-free regression suite.
 - `node --test browser-tests/*.test.mjs` — local Playwright interaction, responsive, theme and offline checks when the pinned browser environment is available.
-- Final local evidence on 2026-12-31: focused numerical suite **23/23**, complete Node suite **192/192**, complete browser suite **32/32**, and Wrangler dry-run build passed. Exact-head GitHub Actions and a fresh Cloudflare preview remain separate release gates.
+- Final local evidence on 2026-12-31: focused numerical suite **23/23**, complete Node suite **192/192**, complete browser suite **32/32**, and Wrangler dry-run build passed. Implementation head `62dfb67` also passed exact-head GitHub Actions and **32/32** browser tests against its fresh Cloudflare preview; each subsequent head requires fresh exact-head CI/preview evidence, recorded in PR #48.
 - Exact source texts and worked examples were inspected from the linked publications; provisional source notes in the app are not treated as a substitute for this matrix.

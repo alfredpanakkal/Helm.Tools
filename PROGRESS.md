@@ -1452,3 +1452,13 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Fixed the previous Distance Off output-labelling defect and the missing offline asset deployment rule.
 - Near-antipodal WGS-84 inverse remains an explicit rejected case, not a fabricated result. Geographic route intermediates, geographic running-fix coordinates and a turning diagram remain optional scope decisions requiring owner confirmation.
 - Final local Node/browser runs and the Wrangler dry run are complete. Exact-head CI, fresh Cloudflare preview verification and independent code/security review remain open after this commit is pushed. No merge or production deployment has been authorized or performed.
+
+
+---
+
+## 2026-12-31 — PR #48 exact-head CI and preview evidence
+
+- Implementation head `62dfb67c9ddda95b59b28d57f02c52d02f1c989a`: GitHub Actions run [#52948149406](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52948149406) passed Static repository checks, Browser regression checks and Workers Builds: `helm-tools`.
+- Fresh Cloudflare preview [051654a3-helm-tools.alfredpanakkal.workers.dev](https://051654a3-helm-tools.alfredpanakkal.workers.dev) identified commit `62dfb67` in the Cloudflare bot metadata. Served `index.html` and `navigation-calculators.js` were byte-compared with the checked-out files successfully.
+- The complete browser suite passed **32/32** against that fresh preview, including mobile, Light/Bridge Dark themes, existing calculator regressions and offline/PWA behavior.
+- Independent code/security review remains a separate gate. The final PR description records the latest documentation-only head and its corresponding exact-head checks. No merge or production deployment has been authorized or performed.
