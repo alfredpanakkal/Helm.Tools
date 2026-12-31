@@ -73,6 +73,18 @@ test('great circle reproduces Bowditch computation examples', () => {
   assertTrace(sameSide, 'great circle');
 });
 
+test('great circle reproduces the independent Admiralty Manual worked example C30', () => {
+  const result = api.route({
+    mode: 'gc',
+    lat1: 14 + 40 / 60,
+    lon1: -(17 + 25 / 60),
+    lat2: 6 + 48 / 60,
+    lon2: -(58 + 10 / 60)
+  });
+  close(result.values.distanceNM, 2444.3, 0.1, 'BR 45 C30 great-circle distance');
+  close(result.values.initialBearing, 263.3, 0.1, 'BR 45 C30 initial course');
+});
+
 test('great circle handles antimeridian, coincident and antipodal cases', () => {
   const result = api.route({ mode: 'gc', lat1: 0, lon1: 179.9, lat2: 0, lon2: -179.9 });
   close(result.values.distanceNM, 12.008, 0.02, 'great-circle antimeridian distance');
