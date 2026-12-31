@@ -89,6 +89,11 @@ test('coordinate parser accepts decimal and degrees/minutes with explicit hemisp
   close(api.parseCoordinate('51° 32\' 0"', 'longitude', 'W'), -(51 + 32 / 60), 1e-9, 'degrees minutes seconds');
   assert.throws(() => api.parseCoordinate('91', 'latitude', 'N'), /latitude/i);
   assert.throws(() => api.parseCoordinate('181', 'longitude', 'E'), /longitude/i);
+  assert.throws(() => api.parseCoordinate('25E', 'latitude', ''), /hemisphere/i);
+  assert.throws(() => api.parseCoordinate('25N', 'longitude', ''), /hemisphere/i);
+  assert.throws(() => api.parseCoordinate('25 -30', 'latitude', 'N'), /negative/i);
+  assert.throws(() => api.parseCoordinate('25.5 30', 'latitude', 'N'), /whole numbers/i);
+  assert.throws(() => api.parseCoordinate('25 30.5 10', 'latitude', 'N'), /whole numbers/i);
 });
 
 test('course to steer reproduces Bowditch and USCG worked examples', () => {
