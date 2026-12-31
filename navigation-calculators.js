@@ -32,7 +32,7 @@
   function vincenty(lat1,lon1,lat2,lon2) {
     const a=6378137, f=1/298.257223563, b=(1-f)*a;
     const U1=Math.atan((1-f)*Math.tan(rad(lat1))), U2=Math.atan((1-f)*Math.tan(rad(lat2)));
-    const L=rad(lon2-lon1); let lambda=L, prev, sinSigma, cosSigma, sigma, sinAlpha, cosSqAlpha, cos2SigmaM;
+    const L=rad(((lon2-lon1+540)%360)-180); let lambda=L, prev, sinSigma, cosSigma, sigma, sinAlpha, cosSqAlpha, cos2SigmaM;
     let iter=0;
     do {
       const sl=Math.sin(lambda), cl=Math.cos(lambda);
@@ -61,7 +61,7 @@
     const lat1=num('navLat1'),lon1=num('navLon1'),lat2=num('navLat2'),lon2=num('navLon2');
     if(Math.abs(lat1)>90||Math.abs(lat2)>90||Math.abs(lon1)>180||Math.abs(lon2)>180) throw new Error('Latitude must be within ±90° and longitude within ±180°.');
     const mode=$('navRouteMode').value;
-    const p1=rad(lat1),p2=rad(lat2),dl=rad(lon2-lon1),dp=p2-p1;
+    const p1=rad(lat1),p2=rad(lat2),dl=rad(((lon2-lon1+540)%360)-180),dp=p2-p1;
     let d,b1,b2,formula,steps;
     if(mode==='wgs84') {
       const r=vincenty(lat1,lon1,lat2,lon2); d=r.distance/1852;b1=r.initial;b2=r.final;formula='Vincenty ellipsoidal inverse (WGS-84)';
@@ -95,7 +95,6 @@
       const correction=deg(Math.asin(-cross/speed));
       course=norm(track+correction);sog=Math.sqrt(speed*speed-cross*cross)+along;
       if(sog<=0) throw new Error('The resulting speed of advance is zero or astern.');
-      formula:'';
       formula='θ = asin(−Vcross / STW); SOA = √(STW² − Vcross²) + Valong';
       steps=['Current cross-track component = '+fmt(cross)+' kn; along-track component = '+fmt(along)+' kn.','Heading correction = '+fmt(correction)+'°; course to steer = '+fmt(course)+'°.','Speed of advance = '+fmt(sog)+' kn.'];
     } else {
@@ -138,9 +137,9 @@
     if(Math.abs(den)<1e-8) throw new Error('Bearing geometry is near-parallel and cannot produce a stable result.');
     const off=run*Math.sin(rad(b1))*Math.sin(rad(b2))/den;
     if(!Number.isFinite(off)||off<=0) throw new Error('The observations do not produce a valid positive distance off.');
-    const abeam=run*Math.sin(rad(b1))/Math.sin(rad(b2-b1));
+    const abeam=run*Math.sin(rad(b2))*Math.cos(rad(b1))/Math.sin(rad(b2-b1));
     $('navResult').innerHTML='<b>'+fmt(off)+' NM</b><div class="nav-subresult">Distance off at second bearing · abeam distance '+fmt(abeam)+' NM</div>';
-    $('navTrace').innerHTML=detailed('Run '+run+' NM; first relative bearing '+b1+'°; second relative bearing '+b2+'°','Distance off at the second observation', 'D = run × sin(B1) × sin(B2) / sin(B2 − B1)', ['D = '+run+' × sin('+b1+'°) × sin('+b2+'°) / sin('+(b2-b1)+'°).','Distance off = '+fmt(off)+' NM.','Distance run to abeam = run × sin(B2) / sin(B2 − B1) = '+fmt(abeam)+' NM.'],'Assumes a fixed object, straight constant course between observations, known distance run and relative bearings measured consistently from the bow. Not a chart-quality fix.',refs.distance);
+    $('navTrace').innerHTML=detailed('Run '+run+' NM; first relative bearing '+b1+'°; second relative bearing '+b2+'°','Distance off at the second observation', 'D = run × sin(B1) × sin(B2) / sin(B2 − B1)', ['D = '+run+' × sin('+b1+'°) × sin('+b2+'°) / sin('+(b2-b1)+'°).','Distance off = '+fmt(off)+' NM.','Distance run to abeam = run × sin(B2) × cos(B1) / sin(B2 − B1) = '+fmt(abeam)+' NM.'],'Assumes a fixed object, straight constant course between observations, known distance run and relative bearings measured consistently from the bow. Not a chart-quality fix.',refs.distance);
   }
 
   const definitions = [
