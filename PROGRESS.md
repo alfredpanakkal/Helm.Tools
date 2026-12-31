@@ -1390,3 +1390,29 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Preserve `build/integration` and its unmerged homepage/Bento work. Its current ancestry is diverged from main (8 commits ahead, 17 behind); do not merge or overwrite it as part of this calculator PR without a separately verified, non-destructive integration plan.
 - The approved calculator plan does not authorize a homepage redesign. Add the four calculator entries using the existing catalogue conventions; keep the Bento redesign as preserved separate work.
 - Draft Survey remains excluded.
+
+
+---
+
+## 2026-12-31 — Four navigation calculators: first implementation pushed
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48  
+**Branch:** `feature/five-navigation-calculators`  
+**Implementation commits:** `ded3e294ae19b85118fda9120e46eef8cf8cb678`, `a7750e421a4de4351fe8e727e05d653376f1e2bb`, `bbd7a1d53ddcc63225557fc55b90c35d9a701cc2`
+
+### Implemented in the preview branch
+- Added a separate local JavaScript module and loaded it from the existing static app shell.
+- Added four Navigation catalogue entries without changing the original seven calculator entries.
+- Route Calculator: WGS-84 Vincenty inverse, spherical rhumb line and spherical great-circle modes; longitude difference is normalized across the antimeridian; pole and near-antipodal limitations are surfaced.
+- Course to Steer: desired-track/current vector solution and forward course-made-good/speed-over-ground vector solution. Current set is labelled as direction towards which water flows; infeasible cross-current is rejected.
+- Wheel-Over Point: explicitly approximate constant-radius estimate plus a separate mode using user-entered approved ship-specific advance/transfer data. The generic result is labelled not vessel-specific.
+- Distance Off: two-bearing running geometry with input checks for run and relative bearings.
+- Each calculator renders a collapsed-by-default Detailed Calculation disclosure with given, find, formula, steps, result, assumptions and source notes.
+- Existing theme variables, calculator card styles and local/offline execution are reused. No remote runtime data dependency was added.
+
+### Verification and limitations
+- This is an initial implementation, not a release-ready sign-off.
+- The source-verification gate is **not complete** for every mode. The in-app references are provisional source notes; they must not be treated as proof that all methods have passed the required two-independent-source and worked-example checks.
+- Independent numerical fixtures, automated tests for the new methods, browser interaction tests, mobile/theme/offline preview checks and independent review remain outstanding.
+- No local test commands were run in this session. Await the exact-head GitHub Actions run and Cloudflare PR preview before describing this implementation as verified.
+- No changes were made to `build/integration`, production configuration or production deployment.
