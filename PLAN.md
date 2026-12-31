@@ -253,3 +253,14 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - Owner confirmed Android and iOS physical testing and approved the code review.
 - Final main workflow #52719131264 passed **169/169 Node tests** plus static app entry-point, documentation and whitespace checks. Its browser job was skipped by the main-push workflow condition. PR-specific browser runs had passed separately on their latest pre-merge heads.
 - No production deployment was initiated by this merge. Production release and live verification remain separate owner-side work.
+
+
+---
+
+## 2026-12-31 — Navigation calculator implementation addendum
+
+- PR #48 implements the owner-approved Route Calculator, Course to Steer, Wheel-Over Point and Distance Off scope; Draft Survey remains excluded.
+- Route methods are explicitly model-labelled: WGS-84 Vincenty inverse, WGS-84 ellipsoidal Rhumb Line and spherical Great Circle. Near-antipodal Vincenty non-convergence is rejected rather than replaced with a different model.
+- The method source matrix is `docs/SOURCE_VERIFICATION_FIVE_CALCULATORS.md`; it records independent citations, worked examples, fixtures, model differences and remaining limitations.
+- The radius-based Wheel-Over mode remains an owner-approved approximation and is not vessel-specific. Ship-specific mode uses user-supplied approved advance/transfer data with ATT limitations.
+- Optional geographic route intermediates, geographic running-fix coordinates and a turning diagram are not silently inferred; they remain owner scope decisions. No merge, production deployment or `build/integration` change is authorized by this addendum.

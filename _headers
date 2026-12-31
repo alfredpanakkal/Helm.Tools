@@ -16,6 +16,9 @@
   Cache-Control: no-cache, must-revalidate
   Service-Worker-Allowed: /
 
+/navigation-calculators.js
+  Cache-Control: no-cache, must-revalidate
+
 /manifest.webmanifest
   Cache-Control: no-cache, must-revalidate
 

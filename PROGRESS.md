@@ -1416,3 +1416,39 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Independent numerical fixtures, automated tests for the new methods, browser interaction tests, mobile/theme/offline preview checks and independent review remain outstanding.
 - No local test commands were run in this session. Await the exact-head GitHub Actions run and Cloudflare PR preview before describing this implementation as verified.
 - No changes were made to `build/integration`, production configuration or production deployment.
+
+
+---
+
+## 2026-12-31 — Navigation calculator verification and correction pass
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators`
+**Starting head revalidated:** `057be9c72693acf86a713eada407e7154d3d5709`
+**Target:** `main` (unchanged)
+
+### Baseline and source matrix
+- Re-fetched PR #48 and confirmed its existing branch, `main` target and open state. No duplicate PR or branch was created; `build/integration` was not touched.
+- Baseline before this pass: 169/169 Node tests passed. The earlier exact-head static check and Workers build passed; the earlier static failure was two trailing spaces in this log and was fixed in commit `057be9c`.
+- Added `docs/SOURCE_VERIFICATION_FIVE_CALCULATORS.md` with a method-by-method matrix, exact citations, worked examples, model differences, test fixtures and explicit limitations.
+
+### Implementation corrections
+- Replaced the UI-only module with a testable calculation engine that returns both numerical values and a structured calculation trace. The UI renders the engine trace and does not independently recalculate results.
+- Route Calculator now provides WGS-84 Vincenty inverse, WGS-84 ellipsoidal Rhumb Line and spherical Great Circle modes. Rhumb Line uses isometric-latitude course geometry and numerical meridian integration, with an exact east-west parallel formula. Decimal degrees, degrees/minutes/seconds and explicit hemisphere selection are supported.
+- Corrected Distance Off geometry: range at the second bearing and perpendicular distance abeam are now separate outputs. Added two-bearing, doubling-angle, bow-and-beam, distance-abeam and relative running-fix modes with validation and sign handling.
+- Corrected ship-specific Wheel-Over geometry to use signed advance/transfer ATT geometry, including the TransNav worked examples and small-angle/180-degree limitations. The radius mode remains prominently labelled **Approximate estimate — not vessel-specific**.
+- Added optional waypoint coordinates for geographic wheel-over positions. Hardened trace rendering so raw waypoint text is not interpolated into HTML.
+- Added `navigation-calculators.js` to the Cloudflare asset allowlist, response headers and offline app shell; bumped the shell cache to v6 so the new screens work offline.
+
+### Verification completed in this pass
+- `node --test tests/navigation-calculators.test.mjs`: 23/23 passed, including independent Bowditch, USCG, USNO, Karney and TransNav fixtures, blank-input validation and mathematical edge cases.
+- `node --test tests/*.test.mjs`: **192/192 passed** on the final local working tree.
+- `node --test browser-tests/navigation-calculators.test.mjs`: 2/2 passed for all four screens, disclosures, mode switching, validation, mobile layouts and Light/Bridge Dark themes.
+- `node --test browser-tests/offline-pwa.test.mjs`: 3/3 passed, including offline navigation to all eleven calculators and reconnect cache refresh.
+- Complete local browser run: **32/32 passed**, including the existing ETA baseline comparisons, responsive/theme checks, pinning and offline/reconnect coverage.
+- `npx wrangler deploy --dry-run --outdir /tmp/helm-tools-wrangler-dry-run`: passed; this was a local dry run only and did not deploy or change production.
+
+### Review findings and remaining gates
+- Fixed the previous Distance Off output-labelling defect and the missing offline asset deployment rule.
+- Near-antipodal WGS-84 inverse remains an explicit rejected case, not a fabricated result. Geographic route intermediates, geographic running-fix coordinates and a turning diagram remain optional scope decisions requiring owner confirmation.
+- Final local Node/browser runs and the Wrangler dry run are complete. Exact-head CI, fresh Cloudflare preview verification and independent code/security review remain open after this commit is pushed. No merge or production deployment has been authorized or performed.

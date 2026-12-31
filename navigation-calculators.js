@@ -1,208 +1,598 @@
 (() => {
   'use strict';
-  if (document.getElementById('helmNavCalculators')) return;
 
-  const $ = (id) => document.getElementById(id);
+  const EARTH_RADIUS_M = 1852 * 180 * 60 / Math.PI;
+  const NM_M = 1852;
   const rad = d => d * Math.PI / 180;
   const deg = r => r * 180 / Math.PI;
-  const norm = d => ((d % 360) + 360) % 360;
-  const fmt = (n, digits=2) => Number(n).toFixed(digits);
-  const num = id => {
-    const raw = $(id)?.value.trim() ?? '';
-    const value = Number(raw);
-    if (raw === '' || !Number.isFinite(value)) throw new Error('Enter valid values in all required fields.');
+  const norm360 = d => ((d % 360) + 360) % 360;
+  const normLon = d => ((d + 540) % 360) - 180;
+  const fmt = (n, digits = 2) => Number(n).toFixed(digits);
+  const finite = (value, label) => {
+    if (value === undefined || value === null || (typeof value === 'string' && !value.trim()) || (typeof value !== 'number' && typeof value !== 'string')) {
+      throw new Error(label + ' is required and must be numeric.');
+    }
+    const number = Number(value);
+    if (!Number.isFinite(number)) throw new Error(label + ' must be a finite number.');
+    return number;
+  };
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  const references = {
+    route: 'NGA, The American Practical Navigator (Bowditch), Pub. 9, Vol. II (2024), §§902–903 and 913, pp. 284–300; C.F.F. Karney, “Algorithms for geodesics,” Journal of Geodesy 87 (2013), Tables 3–6, DOI 10.1007/s00190-012-0578-z.',
+    rhumb: 'NGA, The American Practical Navigator (Bowditch), Pub. 9, Vol. II (2024), §910, pp. 291–295; G. Kaplan, US Naval Observatory, “Practical Sailing Formulas for Rhumb-Line Tracks on an Oblate Earth,” ellipsoidal equations (3)–(9) and (13)–(17).',
+    current: 'NGA, The American Practical Navigator (Bowditch), Pub. 9, Vol. I (2017), §908, pp. 157–158; U.S. Coast Guard Auxiliary, Advanced Coastal Navigation, 4th ed. (2002), Ch. 7, “Determination of a Course to Steer,” pp. 7-12–7-16. Current set is the direction towards which water flows.',
+    wheel: 'D.J. House, Ship Handling: Theory and Practice (2007), “Wheel over points,” p. 56 and turning-circle definitions, pp. 38–39; IMO Resolution A.601(15), appendices 2–3; Kamis & Ahmad Fuad, TransNav 15(4) (2021), advance-transfer technique, Table 1, DOI 10.12716/1001.15.04.11.',
+    distance: 'NGA, The American Practical Navigator (Bowditch), Pub. 9, Vol. II (2024), §503–504, pp. 244–246; U.S. Coast Guard Auxiliary, Advanced Coastal Navigation, 4th ed. (2002), Ch. 6, “Angle on the Bow,” §6-26, pp. 6-26–6-27.'
+  };
+
+  function makeTrace(given, find, formula, symbols, substitution, steps, result, assumptions, refs) {
+    return { given, find, formula, symbols, substitution, steps, result, assumptions, references: refs };
+  }
+
+  function parseCoordinate(raw, kind, hemisphere) {
+    const label = kind === 'latitude' ? 'Latitude' : 'Longitude';
+    const limit = kind === 'latitude' ? 90 : 180;
+    let text = String(raw ?? '').trim();
+    if (!text) throw new Error(label + ' is required.');
+    let selected = String(hemisphere || '').toUpperCase();
+    if (selected && !((kind === 'latitude' && ['N', 'S'].includes(selected)) || (kind === 'longitude' && ['E', 'W'].includes(selected)))) {
+      throw new Error(label + ' hemisphere is invalid.');
+    }
+    let embedded = '';
+    const leading = text.match(/^([NSEW])\s*(.+)$/i);
+    const trailing = text.match(/^(.+?)\s*([NSEW])$/i);
+    if (leading) {
+      embedded = leading[1].toUpperCase();
+      text = leading[2].trim();
+    } else if (trailing) {
+      embedded = trailing[2].toUpperCase();
+      text = trailing[1].trim();
+    }
+    if (embedded && selected && embedded !== selected) throw new Error(label + ' hemisphere conflicts with the selected hemisphere.');
+    const sign = embedded || selected;
+    const normalized = text.replace(/[°º]/g, ' ').replace(/['’]/g, ' ').replace(/["”]/g, ' ').replace(/,/g, ' ').trim();
+    const parts = normalized.split(/\s+/).filter(Boolean).map(part => Number(part));
+    if (parts.length < 1 || parts.length > 3 || parts.some(part => !Number.isFinite(part))) {
+      throw new Error(label + ' must use decimal degrees or degrees, minutes and optional seconds.');
+    }
+    const negative = parts[0] < 0;
+    if (negative && sign && sign !== (kind === 'latitude' ? 'S' : 'W')) throw new Error(label + ' sign conflicts with the selected hemisphere.');
+    const absolute = parts.map(Math.abs);
+    if (absolute[1] !== undefined && (absolute[1] >= 60 || (absolute[2] !== undefined && absolute[2] >= 60))) {
+      throw new Error(label + ' minutes and seconds must be less than 60.');
+    }
+    let value = absolute[0] + (absolute[1] || 0) / 60 + (absolute[2] || 0) / 3600;
+    const negativeValue = negative || sign === 'S' || sign === 'W';
+    if (negativeValue) value = -value;
+    if (Math.abs(value) > limit || (Math.abs(value) === limit && (absolute[1] || absolute[2]))) {
+      throw new Error(label + ' must be within ±' + limit + '°.');
+    }
     return value;
-  };
-  const input = (id,label,value,step='any') => '<div class="input-group"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" step="'+step+'" value="'+value+'" inputmode="decimal"></div>';
-  const select = (id,label,options) => '<div class="input-group"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+options.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select></div>';
-  const panel = (title,body) => '<section class="card"><h3 class="section-title">'+title+'</h3>'+body+'</section>';
-  const detailed = (given,find,formula,steps,assumptions,refs) =>
-    '<details class="card nav-detail"><summary>Detailed Calculation</summary><div class="nav-trace">'+
-    '<p><b>Given:</b> '+given+'</p><p><b>Find:</b> '+find+'</p><p><b>Formula:</b> <code>'+formula+'</code></p>'+
-    '<p><b>Substitution and steps:</b></p><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
-    '<p><b>Result:</b> Same as the result above.</p><p><b>Assumptions / limitations:</b> '+assumptions+'</p>'+
-    '<p><b>References:</b> '+refs+'</p></div></details>';
-  const refs = {
-    route:'NGA, The American Practical Navigator (Bowditch), Vol. II (2024), §§902–903, 913; Karney, “Algorithms for geodesics,” Journal of Geodesy 87 (2013), DOI 10.1007/s00190-012-0578-z. Spherical great-circle and rhumb-line modes are distinct from the WGS-84 ellipsoidal inverse.',
-    current:'NGA, The American Practical Navigator (Bowditch), Vol. I (2019), §908; U.S. Coast Guard Auxiliary, Advanced Coastal Navigation, 4th ed. (2002), Ch. 7. Current set is the direction TOWARDS which water flows.',
-    wheel:'D.J. House, Ship Handling: Theory and Practice (2007), pp. 56–57; U.S. Navy NAVEDTRA 14220, Quartermaster 1 & C (1995), Ch. 11. Advance and transfer are ship-specific manoeuvring data.',
-    distance:'U.S. Coast Guard Auxiliary, Advanced Coastal Navigation, 4th ed. (2002), Ch. 6, §6-26. Use only the stated relative-bearing and run geometry; this is not a chart-quality fix.'
-  };
+  }
 
-  function vincenty(lat1,lon1,lat2,lon2) {
-    const a=6378137, f=1/298.257223563, b=(1-f)*a;
-    const U1=Math.atan((1-f)*Math.tan(rad(lat1))), U2=Math.atan((1-f)*Math.tan(rad(lat2)));
-    const L=rad(((lon2-lon1+540)%360)-180); let lambda=L, prev, sinSigma, cosSigma, sigma, sinAlpha, cosSqAlpha, cos2SigmaM;
-    let iter=0;
+  function vincentyInverse(lat1, lon1, lat2, lon2) {
+    const a = 6378137;
+    const f = 1 / 298.257223563;
+    const b = (1 - f) * a;
+    const U1 = Math.atan((1 - f) * Math.tan(rad(lat1)));
+    const U2 = Math.atan((1 - f) * Math.tan(rad(lat2)));
+    const L = rad(normLon(lon2 - lon1));
+    let lambda = L;
+    let previous;
+    let sinSigma;
+    let cosSigma;
+    let sigma;
+    let sinAlpha;
+    let cosSqAlpha;
+    let cos2SigmaM;
+    let iteration = 0;
     do {
-      const sl=Math.sin(lambda), cl=Math.cos(lambda);
-      sinSigma=Math.sqrt((Math.cos(U2)*sl)**2+(Math.cos(U1)*Math.sin(U2)-Math.sin(U1)*Math.cos(U2)*cl)**2);
-      if (sinSigma===0) return {distance:0,initial:0,final:0};
-      cosSigma=Math.sin(U1)*Math.sin(U2)+Math.cos(U1)*Math.cos(U2)*cl;
-      sigma=Math.atan2(sinSigma,cosSigma);
-      sinAlpha=Math.cos(U1)*Math.cos(U2)*sl/sinSigma;
-      cosSqAlpha=1-sinAlpha*sinAlpha;
-      cos2SigmaM=cosSqAlpha===0?0:cosSigma-2*Math.sin(U1)*Math.sin(U2)/cosSqAlpha;
-      const C=f/16*cosSqAlpha*(4+f*(4-3*cosSqAlpha));
-      prev=lambda;
-      lambda=L+(1-C)*f*sinAlpha*(sigma+C*sinSigma*(cos2SigmaM+C*cosSigma*(-1+2*cos2SigmaM*cos2SigmaM)));
-    } while(Math.abs(lambda-prev)>1e-12 && ++iter<200);
-    if(iter>=200) throw new Error('Vincenty inverse did not converge for this near-antipodal geometry. Use another route method or split the route.');
-    const uSq=cosSqAlpha*(a*a-b*b)/(b*b);
-    const A=1+uSq/16384*(4096+uSq*(-768+uSq*(320-175*uSq)));
-    const B=uSq/1024*(256+uSq*(-128+uSq*(74-47*uSq)));
-    const dSigma=B*sinSigma*(cos2SigmaM+B/4*(cosSigma*(-1+2*cos2SigmaM**2)-B/6*cos2SigmaM*(-3+4*sinSigma**2)*(-3+4*cos2SigmaM**2)));
-    const distance=b*A*(sigma-dSigma);
-    const initial=Math.atan2(Math.cos(U2)*Math.sin(lambda),Math.cos(U1)*Math.sin(U2)-Math.sin(U1)*Math.cos(U2)*Math.cos(lambda));
-    const final=Math.atan2(Math.cos(U1)*Math.sin(lambda),-Math.sin(U1)*Math.cos(U2)+Math.cos(U1)*Math.sin(U2)*Math.cos(lambda));
-    return {distance,initial:norm(deg(initial)),final:norm(deg(final))};
-  }
-  function routeCalc() {
-    const lat1=num('navLat1'),lon1=num('navLon1'),lat2=num('navLat2'),lon2=num('navLon2');
-    if(Math.abs(lat1)>90||Math.abs(lat2)>90||Math.abs(lon1)>180||Math.abs(lon2)>180) throw new Error('Latitude must be within ±90° and longitude within ±180°.');
-    const mode=$('navRouteMode').value;
-    const p1=rad(lat1),p2=rad(lat2),dl=rad(((lon2-lon1+540)%360)-180),dp=p2-p1;
-    let d,b1,b2,formula,steps;
-    if(mode==='wgs84') {
-      const r=vincenty(lat1,lon1,lat2,lon2); d=r.distance/1852;b1=r.initial;b2=r.final;formula='Vincenty ellipsoidal inverse (WGS-84)';
-      steps=['Solve the reduced latitudes on the WGS-84 ellipsoid.','Iterate longitude difference to convergence.','Apply ellipsoidal series corrections; distance = '+fmt(r.distance)+' m.'];
-    } else if(mode==='rhumb') {
-      const dPsi=Math.log(Math.tan(Math.PI/4+p2/2)/Math.tan(Math.PI/4+p1/2));
-      const q=Math.abs(dPsi)>1e-12?dp/dPsi:Math.cos(p1);
-      const delta=Math.sqrt(dp*dp+q*q*dl*dl);
-      d=6371008.8*delta/1852;b1=norm(deg(Math.atan2(dl,dPsi)));b2=b1;formula='δ = √(Δφ² + q²Δλ²), q = Δφ/Δψ (spherical rhumb line)';
-      steps=['Δφ = '+fmt(deg(dp),5)+'°; Δλ = '+fmt(deg(dl),5)+'°.','q = '+fmt(q,6)+'.','Distance = R × δ = '+fmt(d)+' NM; constant rhumb bearing = '+fmt(b1)+'°.'];
-      if(Math.abs(lat1)===90||Math.abs(lat2)===90) throw new Error('Rhumb-line calculation is undefined at a pole.');
-    } else {
-      const y=Math.sin(dl)*Math.cos(p2),x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
-      const central=Math.atan2(Math.sqrt(x*x+y*y),Math.sin(p1)*Math.sin(p2)+Math.cos(p1)*Math.cos(p2)*Math.cos(dl));
-      d=6371008.8*central/1852;b1=norm(deg(Math.atan2(y,x)));
-      const yf=-Math.sin(dl)*Math.cos(p1),xf=Math.cos(p2)*Math.sin(p1)-Math.sin(p2)*Math.cos(p1)*Math.cos(dl);
-      b2=norm(deg(Math.atan2(yf,xf))+180);
-      formula='σ = atan2(|u₁ × u₂|, u₁ · u₂); distance = Rσ';
-      steps=['Calculate the central angle σ = '+fmt(deg(central),6)+'°.','Distance = mean Earth radius × σ = '+fmt(d)+' NM.','Initial great-circle bearing = '+fmt(b1)+'°; final bearing = '+fmt(b2)+'°.'];
-    }
-    $('navResult').innerHTML='<b>'+fmt(d)+' NM</b><div class="nav-subresult">Initial bearing '+fmt(b1)+'° · Final bearing '+fmt(b2)+'°</div>';
-    $('navTrace').innerHTML=detailed(lat1+'°, '+lon1+'° to '+lat2+'°, '+lon2+'°','Distance and initial/final true bearing',formula,steps,'Spherical/ellipsoidal model as selected. Great-circle and rhumb-line values use a mean spherical Earth; WGS-84 uses Vincenty and may not converge near antipodes.',refs.route);
-  }
-  function currentCalc() {
-    const mode=$('navCurrentMode').value, track=norm(num('navTrack')),speed=num('navStw'),set=norm(num('navSet')),drift=num('navDrift');
-    if(speed<=0||drift<0) throw new Error('STW must be greater than zero and current drift cannot be negative.');
-    const a=rad(set-track),cross=drift*Math.sin(a),along=drift*Math.cos(a);
-    let course,sog,formula,steps;
-    if(mode==='cts') {
-      if(Math.abs(cross)>=speed) throw new Error('No feasible course to steer: cross-track current equals or exceeds vessel speed through water.');
-      const correction=deg(Math.asin(-cross/speed));
-      course=norm(track+correction);sog=Math.sqrt(speed*speed-cross*cross)+along;
-      if(sog<=0) throw new Error('The resulting speed of advance is zero or astern.');
-      formula='θ = asin(−Vcross / STW); SOA = √(STW² − Vcross²) + Valong';
-      steps=['Current cross-track component = '+fmt(cross)+' kn; along-track component = '+fmt(along)+' kn.','Heading correction = '+fmt(correction)+'°; course to steer = '+fmt(course)+'°.','Speed of advance = '+fmt(sog)+' kn.'];
-    } else {
-      const vx=speed*Math.sin(rad(track))+drift*Math.sin(rad(set));
-      const vy=speed*Math.cos(rad(track))+drift*Math.cos(rad(set));
-      sog=Math.hypot(vx,vy);course=norm(deg(Math.atan2(vx,vy)));
-      formula='Vground = Vship + Vcurrent (vector addition)';
-      steps=['Ship velocity components: east '+fmt(speed*Math.sin(rad(track)))+' kn; north '+fmt(speed*Math.cos(rad(track)))+' kn.','Current components: east '+fmt(drift*Math.sin(rad(set)))+' kn; north '+fmt(drift*Math.cos(rad(set)))+' kn.','Resultant course made good = '+fmt(course)+'°; speed over ground = '+fmt(sog)+' kn.'];
-    }
-    $('navResult').innerHTML='<b>'+fmt(course)+'°</b><div class="nav-subresult">'+(mode==='cts'?'Course to steer · ':'Course made good · ')+fmt(sog)+' kn '+(mode==='cts'?'speed of advance':'speed over ground')+'</div>';
-    $('navTrace').innerHTML=detailed('Track/course '+track+'°, STW '+speed+' kn, current set '+set+'° towards, drift '+drift+' kn',mode==='cts'?'Course to steer and speed of advance':'Course made good and speed over ground',formula,steps,'True directions; current set is direction towards which water flows. No magnetic conversion, leeway or environmental corrections.',refs.current);
-  }
-  function wheelCalc() {
-    const mode=$('navWheelMode').value,course=norm(num('navWheelCourse')),next=norm(num('navWheelNext'));
-    let delta=((next-course+540)%360)-180;
-    if(Math.abs(delta)<1e-8) throw new Error('Enter a different next course.');
-    let distance,formula,steps,limitation;
-    if(mode==='radius') {
-      const radius=num('navWheelRadius');if(radius<=0) throw new Error('Turning radius must be greater than zero.');
-      distance=radius*Math.tan(rad(Math.abs(delta)/2));
-      formula='Tangent distance = R × tan(|course alteration| / 2)';
-      steps=['Course alteration = '+fmt(Math.abs(delta))+'°.','Tangent distance = '+fmt(radius)+' × tan('+fmt(Math.abs(delta)/2)+'°).','Idealised wheel-over distance = '+fmt(distance)+' NM before the waypoint.'];
-      limitation='Approximate estimate — not vessel-specific. Assumes a constant-radius planar turn; excludes ship response, speed effects, wind, current, bank effect and rudder dynamics.';
-    } else {
-      distance=num('navWheelAdvance');if(distance<=0) throw new Error('Enter positive ship-specific advance from approved manoeuvring data.');
-      const transfer=num('navWheelTransfer');if(transfer<0) throw new Error('Transfer cannot be negative.');
-      formula='Use supplied ship-specific advance to locate wheel-over distance; transfer is displayed as a cross-check, not substituted for advance.';
-      steps=['Supplied advance = '+fmt(distance)+' NM.','Supplied transfer = '+fmt(transfer)+' NM.','Wheel-over point is '+fmt(distance)+' NM before the waypoint on the inbound track.'];
-      limitation='Uses user-supplied ship-specific manoeuvring particulars. Confirm speed, loading, environmental conditions and turn direction match the approved source.';
-    }
-    $('navResult').innerHTML='<b>'+fmt(distance)+' NM</b><div class="nav-subresult">Wheel-over distance · '+(delta>0?'Starboard':'Port')+' alteration ('+fmt(Math.abs(delta))+'°)</div>';
-    $('navTrace').innerHTML=detailed('Present course '+course+'°, next course '+next+'°, alteration '+fmt(Math.abs(delta))+'°', 'Distance before waypoint to commence alteration',formula,steps,limitation,refs.wheel);
-  }
-  function distanceCalc() {
-    const run=num('navRun'),b1=num('navBearing1'),b2=num('navBearing2');
-    if(run<=0) throw new Error('Distance run must be greater than zero.');
-    if(b1<=0||b1>=180||b2<=0||b2>=180) throw new Error('Enter both relative bearings between 0° and 180° on the same side of the vessel track.');
-    if(b2<=b1) throw new Error('Second relative bearing must be greater than the first bearing for this running-fix geometry.');
-    const den=Math.sin(rad(b2-b1));
-    if(Math.abs(den)<1e-8) throw new Error('Bearing geometry is near-parallel and cannot produce a stable result.');
-    const off=run*Math.sin(rad(b1))*Math.sin(rad(b2))/den;
-    if(!Number.isFinite(off)||off<=0) throw new Error('The observations do not produce a valid positive distance off.');
-    const abeam=run*Math.sin(rad(b2))*Math.cos(rad(b1))/Math.sin(rad(b2-b1));
-    $('navResult').innerHTML='<b>'+fmt(off)+' NM</b><div class="nav-subresult">Distance off at second bearing · abeam distance '+fmt(abeam)+' NM</div>';
-    $('navTrace').innerHTML=detailed('Run '+run+' NM; first relative bearing '+b1+'°; second relative bearing '+b2+'°','Distance off at the second observation', 'D = run × sin(B1) × sin(B2) / sin(B2 − B1)', ['D = '+run+' × sin('+b1+'°) × sin('+b2+'°) / sin('+(b2-b1)+'°).','Distance off = '+fmt(off)+' NM.','Distance run to abeam = run × sin(B2) × cos(B1) / sin(B2 − B1) = '+fmt(abeam)+' NM.'],'Assumes a fixed object, straight constant course between observations, known distance run and relative bearings measured consistently from the bow. Not a chart-quality fix.',refs.distance);
+      const sinLambda = Math.sin(lambda);
+      const cosLambda = Math.cos(lambda);
+      sinSigma = Math.sqrt(Math.pow(Math.cos(U2) * sinLambda, 2) + Math.pow(Math.cos(U1) * Math.sin(U2) - Math.sin(U1) * Math.cos(U2) * cosLambda, 2));
+      if (sinSigma === 0) return { distance: 0, initial: 0, final: 0 };
+      cosSigma = Math.sin(U1) * Math.sin(U2) + Math.cos(U1) * Math.cos(U2) * cosLambda;
+      sigma = Math.atan2(sinSigma, cosSigma);
+      sinAlpha = Math.cos(U1) * Math.cos(U2) * sinLambda / sinSigma;
+      cosSqAlpha = 1 - sinAlpha * sinAlpha;
+      cos2SigmaM = cosSqAlpha === 0 ? 0 : cosSigma - 2 * Math.sin(U1) * Math.sin(U2) / cosSqAlpha;
+      const C = f / 16 * cosSqAlpha * (4 + f * (4 - 3 * cosSqAlpha));
+      previous = lambda;
+      lambda = L + (1 - C) * f * sinAlpha * (sigma + C * sinSigma * (cos2SigmaM + C * cosSigma * (-1 + 2 * cos2SigmaM * cos2SigmaM)));
+    } while (Math.abs(lambda - previous) > 1e-12 && ++iteration < 200);
+    if (iteration >= 200) throw new Error('WGS-84 inverse did not converge for this near-antipodal geometry. Use Great Circle or split the route.');
+    const uSq = cosSqAlpha * (a * a - b * b) / (b * b);
+    const A = 1 + uSq / 16384 * (4096 + uSq * (-768 + uSq * (320 - 175 * uSq)));
+    const B = uSq / 1024 * (256 + uSq * (-128 + uSq * (74 - 47 * uSq)));
+    const deltaSigma = B * sinSigma * (cos2SigmaM + B / 4 * (cosSigma * (-1 + 2 * Math.pow(cos2SigmaM, 2)) - B / 6 * cos2SigmaM * (-3 + 4 * Math.pow(sinSigma, 2)) * (-3 + 4 * Math.pow(cos2SigmaM, 2))));
+    const distance = b * A * (sigma - deltaSigma);
+    const initial = Math.atan2(Math.cos(U2) * Math.sin(lambda), Math.cos(U1) * Math.sin(U2) - Math.sin(U1) * Math.cos(U2) * Math.cos(lambda));
+    const final = Math.atan2(Math.cos(U1) * Math.sin(lambda), -Math.sin(U1) * Math.cos(U2) + Math.cos(U1) * Math.sin(U2) * Math.cos(lambda));
+    return { distance, initial: norm360(deg(initial)), final: norm360(deg(final)) };
   }
 
+  function directSphere(lat, lon, bearing, distanceNM) {
+    const delta = distanceNM * NM_M / EARTH_RADIUS_M;
+    const phi1 = rad(lat);
+    const lambda1 = rad(lon);
+    const theta = rad(bearing);
+    const phi2 = Math.asin(Math.sin(phi1) * Math.cos(delta) + Math.cos(phi1) * Math.sin(delta) * Math.cos(theta));
+    const lambda2 = lambda1 + Math.atan2(Math.sin(theta) * Math.sin(delta) * Math.cos(phi1), Math.cos(delta) - Math.sin(phi1) * Math.sin(phi2));
+    return { lat: deg(phi2), lon: normLon(deg(lambda2)) };
+  }
+
+  const WGS84_A = 6378137;
+  const WGS84_F = 1 / 298.257223563;
+  const WGS84_E2 = WGS84_F * (2 - WGS84_F);
+  const WGS84_E = Math.sqrt(WGS84_E2);
+
+  function isometricLatitude(phi) {
+    return Math.log(Math.tan(Math.PI / 4 + phi / 2)) - WGS84_E * Math.atanh(WGS84_E * Math.sin(phi));
+  }
+
+  function meridionalRadius(phi) {
+    return WGS84_A * (1 - WGS84_E2) / Math.pow(1 - WGS84_E2 * Math.sin(phi) ** 2, 1.5);
+  }
+
+  function integrateMeridian(phi1, phi2) {
+    const intervals = 10000;
+    const step = (phi2 - phi1) / intervals;
+    let sum = 0;
+    for (let index = 0; index <= intervals; index++) {
+      const weight = index === 0 || index === intervals ? 1 : index % 2 ? 4 : 2;
+      sum += weight * meridionalRadius(phi1 + index * step);
+    }
+    return sum * step / 3;
+  }
+
+  function route(input) {
+    const mode = input.mode || 'wgs84';
+    const lat1 = finite(input.lat1, 'Departure latitude');
+    const lon1 = finite(input.lon1, 'Departure longitude');
+    const lat2 = finite(input.lat2, 'Destination latitude');
+    const lon2 = finite(input.lon2, 'Destination longitude');
+    if (Math.abs(lat1) > 90 || Math.abs(lat2) > 90 || Math.abs(lon1) > 180 || Math.abs(lon2) > 180) {
+      throw new Error('Latitude must be within ±90° and longitude within ±180°.');
+    }
+    const given = lat1 + '°, ' + lon1 + '° to ' + lat2 + '°, ' + lon2 + '°';
+    if (mode === 'wgs84') {
+      const result = vincentyInverse(lat1, lon1, lat2, lon2);
+      const values = { distanceNM: result.distance / NM_M, initialBearing: result.initial, finalBearing: result.final, method: 'WGS-84 Vincenty inverse' };
+      const trace = makeTrace(
+        given,
+        'WGS-84 ellipsoidal distance and initial/final true bearings',
+        'Vincenty inverse on the WGS-84 ellipsoid',
+        'φ = latitude; λ = longitude; s = ellipsoidal geodesic distance',
+        'Departure ' + given.split(' to ')[0] + '; destination ' + given.split(' to ')[1],
+        ['Solve reduced latitudes on WGS-84.', 'Iterate the longitude difference to convergence.', 'Distance = ' + fmt(result.distance) + ' m = ' + fmt(values.distanceNM) + ' NM.', 'Initial bearing = ' + fmt(result.initial) + '°; final bearing = ' + fmt(result.final) + '°.'],
+        fmt(values.distanceNM) + ' NM; initial ' + fmt(result.initial) + '°, final ' + fmt(result.final) + '°',
+        'WGS-84 ellipsoidal inverse. Vincenty may not converge for nearly antipodal points; no result is fabricated in that case.',
+        references.route
+      );
+      return { values, trace };
+    }
+    if (mode === 'rhumb') {
+      if (Math.abs(lat1) === 90 || Math.abs(lat2) === 90) throw new Error('Rhumb-line calculation is undefined at a pole.');
+      const p1 = rad(lat1);
+      const p2 = rad(lat2);
+      const dp = p2 - p1;
+      const dl = rad(normLon(lon2 - lon1));
+      const dPsi = isometricLatitude(p2) - isometricLatitude(p1);
+      if (Math.abs(dp) < 1e-15 && Math.abs(dl) < 1e-15) {
+        const values = { distanceNM: 0, initialBearing: 0, finalBearing: 0, method: 'WGS-84 rhumb line' };
+        return { values, trace: makeTrace(given, 'Zero-distance rhumb line', 'Coincident points', 'Δφ = 0; Δλ = 0', 'Departure and destination are identical.', ['Distance = 0 NM.'], '0 NM', 'WGS-84 rhumb-line model; coincident points have no unique bearing.', references.rhumb) };
+      }
+      let distance;
+      let bearing;
+      let steps;
+      if (Math.abs(dp) < 1e-15) {
+        bearing = dl >= 0 ? 90 : 270;
+        const parallelRadius = WGS84_A * Math.cos(p1) / Math.sqrt(1 - WGS84_E2 * Math.sin(p1) ** 2);
+        distance = Math.abs(parallelRadius * dl) / NM_M;
+        steps = ['Latitude is constant; use the WGS-84 parallel radius.', 'Parallel radius = ' + fmt(parallelRadius) + ' m.', 'Distance = ' + fmt(distance) + ' NM; constant course = ' + fmt(bearing) + '°.'];
+      } else {
+        const courseRad = Math.atan2(dl, dPsi);
+        bearing = norm360(deg(courseRad));
+        const meridianIntegral = integrateMeridian(p1, p2);
+        distance = Math.abs(meridianIntegral / Math.cos(courseRad)) / NM_M;
+        steps = ['Isometric-latitude difference Δψ = ' + fmt(dPsi, 12) + ' rad.', 'Constant course = atan2(Δλ, Δψ) = ' + fmt(bearing) + '°T.', 'Meridian integral = ' + fmt(meridianIntegral) + ' m; distance = ' + fmt(distance) + ' NM.'];
+      }
+      const values = { distanceNM: distance, initialBearing: bearing, finalBearing: bearing, method: 'WGS-84 rhumb line' };
+      const trace = makeTrace(
+        given,
+        'WGS-84 rhumb-line distance and constant true course',
+        'Δλ = tan(C)Δψ; S = ∫ M(φ)dφ / cos(C)',
+        'ψ = WGS-84 isometric latitude; M = meridional radius of curvature; C = constant course',
+        'Δφ = ' + fmt(deg(dp), 8) + '°; Δλ = ' + fmt(deg(dl), 8) + '°; Δψ = ' + fmt(dPsi, 12),
+        steps,
+        fmt(distance) + ' NM at ' + fmt(bearing) + '°T',
+        'WGS-84 ellipsoidal rhumb line. Distance uses numerical integration of the meridional radius; exact east-west geometry uses the parallel radius. Rhumb lines are not used at the poles.',
+        references.rhumb
+      );
+      return { values, trace };
+    }
+    if (mode === 'gc') {
+      const p1 = rad(lat1);
+      const p2 = rad(lat2);
+      const dl = rad(normLon(lon2 - lon1));
+      const y = Math.sin(dl) * Math.cos(p2);
+      const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+      const dot = Math.sin(p1) * Math.sin(p2) + Math.cos(p1) * Math.cos(p2) * Math.cos(dl);
+      const cross = Math.sqrt(x * x + y * y);
+      const central = Math.atan2(cross, dot);
+      if (cross < 1e-15 && dot > 0) {
+        const values = { distanceNM: 0, initialBearing: 0, finalBearing: 0, method: 'Spherical great circle' };
+        return { values, trace: makeTrace(given, 'Zero-distance great circle', 'Coincident points', 'σ = 0', 'Departure and destination are identical.', ['Distance = 0 NM.'], '0 NM', 'Coincident points have no unique great-circle bearing.', references.route) };
+      }
+      if (Math.abs(central - Math.PI) < 1e-8) throw new Error('Antipodal or non-unique great-circle geometry; choose another route method.');
+      const distance = EARTH_RADIUS_M * central / NM_M;
+      const initial = norm360(deg(Math.atan2(y, x)));
+      const yf = -Math.sin(dl) * Math.cos(p1);
+      const xf = Math.cos(p2) * Math.sin(p1) - Math.sin(p2) * Math.cos(p1) * Math.cos(dl);
+      const final = norm360(deg(Math.atan2(yf, xf)) + 180);
+      const values = { distanceNM: distance, initialBearing: initial, finalBearing: final, method: 'Spherical great circle' };
+      const trace = makeTrace(
+        given,
+        'Great-circle distance and initial/final true bearings',
+        'cos σ = sinφ₁sinφ₂ + cosφ₁cosφ₂cosΔλ; distance = Rσ',
+        'σ = central angle; Δλ = normalized longitude difference',
+        'Δλ = ' + fmt(deg(dl), 8) + '°; σ = ' + fmt(deg(central), 8) + '°',
+        ['Central angle σ = ' + fmt(deg(central), 8) + '°.', 'Distance = ' + fmt(distance) + ' NM.', 'Initial bearing = ' + fmt(initial) + '°; final bearing = ' + fmt(final) + '°.'],
+        fmt(distance) + ' NM; initial ' + fmt(initial) + '°, final ' + fmt(final) + '°',
+        'Spherical Earth approximation. Antipodal points do not have a unique great-circle route and are rejected.',
+        references.route
+      );
+      return { values, trace };
+    }
+    throw new Error('Unknown route method.');
+  }
+
+  function current(input) {
+    const mode = input.mode || 'cts';
+    const track = norm360(finite(input.track, 'Track/course'));
+    const speed = finite(input.speed, 'Speed through water');
+    const set = norm360(finite(input.set, 'Current set'));
+    const drift = finite(input.drift, 'Current drift');
+    if (speed < 0 || drift < 0) throw new Error('Speed through water and current drift cannot be negative.');
+    const relative = rad(set - track);
+    const cross = drift * Math.sin(relative);
+    const along = drift * Math.cos(relative);
+    if (mode === 'cts') {
+      if (speed <= 0) throw new Error('Speed through water must be greater than zero for a course-to-steer solution.');
+      if (Math.abs(cross) >= speed) throw new Error('No feasible course to steer: cross-track current equals or exceeds vessel speed.');
+      const correction = deg(Math.asin(clamp(-cross / speed, -1, 1)));
+      const course = norm360(track + correction);
+      const sog = Math.sqrt(speed * speed - cross * cross) + along;
+      if (sog <= 0) throw new Error('The resulting speed of advance is zero or astern.');
+      const values = { course, speed: sog, crossCurrent: cross, alongCurrent: along, correction, mode };
+      const trace = makeTrace(
+        'Desired track ' + track + '°T; STW ' + speed + ' kn; current set ' + set + '° towards; drift ' + drift + ' kn',
+        'Course to steer and speed of advance',
+        'θ = asin(−Vcross/STW); SOA = √(STW² − Vcross²) + Valong',
+        'Vcross = drift·sin(set−track); Valong = drift·cos(set−track)',
+        'Vcross = ' + fmt(cross) + ' kn; Valong = ' + fmt(along) + ' kn',
+        ['Current correction = ' + fmt(correction) + '°.', 'Course to steer = ' + fmt(course) + '°T.', 'Speed of advance = ' + fmt(sog) + ' kn.'],
+        fmt(course) + '°T at ' + fmt(sog) + ' kn SOA',
+        'True directions; current set is towards. No magnetic conversion, leeway or environmental corrections. Infeasible cross-current and non-positive SOA are rejected.',
+        references.current
+      );
+      return { values, trace };
+    }
+    if (mode === 'cmg') {
+      if (speed === 0 && drift === 0) throw new Error('Zero speed and zero current produce no measurable motion.');
+      const vx = speed * Math.sin(rad(track)) + drift * Math.sin(rad(set));
+      const vy = speed * Math.cos(rad(track)) + drift * Math.cos(rad(set));
+      const sog = Math.hypot(vx, vy);
+      if (sog === 0) throw new Error('The resulting ground velocity is zero.');
+      const course = norm360(deg(Math.atan2(vx, vy)));
+      const values = { course, speed: sog, crossCurrent: cross, alongCurrent: along, mode };
+      const trace = makeTrace(
+        'Vessel course ' + track + '°T; STW ' + speed + ' kn; current set ' + set + '° towards; drift ' + drift + ' kn',
+        'Resulting course made good and speed over ground',
+        'Vground = Vship + Vcurrent',
+        'East = speed·sin(course) + drift·sin(set); North = speed·cos(course) + drift·cos(set)',
+        'East = ' + fmt(vx) + ' kn; North = ' + fmt(vy) + ' kn',
+        ['Resultant course made good = ' + fmt(course) + '°T.', 'Speed over ground = ' + fmt(sog) + ' kn.'],
+        fmt(course) + '°T at ' + fmt(sog) + ' kn SOG',
+        speed === 0 ? 'Vessel has zero speed through water; the result is current drift only.' : 'True directions; current set is towards. No magnetic conversion, leeway or environmental corrections.',
+        references.current
+      );
+      return { values, trace };
+    }
+    throw new Error('Unknown current calculation mode.');
+  }
+
+  function wheelOver(input) {
+    const mode = input.mode || 'radius';
+    const course = norm360(finite(input.course, 'Present course'));
+    const next = norm360(finite(input.nextCourse, 'Next course'));
+    const signedDelta = ((next - course + 540) % 360) - 180;
+    const alteration = Math.abs(signedDelta);
+    if (alteration < 1e-8) throw new Error('Enter a different next course.');
+    const direction = signedDelta > 0 ? 'starboard' : 'port';
+    let distanceBeforeWaypoint;
+    let formula;
+    let steps;
+    let assumptions;
+    let refs;
+    if (mode === 'radius') {
+      const radius = finite(input.radius, 'Turning radius');
+      if (radius <= 0) throw new Error('Turning radius must be greater than zero.');
+      if (alteration === 180) throw new Error('Radius wheel-over geometry is singular at 180°; use approved manoeuvring data and chart plotting.');
+      distanceBeforeWaypoint = radius * Math.tan(rad(alteration / 2));
+      formula = 'd = R × tan(|Δ| / 2)';
+      steps = ['Course alteration |Δ| = ' + fmt(alteration) + '°; direction = ' + direction + '.', 'Tangent distance = ' + fmt(radius) + ' × tan(' + fmt(alteration / 2) + '°).', 'Wheel-over distance before waypoint = ' + fmt(distanceBeforeWaypoint) + ' NM.'];
+      assumptions = 'Approximate estimate — not vessel-specific. Assumes a constant-radius idealised planar turn; excludes ship response, speed, wind, current, bank effect and rudder dynamics. Check against approved vessel manoeuvring information, the passage plan and bridge procedures.';
+      refs = references.wheel;
+    } else if (mode === 'ship') {
+      const advance = finite(input.advance, 'Ship-specific advance');
+      const transfer = finite(input.transfer, 'Ship-specific transfer');
+      if (advance <= 0) throw new Error('Enter positive ship-specific advance from approved manoeuvring data.');
+      if (transfer < 0) throw new Error('Transfer cannot be negative.');
+      const tangent = Math.tan(rad(alteration));
+      if (Math.abs(tangent) < 1e-6) throw new Error('Advance/transfer wheel-over geometry is singular at 180°; use approved manoeuvring data and chart plotting.');
+      distanceBeforeWaypoint = advance - transfer / tangent;
+      formula = 'd = Advance − Transfer / tan(|Δ|)';
+      steps = ['Course alteration |Δ| = ' + fmt(alteration) + '°; direction = ' + direction + '.', 'Supplied advance = ' + fmt(advance) + ' NM; supplied transfer = ' + fmt(transfer) + ' NM.', 'Transfer / tan(|Δ|) = ' + fmt(transfer / tangent) + ' NM.', 'Signed wheel-over distance before waypoint = ' + fmt(distanceBeforeWaypoint) + ' NM.'];
+      assumptions = 'Uses user-supplied ship-specific manoeuvring particulars; advance and transfer are not interchangeable. Confirm speed, loading, rudder angle, water depth and environmental conditions match the approved source. Advance/transfer technique has small-angle and final-heading limitations; the source worked examples cover 20° and 50°. Alterations below 20° or above 90°, and any final-heading mismatch, require owner/bridge review; 180° is rejected.';
+      refs = references.wheel;
+    } else {
+      throw new Error('Unknown wheel-over method.');
+    }
+    if (input.waypointLat !== undefined && input.waypointLat !== null && input.waypointLat !== '' && input.waypointLon !== undefined && input.waypointLon !== null && input.waypointLon !== '') {
+      assumptions += ' Optional geographic position uses spherical direct geometry along the present-course line; it is not a predicted turning path.';
+    }
+    const values = { alteration, direction, distanceBeforeWaypoint, mode };
+    let position;
+    const hasLat = input.waypointLat !== undefined && input.waypointLat !== null && input.waypointLat !== '';
+    const hasLon = input.waypointLon !== undefined && input.waypointLon !== null && input.waypointLon !== '';
+    if (hasLat || hasLon) {
+      if (!hasLat || !hasLon) throw new Error('Enter both waypoint latitude and longitude, or leave both blank.');
+      const waypointLat = finite(input.waypointLat, 'Waypoint latitude');
+      const waypointLon = finite(input.waypointLon, 'Waypoint longitude');
+      if (Math.abs(waypointLat) > 90 || Math.abs(waypointLon) > 180) throw new Error('Waypoint latitude must be within ±90° and longitude within ±180°.');
+      position = directSphere(waypointLat, waypointLon, norm360(course + 180), distanceBeforeWaypoint);
+      values.position = position;
+    }
+    const trace = makeTrace(
+      'Present course ' + course + '°T; next course ' + next + '°T; alteration ' + fmt(alteration) + '°' + (position ? '; waypoint ' + fmt(input.waypointLat, 6) + '°, ' + fmt(input.waypointLon, 6) + '°' : ''),
+      mode === 'radius' ? 'Approximate wheel-over distance before waypoint' : 'Ship-specific signed wheel-over distance before waypoint',
+      formula,
+      mode === 'radius' ? 'R = idealised turning radius; Δ = signed course alteration' : 'Advance and transfer are ship-specific manoeuvring data; Δ = course alteration',
+      mode === 'radius' ? 'R = ' + fmt(input.radius) + ' NM; |Δ| = ' + fmt(alteration) + '°' : 'Advance = ' + fmt(input.advance) + ' NM; transfer = ' + fmt(input.transfer) + ' NM; |Δ| = ' + fmt(alteration) + '°',
+      steps.concat(position ? ['Geographic wheel-over position = ' + fmt(position.lat, 6) + '°, ' + fmt(position.lon, 6) + '°.'] : []),
+      (distanceBeforeWaypoint >= 0 ? fmt(distanceBeforeWaypoint) + ' NM before waypoint' : fmt(Math.abs(distanceBeforeWaypoint)) + ' NM after waypoint') + ' · ' + direction + ' alteration' + (position ? '; position ' + fmt(position.lat, 6) + '°, ' + fmt(position.lon, 6) + '°' : ''),
+      assumptions,
+      refs
+    );
+    return { values, trace };
+  }
+
+  function distanceGeometry(run, firstAngle, secondAngle, side) {
+    if (run <= 0) throw new Error('Distance run must be greater than zero.');
+    if (side !== 'port' && side !== 'starboard') throw new Error('Object side must be port or starboard.');
+    if (firstAngle <= 0 || firstAngle >= 180 || secondAngle <= 0 || secondAngle >= 180) throw new Error('Angles on the bow must be between 0° and 180°.');
+    if (secondAngle <= firstAngle) throw new Error('Second angle on the bow must be greater than the first.');
+    const difference = secondAngle - firstAngle;
+    const denominator = Math.sin(rad(difference));
+    if (Math.abs(denominator) < 1e-8) throw new Error('Bearing geometry is near-parallel and cannot produce a stable result.');
+    const sinFirst = Math.sin(rad(firstAngle));
+    const sinSecond = Math.sin(rad(secondAngle));
+    const rangeSecond = run * sinFirst / denominator;
+    const distanceAbeam = run * sinFirst * sinSecond / denominator;
+    const rangeFirst = run * sinSecond / denominator;
+    const alongFromSecond = distanceAbeam / Math.tan(rad(secondAngle));
+    if (![rangeSecond, distanceAbeam, rangeFirst, alongFromSecond].every(Number.isFinite) || rangeSecond <= 0 || distanceAbeam <= 0) {
+      throw new Error('The observations do not produce a valid positive distance off.');
+    }
+    return { run, firstAngle, secondAngle, side, rangeSecond, distanceAbeam, rangeFirst, alongFromSecond, crossFromSecond: distanceAbeam };
+  }
+
+  function distanceOff(input) {
+    const mode = input.mode || 'twoBearings';
+    const run = finite(input.run, 'Distance run');
+    const side = input.side || 'starboard';
+    if (mode === 'bowBeam') {
+      const values = { ...distanceGeometry(run, 45, 90, side), mode };
+      const trace = makeTrace(
+        'Distance run ' + run + ' NM; bow-and-beam angles 45° and 90°; object ' + side,
+        'Distance off for bow-and-beam bearings',
+        'B₁ = 45°; B₂ = 90°; range at second bearing = run; distance abeam = run',
+        'B₁ = first angle on the bow; B₂ = second angle on the bow',
+        'run = ' + fmt(run) + ' NM',
+        ['The 45°/90° isosceles geometry makes the run equal to both requested distances.', 'Range at second bearing = ' + fmt(values.rangeSecond) + ' NM.', 'Distance abeam = ' + fmt(values.distanceAbeam) + ' NM.'],
+        fmt(values.rangeSecond) + ' NM; distance abeam ' + fmt(values.distanceAbeam) + ' NM',
+        'Assumes a fixed object, straight constant course between observations and angles measured on the same side of the vessel track. Not a chart-quality position fix.',
+        references.distance
+      );
+      return { values, trace };
+    }
+    const firstAngle = finite(input.firstAngle, 'First angle on the bow');
+    const secondAngle = finite(input.secondAngle, 'Second angle on the bow');
+    if (mode === 'doubling' && Math.abs(secondAngle - 2 * firstAngle) > 0.01) throw new Error('Double the angle on the bow: the second angle must be twice the first.');
+    const geometry = distanceGeometry(run, firstAngle, secondAngle, side);
+    const values = { ...geometry, mode };
+    const formula = mode === 'doubling' ? 'B₂ = 2B₁; range at second bearing = run; distance abeam = run·sin(2B₁)' : 'range₂ = run·sin(B₁)/sin(B₂−B₁); h = run·sin(B₁)sin(B₂)/sin(B₂−B₁)';
+    const trace = makeTrace(
+      'Run ' + run + ' NM; first angle on the bow ' + firstAngle + '°; second angle ' + secondAngle + '°; object ' + side,
+      mode === 'abeam' ? 'Distance abeam from two bearings' : mode === 'runningFix' ? 'Relative running-fix geometry' : 'Distance off from two bearings and run',
+      formula,
+      'B₁/B₂ = angles on the bow; h = perpendicular distance abeam; range₂ = range at second observation',
+      'run = ' + fmt(run) + ' NM; B₁ = ' + fmt(firstAngle) + '°; B₂ = ' + fmt(secondAngle) + '°',
+      ['sin(B₂−B₁) = ' + fmt(Math.sin(rad(secondAngle - firstAngle)), 10) + '.', 'Range at second bearing = ' + fmt(values.rangeSecond) + ' NM.', 'Distance abeam = ' + fmt(values.distanceAbeam) + ' NM.', 'Relative to the second observation: ' + fmt(values.alongFromSecond) + ' NM along-track and ' + fmt(values.crossFromSecond) + ' NM to ' + side + '.'],
+      fmt(values.rangeSecond) + ' NM at second bearing; distance abeam ' + fmt(values.distanceAbeam) + ' NM',
+      'Assumes a fixed object, straight constant course between observations, known run and angles measured consistently on one side. Relative along-track offset is positive ahead and negative abaft the second observation; cross-track offset is positive to the stated side. Insufficient or near-parallel observations are rejected; this is not a chart-quality fix.',
+      references.distance
+    );
+    return { values, trace };
+  }
+
+  const api = { route, current, wheelOver, distanceOff, parseCoordinate, vincentyInverse, directSphere };
+  if (typeof globalThis !== 'undefined') globalThis.HelmNavCalculators = api;
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('helmNavCalculators')) return;
+
+  const $ = id => document.getElementById(id);
+  const input = (id, label, value, step = 'any') => '<div class="input-group"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="number" step="' + step + '" value="' + value + '" inputmode="decimal"></div>';
+  const textInput = (id, label, value) => '<div class="input-group"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="text" value="' + value + '" inputmode="decimal"></div>';
+  const select = (id, label, options) => '<div class="input-group"><label for="' + id + '">' + label + '</label><select id="' + id + '">' + options.map(option => '<option value="' + option[0] + '">' + option[1] + '</option>').join('') + '</select></div>';
+  const panel = (title, body) => '<section class="card"><h3 class="section-title">' + title + '</h3>' + body + '</section>';
+  const coordinate = (id, label, value, kind) => '<div class="input-group nav-coordinate"><div class="nav-coordinate-row">' + textInput(id, label, value) + select(id + 'Hemisphere', 'Hemisphere', kind === 'latitude' ? [['N', 'N'], ['S', 'S']] : [['E', 'E'], ['W', 'W']]) + '</div></div>';
+  const svg = paths => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  const icons = {
+    route: svg('<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 4-4V7"/>'),
+    current: svg('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
+    wheel: svg('<path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/>'),
+    distance: svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>')
+  };
   const definitions = [
-    {id:'route',name:'Route Calculator',desc:'Direct, rhumb line & great circle',icon:'⌁',screen:()=>[
-      select('navRouteMode','Route method',[['wgs84','Direct / WGS-84'],['rhumb','Rhumb Line'],['gc','Great Circle']]),
-      '<div class="input-row">'+input('navLat1','Departure latitude (°)', '25.2866')+input('navLon1','Departure longitude (°)','51.5333')+'</div>',
-      '<div class="input-row">'+input('navLat2','Destination latitude (°)','26.2285')+input('navLon2','Destination longitude (°)','50.5860')+'</div>'].join(''),calc:routeCalc},
-    {id:'current',name:'Course to Steer',desc:'Current vector solutions',icon:'↗',screen:()=>[
-      select('navCurrentMode','Calculation mode',[['cts','Course to steer from desired track'],['cmg','Course made good from course steered']]),
-      '<div class="input-row">'+input('navTrack','Desired track / ship course (°)','090')+input('navStw','Speed through water (kn)','12')+'</div>',
-      '<div class="input-row">'+input('navSet','Current set — towards (°)','170')+input('navDrift','Current drift (kn)','2.5')+'</div>'].join(''),calc:currentCalc},
-    {id:'wheel','name':'Wheel-Over Point',desc:'Turn planning estimate',icon:'⤴',screen:()=>[
-      select('navWheelMode','Method',[['radius','Approximate radius estimate'],['ship','Ship-specific advance / transfer']]),
-      '<div class="input-row">'+input('navWheelCourse','Present course (°)','090')+input('navWheelNext','Next course (°)','000')+'</div>',
-      '<div id="navRadiusFields">'+input('navWheelRadius','Idealised turning radius (NM)','0.5')+'</div>',
-      '<div id="navShipFields" hidden>'+input('navWheelAdvance','Approved advance (NM)','0.8')+input('navWheelTransfer','Approved transfer (NM)','0.4')+'</div>'].join(''),calc:wheelCalc},
-    {id:'distance',name:'Distance Off',desc:'Two-bearing running fix',icon:'⌖',screen:()=>[
-      '<div class="input-row">'+input('navRun','Distance run between bearings (NM)','2')+input('navBearing1','First relative bearing (°)','30')+'</div>',
-      input('navBearing2','Second relative bearing (°)','60')].join(''),calc:distanceCalc}
+    {
+      id: 'route', name: 'Route Calculator', desc: 'Direct, rhumb line & great circle', icon: icons.route,
+      screen: () => select('navRouteMode', 'Route method', [['wgs84', 'Direct / WGS-84'], ['rhumb', 'Rhumb Line (WGS-84)'], ['gc', 'Great Circle (spherical)']]) +
+        '<div class="input-row">' + coordinate('navLat1', 'Departure latitude', '25.2866', 'latitude') + coordinate('navLon1', 'Departure longitude', '51.5333', 'longitude') + '</div>' +
+        '<div class="input-row">' + coordinate('navLat2', 'Destination latitude', '26.2285', 'latitude') + coordinate('navLon2', 'Destination longitude', '50.5860', 'longitude') + '</div>',
+      calculate: () => api.route({
+        mode: $('navRouteMode').value,
+        lat1: api.parseCoordinate($('navLat1').value, 'latitude', $('navLat1Hemisphere').value),
+        lon1: api.parseCoordinate($('navLon1').value, 'longitude', $('navLon1Hemisphere').value),
+        lat2: api.parseCoordinate($('navLat2').value, 'latitude', $('navLat2Hemisphere').value),
+        lon2: api.parseCoordinate($('navLon2').value, 'longitude', $('navLon2Hemisphere').value)
+      })
+    },
+    {
+      id: 'current', name: 'Course to Steer', desc: 'Current vector solutions', icon: icons.current,
+      screen: () => select('navCurrentMode', 'Calculation mode', [['cts', 'Course to steer from desired track'], ['cmg', 'Course made good from course steered']]) +
+        '<div class="input-row">' + input('navTrack', 'Desired track / ship course (°)', '090') + input('navStw', 'Speed through water (kn)', '12') + '</div>' +
+        '<div class="input-row">' + input('navSet', 'Current set — towards (°)', '170') + input('navDrift', 'Current drift (kn)', '2.5') + '</div>',
+      calculate: () => api.current({ mode: $('navCurrentMode').value, track: $('navTrack').value, speed: $('navStw').value, set: $('navSet').value, drift: $('navDrift').value })
+    },
+    {
+      id: 'wheel', name: 'Wheel-Over Point', desc: 'Turn planning estimate', icon: icons.wheel,
+      screen: () => select('navWheelMode', 'Method', [['radius', 'Approximate radius estimate'], ['ship', 'Ship-specific advance / transfer']]) +
+        '<div class="input-row">' + input('navWheelCourse', 'Present course (°)', '090') + input('navWheelNext', 'Next course (°)', '000') + '</div>' +
+        '<div id="navRadiusFields">' + input('navWheelRadius', 'Idealised turning radius (NM)', '0.5') + '</div>' +
+        '<div id="navShipFields" hidden>' + input('navWheelAdvance', 'Approved advance (NM)', '0.8') + input('navWheelTransfer', 'Approved transfer (NM)', '0.4') + '</div>' +
+        '<p class="nav-field-note">Optional waypoint coordinates return a geographic wheel-over position.</p>' +
+        '<div class="input-row">' + input('navWheelWaypointLat', 'Waypoint latitude (°; optional)', '') + input('navWheelWaypointLon', 'Waypoint longitude (°; optional)', '') + '</div>',
+      calculate: () => api.wheelOver({
+        mode: $('navWheelMode').value,
+        course: $('navWheelCourse').value,
+        nextCourse: $('navWheelNext').value,
+        radius: $('navWheelRadius').value,
+        advance: $('navWheelAdvance').value,
+        transfer: $('navWheelTransfer').value,
+        waypointLat: $('navWheelWaypointLat').value,
+        waypointLon: $('navWheelWaypointLon').value
+      })
+    },
+    {
+      id: 'distance', name: 'Distance Off', desc: 'Bearings, abeam & running fix', icon: icons.distance,
+      screen: () => select('navDistanceMode', 'Method', [['twoBearings', 'Two bearings and run'], ['doubling', 'Doubling the angle on the bow'], ['bowBeam', 'Bow-and-beam'], ['abeam', 'Distance abeam'], ['runningFix', 'Running fix (relative geometry)']]) +
+        input('navRun', 'Distance run between observations (NM)', '2') +
+        '<div id="navDistanceAngles"><div class="input-row">' + input('navBearing1', 'First angle on the bow (°)', '30') + input('navBearing2', 'Second angle on the bow (°)', '60') + '</div></div>' +
+        select('navDistanceSide', 'Object side', [['starboard', 'Starboard'], ['port', 'Port']]),
+      calculate: () => api.distanceOff({
+        mode: $('navDistanceMode').value,
+        run: $('navRun').value,
+        firstAngle: $('navBearing1').value,
+        secondAngle: $('navBearing2').value,
+        side: $('navDistanceSide').value
+      })
+    }
   ];
 
-  const style=document.createElement('style');
-  style.textContent='.nav-detail summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--text-bright);font-weight:650;list-style:none}.nav-detail summary::-webkit-details-marker{display:none}.nav-detail summary:after{content:"+";color:var(--accent-light);font-size:20px}.nav-detail[open] summary:after{content:"−"}.nav-trace{padding-top:12px;color:var(--text-muted);font-size:14px;line-height:1.6;overflow-wrap:anywhere}.nav-trace p{margin:0 0 10px}.nav-trace code{white-space:normal;color:var(--accent-light)}.nav-trace ol{padding-left:22px;margin:4px 0 12px}.nav-result{font-size:20px;color:var(--text-bright);font-variant-numeric:tabular-nums}.nav-subresult{margin-top:5px;color:var(--text-muted);font-size:13px;font-weight:500}.nav-notice{min-height:20px;color:var(--warning-color);font-size:13px;margin-top:8px}.nav-back{width:100%;min-height:44px;margin-bottom:12px;border:1px solid var(--border-color);border-radius:7px;background:transparent;color:var(--text-main);font:inherit}.nav-screen .card{margin-bottom:12px}';
+  const style = document.createElement('style');
+  style.textContent = '.nav-detail summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--text-bright);font-weight:650;list-style:none}.nav-detail summary::-webkit-details-marker{display:none}.nav-detail summary:after{content:"+";color:var(--accent-light);font-size:20px}.nav-detail[open] summary:after{content:"−"}.nav-trace{padding-top:12px;color:var(--text-muted);font-size:14px;line-height:1.6;overflow-wrap:anywhere}.nav-trace p{margin:0 0 10px}.nav-trace code{white-space:normal;color:var(--accent-light)}.nav-trace ol{padding-left:22px;margin:4px 0 12px}.nav-result{font-size:20px;color:var(--text-bright);font-variant-numeric:tabular-nums}.nav-subresult{margin-top:5px;color:var(--text-muted);font-size:13px;font-weight:500}.nav-notice{min-height:20px;color:var(--warning-color);font-size:13px;margin-top:8px}.nav-back{width:100%;min-height:44px;margin-bottom:12px;border:1px solid var(--border-color);border-radius:7px;background:transparent;color:var(--text-main);font:inherit}.nav-screen .card{margin-bottom:12px}.nav-coordinate-row{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:8px}.nav-coordinate .input-group{margin:0}.nav-field-note{color:var(--text-muted);font-size:13px;margin:8px 0}.calc-icon svg{display:block;width:22px;height:22px}';
   document.head.appendChild(style);
 
-  const home=document.querySelector('.home-screen');
-  const main=document.querySelector('main');
-  if(!home||!main) return;
-  const catalogue=home.querySelector('.tool-catalogue');
-  if(catalogue) {
-    const section=document.createElement('section');
-    section.className='tool-section';
-    section.innerHTML='<div class="tool-section-header"><h2>Navigation</h2><span class="tool-count">4 tools</span></div><div class="calculator-grid" id="helmNavGrid"></div>';
+  const home = document.querySelector('.home-screen');
+  const main = document.querySelector('main');
+  if (!home || !main) return;
+  const catalogue = home.querySelector('.tool-catalogue');
+  if (catalogue) {
+    const section = document.createElement('section');
+    section.className = 'tool-section';
+    section.innerHTML = '<div class="tool-section-header"><h2>Navigation</h2><span class="tool-count">4 tools</span></div><div class="calculator-grid" id="helmNavGrid"></div>';
     catalogue.appendChild(section);
-    definitions.forEach(d=>{
-      const entry=document.createElement('div');entry.className='tool-entry';
-      entry.innerHTML='<div class="tool-entry-main"><button type="button" class="calc-card" aria-label="Open '+d.name+'"><span class="calc-icon">'+d.icon+'</span><span class="calc-name">'+d.name+'</span><span class="calc-desc">'+d.desc+'</span></button></div>';
-      entry.querySelector('button').addEventListener('click',()=>open(d));
+    definitions.forEach(definition => {
+      const entry = document.createElement('div');
+      entry.className = 'tool-entry';
+      entry.innerHTML = '<div class="tool-entry-main"><button type="button" class="calc-card" aria-label="Open ' + definition.name + '"><span class="calc-icon">' + definition.icon + '</span><span class="calc-name">' + definition.name + '</span><span class="calc-desc">' + definition.desc + '</span></button></div>';
+      entry.querySelector('button').addEventListener('click', () => open(definition));
       $('helmNavGrid').appendChild(entry);
     });
   }
-  const screen=document.createElement('section');
-  screen.id='helmNavCalculators';screen.className='calc-screen nav-screen';
+  const screen = document.createElement('section');
+  screen.id = 'helmNavCalculators';
+  screen.className = 'calc-screen nav-screen';
   main.appendChild(screen);
-  let current=null;
-  function open(d) {
-    current=d;home.hidden=true;
-    document.querySelectorAll('.calc-screen').forEach(s=>s.classList.remove('active'));
-    screen.classList.add('active');
-    const title=$('headerTitle');if(title)title.textContent=d.name;
-    screen.innerHTML='<button class="nav-back" type="button">← Back to calculators</button><h2 class="screen-heading">'+d.name+'</h2>'+
-      panel('Inputs',d.screen())+panel('Result','<div id="navResult" class="nav-result">—</div><p id="navNotice" class="nav-notice" role="status"></p><button type="button" class="btn-primary" id="navCalculate">Calculate</button>')+
-      '<div id="navTrace"></div>';
-    screen.querySelector('.nav-back').addEventListener('click',back);
-    $('navCalculate').addEventListener('click',()=>{try{d.calc();$('navNotice').textContent='';}catch(e){$('navResult').textContent='—';$('navTrace').innerHTML='';$('navNotice').textContent=e.message;}});
-    if(d.id==='wheel') $('navWheelMode').addEventListener('change',()=>{ $('navRadiusFields').hidden=$('navWheelMode').value!=='radius';$('navShipFields').hidden=$('navWheelMode').value!=='ship';});
-    if(d.id==='route') $('navRouteMode').addEventListener('change',()=>{});
-    screen.querySelectorAll('input,select').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')$('navCalculate').click();}));
-    window.scrollTo(0,0);
+
+  function renderTrace(trace) {
+    return '<details class="card nav-detail"><summary>Detailed Calculation</summary><div class="nav-trace">' +
+      '<p><b>Given:</b> ' + trace.given + '</p><p><b>Find:</b> ' + trace.find + '</p><p><b>Formula:</b> <code>' + trace.formula + '</code></p>' +
+      '<p><b>Symbols:</b> ' + trace.symbols + '</p><p><b>Substitution:</b> ' + trace.substitution + '</p><p><b>Intermediate steps:</b></p><ol>' + trace.steps.map(step => '<li>' + step + '</li>').join('') + '</ol>' +
+      '<p><b>Result:</b> ' + trace.result + '</p><p><b>Assumptions / limitations:</b> ' + trace.assumptions + '</p><p><b>References:</b> ' + trace.references + '</p></div></details>';
   }
+
+  function renderResult(definition, result) {
+    const values = result.values;
+    if (definition.id === 'route') {
+      $('navResult').innerHTML = '<b>' + fmt(values.distanceNM) + ' NM</b><div class="nav-subresult">' + values.method + ' · Initial ' + fmt(values.initialBearing) + '° · Final ' + fmt(values.finalBearing) + '°</div>';
+    } else if (definition.id === 'current') {
+      $('navResult').innerHTML = '<b>' + fmt(values.course) + '°</b><div class="nav-subresult">' + (values.mode === 'cts' ? 'Course to steer · speed of advance ' : 'Course made good · speed over ground ') + fmt(values.speed) + ' kn</div>';
+    } else if (definition.id === 'wheel') {
+      const position = values.position ? '<div class="nav-subresult">Position ' + fmt(values.position.lat, 6) + '°, ' + fmt(values.position.lon, 6) + '°</div>' : '';
+      $('navResult').innerHTML = '<b>' + fmt(Math.abs(values.distanceBeforeWaypoint)) + ' NM</b><div class="nav-subresult">' + (values.distanceBeforeWaypoint >= 0 ? 'Before' : 'After') + ' waypoint · ' + values.direction + ' alteration ' + fmt(values.alteration) + '°</div>' + position;
+    } else {
+      const primary = values.mode === 'abeam' ? values.distanceAbeam : values.rangeSecond;
+      $('navResult').innerHTML = '<b>' + fmt(primary) + ' NM</b><div class="nav-subresult">Range at second bearing ' + fmt(values.rangeSecond) + ' NM · Distance abeam ' + fmt(values.distanceAbeam) + ' NM</div>';
+    }
+    $('navTrace').innerHTML = renderTrace(result.trace);
+  }
+
+  function open(definition) {
+    home.hidden = true;
+    document.querySelectorAll('.calc-screen').forEach(item => item.classList.remove('active'));
+    screen.classList.add('active');
+    const title = $('headerTitle');
+    if (title) title.textContent = definition.name;
+    screen.innerHTML = '<button class="nav-back" type="button">← Back to calculators</button><h2 class="screen-heading">' + definition.name + '</h2>' +
+      panel('Inputs', definition.screen()) + panel('Result', '<div id="navResult" class="nav-result">—</div><p id="navNotice" class="nav-notice" role="status"></p><button type="button" class="btn-primary" id="navCalculate">Calculate</button>') + '<div id="navTrace"></div>';
+    screen.querySelector('.nav-back').addEventListener('click', back);
+    $('navCalculate').addEventListener('click', () => {
+      try {
+        const result = definition.calculate();
+        renderResult(definition, result);
+        $('navNotice').textContent = '';
+      } catch (error) {
+        $('navResult').textContent = '—';
+        $('navTrace').innerHTML = '';
+        $('navNotice').textContent = error.message;
+      }
+    });
+    if (definition.id === 'wheel') {
+      $('navWheelMode').addEventListener('change', () => {
+        $('navRadiusFields').hidden = $('navWheelMode').value !== 'radius';
+        $('navShipFields').hidden = $('navWheelMode').value !== 'ship';
+      });
+    }
+    if (definition.id === 'distance') {
+      $('navDistanceMode').addEventListener('change', () => {
+        $('navDistanceAngles').hidden = $('navDistanceMode').value === 'bowBeam';
+      });
+    }
+    screen.querySelectorAll('input,select').forEach(element => element.addEventListener('keydown', event => {
+      if (event.key === 'Enter') $('navCalculate').click();
+    }));
+    window.scrollTo(0, 0);
+  }
+
   function back() {
-    screen.classList.remove('active');home.hidden=false;current=null;
-    const title=$('headerTitle');if(title)title.textContent='Helm Tools';
-    window.scrollTo(0,0);
+    screen.classList.remove('active');
+    home.hidden = false;
+    const title = $('headerTitle');
+    if (title) title.textContent = 'Helm Tools';
+    window.scrollTo(0, 0);
   }
 })();

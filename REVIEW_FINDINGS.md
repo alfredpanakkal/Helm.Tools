@@ -484,3 +484,19 @@ Latest evidence on current PR head:
 - Final main workflow #52719131264 passed 169/169 Node tests and all static repository checks. The browser job was skipped on the main push. Separate latest PR browser workflows passed 26/26 and 27/27 local and Cloudflare-preview tests respectively; there is no combined browser run on the final main commit.
 - The owner-approved code review and device QA gates are satisfied. This records owner approval; it does not claim a separate third-party security review.
 - Production release verification remains open: no deployment was initiated by this merge, no Cloudflare Workers Builds configuration is associated with `helm-tools`. The initial post-merge check showed Worker version 21, created at 2026-12-30 09:14:19 UTC, before PR #42 merged at 09:14:49 UTC. A subsequent Cloudflare check found Worker version 22 uploaded via Wrangler at 09:15:40 UTC, after the merge. Its metadata does not identify a source commit, so it cannot be attributed to the merged main revision. Production live state remains unverified. Verify the final main revision after the owner deploys it through the established production process.
+
+
+---
+
+## 2026-12-31 — PR #48 navigation calculator review findings
+
+| Finding | Severity | Location | Root cause | Resolution | Status |
+|---|---|---|---|---|---|
+| R-048-01 | High | `navigation-calculators.js` — Distance Off | The initial implementation labelled perpendicular distance abeam as range at the second bearing and used an incorrect abeam expression. | Re-derived the geometry from Bowditch §503–504 and USCG ACN §6-26; separated range at second bearing, distance abeam and relative fix offsets; added independent worked-example and sign tests. | Fixed; focused numerical tests pass. |
+| R-048-02 | High | `.assetsignore`, `service-worker.js`, `_headers` | The new navigation script was not publicly uploaded or precached, so the screens could fail in deployed/offline use. | Added the script to the asset allowlist, response headers and app shell; bumped cache to v6 and updated offline/browser tests. | Fixed; offline browser tests pass. |
+| R-048-03 | High | `navigation-calculators.js` — ship-specific Wheel-Over | The initial mode treated supplied advance as the wheel-over distance, which is not the ATT geometry. | Implemented signed `Advance − Transfer / tan(|Δ|)` with TransNav fixtures, data-provenance warnings and small-angle/180-degree limitations. | Fixed; source matrix and tests recorded. |
+| R-048-04 | Minor | `navigation-calculators.js` — trace rendering | Raw waypoint text could enter an HTML trace before numeric validation. | Render formatted numeric waypoint values instead of raw input strings; invalid input is rejected before result rendering. | Fixed; browser validation tests pass. |
+| R-048-05 | Medium | `navigation-calculators.js` — required numeric inputs | Blank, null and non-numeric values could be coerced by `Number()` into zero or another unintended value. | Require numeric or non-blank numeric-string inputs in the shared validator and added regression coverage across all four engines. | Fixed; focused and complete Node suites pass. |
+| R-048-06 | Medium | `navigation-calculators.js` — radius Wheel-Over | An exact 180° alteration reaches the tangent singularity, where JavaScript can return a large finite value instead of an error. | Reject the exact 180° radius geometry explicitly while retaining the tested near-180° finite case. | Fixed; focused and complete Node suites pass. |
+
+**Remaining review boundaries:** Near-antipodal WGS-84 inverse is explicitly rejected rather than approximated. Optional geographic route intermediates, geographic running-fix coordinates and a turning diagram require owner scope confirmation. Independent fresh-context code/security review and final exact-head CI/preview verification remain pending; no Critical or High finding is knowingly left open from this author-context review.

@@ -4,6 +4,7 @@
 !share.svg
 !_headers
 !service-worker.js
+!navigation-calculators.js
 !manifest.webmanifest
 !icons/
 !icons/icon-192.png

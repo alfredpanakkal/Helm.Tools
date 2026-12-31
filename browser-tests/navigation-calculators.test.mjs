@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+
+const PREVIEW_URL = process.env.PREVIEW_URL;
+const navigationNames = ['Route Calculator', 'Course to Steer', 'Wheel-Over Point', 'Distance Off'];
+
+async function openNavigation(page, name) {
+  await page.locator('#helmNavGrid .calc-card[aria-label="Open ' + name + '"]').click();
+  assert.equal((await page.locator('#headerTitle').innerText()).trim(), name);
+}
+
+async function backToHome(page) {
+  await page.locator('.nav-back').click();
+}
+
+test('navigation catalogue and all four calculator screens work with structured disclosures', { timeout: 90000 }, async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the served app');
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    assert.equal(await page.locator('#toolCatalogue .tool-entry[data-tool-id]').count(), 7);
+    assert.equal(await page.locator('#helmNavGrid .tool-entry').count(), 4);
+
+    await openNavigation(page, 'Route Calculator');
+    await page.locator('#navCalculate').click();
+    assert.match(await page.locator('#navResult').innerText(), /NM/);
+    assert.equal(await page.locator('.nav-detail').getAttribute('open'), null);
+    await page.locator('.nav-detail summary').click();
+    assert.notEqual(await page.locator('.nav-detail').getAttribute('open'), null);
+    assert.match(await page.locator('.nav-trace').innerText(), /Given:/);
+    assert.match(await page.locator('.nav-trace').innerText(), /References:/);
+    for (const mode of ['rhumb', 'gc']) {
+      await page.locator('#navRouteMode').selectOption(mode);
+      await page.locator('#navCalculate').click();
+      assert.match(await page.locator('#navResult').innerText(), /NM/);
+    }
+    await backToHome(page);
+
+    await openNavigation(page, 'Course to Steer');
+    await page.locator('#navCurrentMode').selectOption('cmg');
+    await page.locator('#navCalculate').click();
+    assert.match(await page.locator('#navResult').innerText(), /speed over ground/);
+    await backToHome(page);
+
+    await openNavigation(page, 'Wheel-Over Point');
+    await page.locator('#navCalculate').click();
+    await page.locator('.nav-detail summary').click();
+    assert.match(await page.locator('.nav-trace').innerText(), /Approximate estimate — not vessel-specific/);
+    await page.locator('#navWheelMode').selectOption('ship');
+    assert.equal(await page.locator('#navRadiusFields').isHidden(), true);
+    assert.equal(await page.locator('#navShipFields').isVisible(), true);
+    await page.locator('#navCalculate').click();
+    assert.match(await page.locator('#navResult').innerText(), /NM/);
+    await backToHome(page);
+
+    await openNavigation(page, 'Distance Off');
+    for (const mode of ['twoBearings', 'doubling', 'bowBeam', 'abeam', 'runningFix']) {
+      await page.locator('#navDistanceMode').selectOption(mode);
+      assert.equal(await page.locator('#navDistanceAngles').isHidden(), mode === 'bowBeam');
+      await page.locator('#navCalculate').click();
+      assert.match(await page.locator('#navResult').innerText(), /NM/);
+    }
+    await page.locator('#navRun').fill('0');
+    await page.locator('#navCalculate').click();
+    assert.match(await page.locator('#navNotice').innerText(), /run/i);
+    await backToHome(page);
+
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('navigation screens preserve mobile layout and themes', { timeout: 90000 }, async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the served app');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const theme of ['light', 'dark']) {
+      for (const width of [360, 390]) {
+        const page = await browser.newPage({ viewport: { width, height: 844 } });
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+        await page.locator('#aboutBtn').click();
+        await page.locator('[data-theme-choice="' + theme + '"]').click();
+        await page.locator('#backBtn').click();
+        for (const name of navigationNames) {
+          await openNavigation(page, name);
+          const dimensions = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+          assert.ok(dimensions.document <= width, name + ' overflows at ' + width + 'px in ' + theme + ': ' + JSON.stringify(dimensions));
+          await backToHome(page);
+        }
+        assert.deepEqual(errors, []);
+        await page.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});

@@ -17,7 +17,7 @@ async function waitForServiceWorker(page) {
   });
 }
 
-test('the app shell reloads offline and all seven calculators remain navigable', async () => {
+test('the app shell reloads offline and all eleven calculators remain navigable', async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local or Cloudflare preview');
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext();
@@ -41,7 +41,7 @@ test('the app shell reloads offline and all seven calculators remain navigable',
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 10000 });
 
     assert.match(await page.title(), /Helm Tools/i);
-    assert.equal(await page.locator('#toolCatalogue .tool-entry').count(), 7);
+    assert.equal(await page.locator('#toolCatalogue .tool-entry').count(), 11);
 
     for (const id of CALCULATOR_IDS) {
       const card = page.locator('#toolCatalogue .tool-entry[data-tool-id="' + id + '"] .calc-card');
@@ -49,6 +49,14 @@ test('the app shell reloads offline and all seven calculators remain navigable',
       await card.click();
       assert.notEqual((await page.locator('#headerTitle').innerText()).trim(), '', id + ' screen opens offline');
       await page.locator('#backBtn').click();
+    }
+
+    for (const name of ['Route Calculator', 'Course to Steer', 'Wheel-Over Point', 'Distance Off']) {
+      const card = page.locator('#helmNavGrid .calc-card[aria-label="Open ' + name + '"]');
+      assert.equal(await card.count(), 1, name + ' calculator card is present offline');
+      await card.click();
+      assert.equal((await page.locator('#headerTitle').innerText()).trim(), name);
+      await page.locator('.nav-back').click();
     }
 
     assert.deepEqual(pageErrors, [], 'offline app shell has no uncaught browser errors');
@@ -64,6 +72,7 @@ test('a successful reconnect refreshes the cached HTML for the next offline visi
   const originalHtml = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const updatedHtml = originalHtml.replace(/<title>[^<]*<\/title>/i, '<title>Helm Tools Cached Update</title>');
   const serviceWorker = fs.readFileSync(new URL('../service-worker.js', import.meta.url));
+  const navigationCalculator = fs.readFileSync(new URL('../navigation-calculators.js', import.meta.url));
   const favicon = fs.readFileSync(new URL('../favicon.svg', import.meta.url));
   const shareIcon = fs.readFileSync(new URL('../share.svg', import.meta.url));
   const manifest = fs.readFileSync(new URL('../manifest.webmanifest', import.meta.url));
@@ -84,6 +93,11 @@ test('a successful reconnect refreshes the cached HTML for the next offline visi
     if (request.url === '/service-worker.js') {
       response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
       response.end(serviceWorker);
+      return;
+    }
+    if (request.url === '/navigation-calculators.js') {
+      response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' });
+      response.end(navigationCalculator);
       return;
     }
     if (request.url === '/manifest.webmanifest') {
