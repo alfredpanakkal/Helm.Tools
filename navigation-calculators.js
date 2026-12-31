@@ -54,11 +54,14 @@
     if (embedded && selected && embedded !== selected) throw new Error(label + ' hemisphere conflicts with the selected hemisphere.');
     const sign = embedded || selected;
     const normalized = text.replace(/[°º]/g, ' ').replace(/['’]/g, ' ').replace(/["”]/g, ' ').replace(/,/g, ' ').trim();
-    const parts = normalized.split(/\s+/).filter(Boolean).map(part => Number(part));
-    if (parts.length < 1 || parts.length > 3 || parts.some(part => !Number.isFinite(part))) {
-      throw new Error(label + ' must use decimal degrees or degrees, minutes and optional seconds.');
+    const tokens = normalized.split(/\s+/).filter(Boolean);
+    const decimalToken = /^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/;
+    if (tokens.length < 1 || tokens.length > 3 || tokens.some(part => !decimalToken.test(part))) {
+      throw new Error(label + ' must use decimal degrees or degrees, minutes and optional seconds in decimal notation.');
     }
-    const negative = parts[0] < 0;
+    const parts = tokens.map(part => Number(part));
+    if (parts.some(part => !Number.isFinite(part))) throw new Error(label + ' must contain finite numeric values.');
+    const negative = tokens[0].startsWith('-');
     if (negative && sign && sign !== (kind === 'latitude' ? 'S' : 'W')) throw new Error(label + ' sign conflicts with the selected hemisphere.');
     const absolute = parts.map(Math.abs);
     if (parts.slice(1).some(part => part < 0)) throw new Error(label + ' minutes and seconds cannot be negative.');
@@ -182,7 +185,11 @@
       const p1 = rad(lat1);
       const p2 = rad(lat2);
       const dp = p2 - p1;
-      const dl = rad(normLon(lon2 - lon1));
+      const longitudeDifference = normLon(lon2 - lon1);
+      if (Math.abs(Math.abs(longitudeDifference) - 180) < 1e-10) {
+        throw new Error('A 180° longitude difference has two equally short rhumb directions; choose an intermediate waypoint to specify the intended direction.');
+      }
+      const dl = rad(longitudeDifference);
       const dPsi = isometricLatitude(p2) - isometricLatitude(p1);
       if (Math.abs(dp) < 1e-15 && Math.abs(dl) < 1e-15) {
         const values = { distanceNM: 0, initialBearing: 0, finalBearing: 0, method: 'WGS-84 rhumb line' };
@@ -265,10 +272,13 @@
     const along = drift * Math.cos(relative);
     if (mode === 'cts') {
       if (speed <= 0) throw new Error('Speed through water must be greater than zero for a course-to-steer solution.');
-      if (Math.abs(cross) >= speed) throw new Error('No feasible course to steer: cross-track current equals or exceeds vessel speed.');
-      const correction = deg(Math.asin(clamp(-cross / speed, -1, 1)));
+      const feasibilityTolerance = 1e-12 * Math.max(1, speed, drift);
+      if (Math.abs(cross) > speed + feasibilityTolerance) throw new Error('No feasible course to steer: cross-track current exceeds vessel speed.');
+      const crossRatio = clamp(cross / speed, -1, 1);
+      const correction = deg(Math.asin(-crossRatio));
       const course = norm360(track + correction);
-      const sog = Math.sqrt(speed * speed - cross * cross) + along;
+      const throughTrackSpeed = speed * Math.sqrt(Math.max(0, 1 - crossRatio * crossRatio));
+      const sog = throughTrackSpeed + along;
       if (sog <= 0) throw new Error('The resulting speed of advance is zero or astern.');
       const values = { course, speed: sog, crossCurrent: cross, alongCurrent: along, correction, mode };
       const trace = makeTrace(
@@ -396,6 +406,9 @@
 
   function distanceOff(input) {
     const mode = input.mode || 'twoBearings';
+    if (!['twoBearings', 'doubling', 'bowBeam', 'abeam', 'runningFix'].includes(mode)) {
+      throw new Error('Unknown Distance Off method.');
+    }
     const run = finite(input.run, 'Distance run');
     const side = input.side || 'starboard';
     if (mode === 'bowBeam') {
@@ -415,7 +428,13 @@
     }
     const firstAngle = finite(input.firstAngle, 'First angle on the bow');
     const secondAngle = finite(input.secondAngle, 'Second angle on the bow');
-    if (mode === 'doubling' && Math.abs(secondAngle - 2 * firstAngle) > 0.01) throw new Error('Double the angle on the bow: the second angle must be twice the first.');
+    if (mode === 'doubling') {
+      const expectedSecond = 2 * firstAngle;
+      const tolerance = 1e-9 * Math.max(1, Math.abs(expectedSecond), Math.abs(secondAngle));
+      if (Math.abs(secondAngle - expectedSecond) > tolerance) {
+        throw new Error('Double the angle on the bow: the second angle must be twice the first.');
+      }
+    }
     const geometry = distanceGeometry(run, firstAngle, secondAngle, side);
     const values = { ...geometry, mode };
     const formula = mode === 'doubling' ? 'B₂ = 2B₁; range at second bearing = run; distance abeam = run·sin(2B₁)' : 'range₂ = run·sin(B₁)/sin(B₂−B₁); h = run·sin(B₁)sin(B₂)/sin(B₂−B₁)';
@@ -433,7 +452,26 @@
     return { values, trace };
   }
 
-  const api = { route, current, wheelOver, distanceOff, parseCoordinate, vincentyInverse, directSphere };
+  function assertFiniteResult(value, label, path = 'result') {
+    if (typeof value === 'number' && !Number.isFinite(value)) {
+      throw new Error(label + ' produced a non-finite ' + path + '. Check the input magnitudes.');
+    }
+    if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) assertFiniteResult(child, label, path + '.' + key);
+    }
+    return value;
+  }
+
+  const checked = (fn, label) => (...args) => assertFiniteResult(fn(...args), label);
+  const api = {
+    route: checked(route, 'Route calculation'),
+    current: checked(current, 'Current calculation'),
+    wheelOver: checked(wheelOver, 'Wheel-over calculation'),
+    distanceOff: checked(distanceOff, 'Distance Off calculation'),
+    parseCoordinate,
+    vincentyInverse: checked(vincentyInverse, 'WGS-84 inverse'),
+    directSphere: checked(directSphere, 'Spherical direct')
+  };
   if (typeof globalThis !== 'undefined') globalThis.HelmNavCalculators = api;
   if (typeof document === 'undefined') return;
   if (document.getElementById('helmNavCalculators')) return;
