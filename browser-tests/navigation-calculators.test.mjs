@@ -75,6 +75,36 @@ test('navigation catalogue and all four calculator screens work with structured 
   }
 });
 
+
+test('global About/Back navigation and keyboard focus stay synchronized with calculator screens', { timeout: 90000 }, async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the served app');
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    const card = page.locator('#helmNavGrid .calc-card[aria-label="Open Route Calculator"]');
+    await card.click();
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('screen-heading')), true);
+
+    await page.locator('#aboutBtn').click();
+    assert.equal(await page.locator('#aboutScreen').evaluate(element => element.classList.contains('active')), true);
+    await page.locator('#backBtn').click();
+    assert.equal(await page.locator('#homeScreen').isVisible(), true);
+
+    await openNavigation(page, 'Route Calculator');
+    assert.equal(await page.locator('#homeScreen').isHidden(), true);
+    assert.equal(await page.locator('#homeScreen').evaluate(element => getComputedStyle(element).display), 'none');
+    assert.equal(await page.locator('.calc-screen.active').count(), 1);
+    assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('screen-heading')), true);
+
+    await backToHome(page);
+    assert.equal(await page.locator('#homeScreen').isVisible(), true);
+    assert.equal(await card.evaluate(element => element === document.activeElement), true);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('navigation screens preserve mobile layout and themes', { timeout: 90000 }, async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the served app');
   const browser = await chromium.launch({ headless: true });
