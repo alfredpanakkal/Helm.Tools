@@ -34,6 +34,17 @@ A method is marked **verified** only when its formula, units, sign conventions a
 - **Operational approval:** Source verification and tests do not authorize merge, production deployment or operational reliance. Those remain separate owner gates.
 - **Draft Survey:** Excluded as directed; no Draft Survey code or claims are included.
 
+## Exact-head remediation verification — 2027-01-01
+
+The review-remediation implementation and test changes were verified at code head `3c424a40ff0218476e513781a494d64be7c2cf4f`:
+
+- GitHub Actions [run #563](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53048677843): Static repository checks passed, including **197/197 Node tests**, static app entry-point validation, documentation validation and `git diff --check`.
+- Browser regression checks passed **33/33** against the checked-out revision and **33/33** against the deployed Cloudflare preview.
+- Cloudflare preview for the exact code head: https://d603d3bc-helm-tools.alfredpanakkal.workers.dev/
+- The CI workflow resolved the Cloudflare bot deployment metadata for commit `3c424a4`, confirmed the preview was reachable, and executed the complete browser suite against it.
+- This is preview verification only. No production deployment, merge or production configuration change was performed.
+- A separate Wrangler dry-run was not repeated after these remediation edits; the successful Cloudflare Workers preview build and deployed-preview regression run are the current build/integration evidence.
+
 ## Verification commands and evidence
 
 - `node --test tests/navigation-calculators.test.mjs` — independent numerical fixtures and edge cases.
