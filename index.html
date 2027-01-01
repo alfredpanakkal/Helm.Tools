@@ -1834,6 +1834,18 @@
             .tool-catalogue .tool-entry[data-tool-id="cpa"] .calc-desc { display: none; }
             .tool-catalogue .tool-menu-trigger { width: 44px; height: 44px; min-height: 44px; right: 3px; top: 7px; }
             .tool-section[aria-labelledby="navigationToolsHeading"] .calc-card { padding-right: 10px; }
+            .pinned-tools { margin-bottom: 16px; }
+            .pinned-tools-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+            .pinned-tools-grid .tool-entry-main { min-height: 58px; height: auto; }
+            .pinned-tools-grid .calc-card {
+                display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+                align-items: center; gap: 0 10px; min-height: 58px; height: auto;
+                padding: 6px 50px 6px 10px; border-radius: 9px; box-shadow: none;
+            }
+            .pinned-tools-grid .calc-icon { grid-column: 1; grid-row: 1; width: 36px; height: 36px; margin: 0; }
+            .pinned-tools-grid .calc-name { grid-column: 2; grid-row: 1; font-size: 13px; line-height: 1.3; }
+            .pinned-tools-grid .calc-desc { display: none; }
+            .pinned-tools-grid .tool-menu-trigger { width: 44px; height: 44px; min-height: 44px; right: 3px; top: 7px; }
             .tool-catalogue .calc-card:hover { transform: none; }
         }
         @media (max-width: 380px) {
@@ -1844,6 +1856,8 @@
             }
             .tool-catalogue .calc-icon,
             .tool-catalogue .tool-entry[data-tool-id="cpa"] .calc-icon { flex-basis: 34px; width: 34px; height: 34px; }
+            .pinned-tools-grid .calc-card { grid-template-columns: 34px minmax(0, 1fr); padding-left: 8px; padding-right: 48px; }
+            .pinned-tools-grid .calc-icon { width: 34px; height: 34px; }
         }
         @media (min-width: 760px) {
             .tool-catalogue { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
