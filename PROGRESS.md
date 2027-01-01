@@ -1543,3 +1543,14 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Mobile acceptance: one calculator per row, icon plus name only, hidden secondary descriptions and tool counts, compact 56–58 px rows, 48 px menu hit targets, all eleven tools retained, and no horizontal overflow.
 - Desktop acceptance: existing two-column cards and descriptions remain visible.
 - Verification and PR creation are pending. No production Worker, route, domain, DNS, secret or deployment is changed.
+
+
+## 2027-01-02 — PR #52 post-merge browser verification correction
+
+- PR #52 merged to `main` as `45caa784e21073d71a68a5e17fbfb422be47baec`.
+- Its exact-head PR workflow passed static checks but failed one of 35 browser tests: the skip-link test attempted a pointer click on a link intentionally positioned off-screen until keyboard focus. The other 34 browser tests passed.
+- The post-merge `main` workflow passed static checks and the Cloudflare Workers build, but its browser job was skipped by the workflow event condition. This is not browser-suite pass evidence.
+- Follow-up branch `fix/post-merge-accessibility-test` corrects the test to Tab to the skip link, assert that keyboard focus reveals it, activate it with Enter, and verify focus reaches the main content target.
+- Corrected stale About-screen copy from seven to eleven calculators and added a browser assertion for the displayed count.
+- No calculator formulas, inputs, calculation state, stable IDs, theme logic, or production configuration are changed.
+- Exact-head Node, local browser and Cloudflare-preview browser verification are pending. No merge or production deployment is authorized by this follow-up.
