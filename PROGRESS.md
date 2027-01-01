@@ -1556,3 +1556,5 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Existing `tests/speed-modes-ui.test.mjs` remains the behaviour/identifier regression coverage.
 - Verification status: source-level changes are committed to the feature branch; local Node/Playwright execution is not available in this environment. Exact-head GitHub Actions and preview browser checks are still required. No real-device test is claimed.
 - No production Worker settings, routes, domains, secrets, DNS or deployments were changed. No merge has been performed.
+
+- CI run #587 executed all 200 Node tests successfully, but `git diff --check` failed on trailing whitespace in the new baseline document and one blank line in `index.html`. Both whitespace defects have now been removed. A new exact-head CI result is still awaited; browser checks were skipped in run #587 because the static job stopped at the whitespace check.
