@@ -1868,6 +1868,86 @@
             .tool-catalogue .calc-card { min-height: 132px; }
         }
 
+
+        /* Mobile pilot: compact, predictable time entry without changing calculator behaviour. */
+        @media (max-width: 759px) {
+            #speedScreen > .card {
+                padding: 12px;
+                margin-bottom: 10px;
+            }
+            #speedScreen .speed-mode-switch {
+                margin-bottom: 12px;
+            }
+            #speedScreen #speedTimeGroup .input-row {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+            #speedScreen #speedTimeGroup .input-row > div {
+                min-width: 0;
+                flex: none;
+            }
+            #speedScreen #speedTimeGroup input {
+                min-width: 0;
+                padding-left: 8px;
+                padding-right: 8px;
+                font-size: 16px;
+            }
+            #speedScreen .input-group {
+                margin-bottom: 12px;
+            }
+            #speedScreen #speedTimeGroup {
+                margin-bottom: 0;
+            }
+            #speedScreen .section-title {
+                margin-bottom: 10px;
+                padding: 8px;
+            }
+        }
+
+
+        /* Helm Interpolation compact mobile layout */
+        @media (max-width: 759px) {
+            #interpolationScreen > .card {
+                padding: 12px;
+            }
+            #interpolationScreen .slider-container {
+                margin-bottom: 12px;
+            }
+            #interpolationScreen .dropdown-row,
+            #interpolationScreen .input-row {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+            #interpolationScreen .dropdown-row > div,
+            #interpolationScreen .input-row > div {
+                min-width: 0;
+                flex: none;
+            }
+            #interpolationScreen .time-row {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 6px;
+                width: 100%;
+            }
+            #interpolationScreen .time-row input {
+                box-sizing: border-box;
+                min-width: 0;
+                width: 100%;
+                padding-left: 6px;
+                padding-right: 6px;
+                font-size: 16px;
+            }
+            #interpolationScreen .input-group {
+                margin-bottom: 12px;
+            }
+            #interpolationScreen .output-field {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+        }
+
     </style>
 <script>
     // Apply the saved choice or the operating-system preference before the page paints.

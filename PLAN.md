@@ -305,3 +305,18 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - Keep calculator and menu touch targets at least 48 px. Do not change calculator screens, formulas, state, persistence, PWA/offline behaviour, dependencies or production configuration.
 - Verification: Node regression suite; Playwright at 360, 390, 412, 430, 768 and 1440 px in Light and Bridge Dark; assert single-column minimal mobile layout, detailed desktop layout, all eleven calculator entries, no horizontal overflow, menu hit targets and no browser errors.
 - Deliver through a focused PR to main. No production deployment is authorized by this UI change.
+
+
+---
+
+## 2027-01-02 — Mobile-first calculator-screen refinement
+
+**Owner authorization:** Proceed with the mobile-first UI/UX implementation plan. The reference methodology is `ceorkm/mobile-app-ui-design`, adapted to maritime use and existing Helm.Tools conventions.
+
+- Implementation plan: `docs/UI_UX_IMPLEMENTATION_PLAN.md`.
+- Baseline record: `docs/UI_UX_BASELINE.md`.
+- The compact mobile homepage is already implemented on `main`; do not rebuild it. The current `build/integration` branch is divergent and is not used as the base for this work.
+- First pilot: presentation-only mobile refinement of Speed – Time – Distance. Keep the three-mode selector, field IDs, state retention, validation, calculations and result output unchanged. Use an explicit three-column layout for Days / Hours / Minutes and locally reduce card spacing.
+- Follow-up scope is individual screen review for ETA, Waypoint ETA, Interpolation, Anchorage, Wind, CPA/TCPA and the four navigation calculators. Only genuinely optional settings may be collapsed; required inputs and operational notices remain visible.
+- Preserve static HTML/CSS/vanilla JS, offline operation, Light / Bridge Dark / System themes, keyboard access, pinning and existing IDs. No runtime dependencies or production changes.
+- Feature branch: `feat/mobile-calculator-compact-phase1`, based on current `main`. Do not merge or deploy without exact-head CI and release authorization.

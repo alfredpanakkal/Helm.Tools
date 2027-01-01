@@ -1543,3 +1543,27 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Mobile acceptance: one calculator per row, icon plus name only, hidden secondary descriptions and tool counts, compact 56–58 px rows, 48 px menu hit targets, all eleven tools retained, and no horizontal overflow.
 - Desktop acceptance: existing two-column cards and descriptions remain visible.
 - Verification and PR creation are pending. No production Worker, route, domain, DNS, secret or deployment is changed.
+
+
+## 2027-01-02 — Mobile-first calculator-screen refinement (in progress)
+
+**Feature branch:** `feat/mobile-calculator-compact-phase1` (based on `main` at `45caa784e21073d71a68a5e17fbfb422be47baec`).
+
+- Added `docs/UI_UX_BASELINE.md` and `docs/UI_UX_IMPLEMENTATION_PLAN.md`.
+- Confirmed that the mobile homepage already uses compact single-column rows and that desktop retains the richer two-column catalogue. Homepage rebuild is therefore out of scope unless browser checks reveal a concrete defect.
+- Added a scoped mobile-only Speed – Time – Distance layout refinement: the Days / Hours / Minutes inputs use three equal columns; local card spacing is reduced; input text remains 16px. Desktop CSS and all calculator logic are untouched.
+- Added `tests/mobile-speed-layout.test.mjs` to assert the scoped mobile layout and preservation of existing mode/result controls.
+- Existing `tests/speed-modes-ui.test.mjs` remains the behaviour/identifier regression coverage.
+- Verification status: source-level changes are committed to the feature branch; local Node/Playwright execution is not available in this environment. Exact-head GitHub Actions and preview browser checks are still required. No real-device test is claimed.
+- No production Worker settings, routes, domains, secrets, DNS or deployments were changed. No merge has been performed.
+
+- CI run #587 executed all 200 Node tests successfully, but `git diff --check` failed on trailing whitespace in the new baseline document and one blank line in `index.html`. Both whitespace defects have now been removed. A new exact-head CI result is still awaited; browser checks were skipped in run #587 because the static job stopped at the whitespace check.
+
+
+## 2027-01-02 — Phase 3 pilot: Interpolation
+
+- Added a mobile-only compact layout for Linear Interpolation: paired fields use two equal columns; D/H/M/S time groups use four shrink-safe columns; card and group spacing is reduced.
+- Preserved all existing interpolation field IDs, inline handlers, type selectors, precision control, time-mode inputs and result targets. No calculation or validation logic changed.
+- Added `tests/interpolation-mobile-layout.test.mjs` for responsive grid structure, time-field sizing and preservation of existing controls.
+- Phase 3 is being delivered one calculator at a time. ETA and Waypoint ETA already have compact mobile layout coverage; this commit starts with Interpolation rather than duplicating those patterns.
+- Verification: awaiting the exact-head CI run and browser checks. No real-device verification is claimed.
