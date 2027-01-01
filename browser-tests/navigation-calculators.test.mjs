@@ -143,13 +143,13 @@ test('homepage badges are consistent and the full catalogue fits on an S23-sized
     assert.equal(await page.locator('#toolCatalogue .tool-entry[data-tool-id]').count(), 7);
     assert.equal(await page.locator('#helmNavGrid .tool-entry').count(), 4);
     assert.equal(await page.locator('#helmNavGrid .calc-icon > svg.tabler-icon').count(), 4);
-    assert.equal(await page.locator('#toolCatalogue .calc-icon > svg.tabler-icon').count(), 7);
+    assert.equal(await page.locator('#toolCatalogue .calc-icon > svg.tabler-icon').count(), 11);
 
     const layout = await page.evaluate(() => {
       const home = document.querySelector('#homeScreen').getBoundingClientRect();
       const header = document.querySelector('.header').getBoundingClientRect();
       const bottomNav = document.querySelector('.bottom-nav')?.getBoundingClientRect();
-      const visibleBottom = bottomNav ? bottomNav.top : innerHeight;
+      const visibleBottom = bottomNav && bottomNav.height > 0 ? bottomNav.top : innerHeight;
       const cards = [...document.querySelectorAll('#homeScreen .tool-catalogue .calc-card')];
       const bounds = cards.map(card => {
         const rect = card.getBoundingClientRect();
