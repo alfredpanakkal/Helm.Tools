@@ -50,7 +50,7 @@ The four Navigation calculators use the same local Tabler outline SVG system and
 
 Keep their SVGs at 22 × 22 px in a 24 × 24 viewBox, with 1.75 px currentColor strokes, round caps and joins, and aria-hidden="true". Use the existing Passage badge color/background tokens so the Navigation section does not introduce a separate icon style.
 
-On mobile, use compact horizontal icon-and-label cards in the two-column catalogue. Keep tool names and short descriptions readable, preserve the 40 px icon badge where space permits, and retain the existing card and menu interaction targets. The compact layout should fit the complete 11-tool catalogue on a typical 360–412 px wide, 780–900 px tall phone viewport where practical.
+On mobile (up to 759 px), use a deliberately minimal, single-column tool launcher. Each calculator is one compact horizontal row with its local outline icon and visible name; hide secondary descriptions and tool counts, and keep the section headings. Use a 34–36 px icon badge, at least 48 px interaction targets for card/menu actions, and compact 56–58 px rows. Preserve pinned-tool behaviour, calculator IDs, keyboard activation, focus indicators and the 11-tool order. The goal is a quiet, low-clutter launcher rather than a miniature desktop dashboard. On desktop, retain the richer two-column card layout, descriptions and larger card spacing.
 
 ## Accessibility and responsive behaviour
 
@@ -73,3 +73,12 @@ On mobile, use compact horizontal icon-and-label cards in the two-column catalog
 - Center header action glyphs on both axes with a 44 × 44 px fixed square button, grid centering and a 22 × 22 px icon box.
 - Keep the SVG as a non-shrinking block with zero margins; center the theme icon wrapper independently so inherited button styles cannot shift either glyph.
 - Use consistent 8 px corner radius and preserve the existing hover, focus, accessible-name and theme behavior.
+
+
+## Responsive catalogue direction — 2027-01-01
+
+- Desktop (760 px and wider): retain the detailed two-column catalogue cards, including short descriptions and larger visual spacing.
+- Mobile (below 760 px): use a single-column list of compact horizontal calculator rows. Show only the icon and calculator name; hide secondary descriptions and per-section tool counts.
+- Keep Passage, Watch and anchor, and Navigation section headings so tools remain grouped without adding filter controls.
+- Keep card and menu hit targets at least 48 px, preserve the theme-aware Tabler icon badges, and avoid decorative shadows or hover movement on touch layouts.
+- Calculator screens, calculation logic, IDs, pinning, menus, themes and offline behaviour remain unchanged.

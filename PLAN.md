@@ -293,3 +293,15 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - Owner has explicitly authorized merging PR #48 after repository documentation is aligned and the final PR-head CI is green.
 - This authorization covers merging the PR into `main`; it does **not** authorize a production deployment, production Worker setting changes, DNS/route/secret changes, or a merge into `build/integration`.
 - After merge, verify the merge commit and main-branch checks. Track independent review as pending until a separate reviewer submits a report.
+
+
+## 2027-01-01 — Minimal mobile catalogue refinement
+
+**Owner-approved scope:** Apply the reviewed HTML prototype's responsive direction to the existing Helm.Tools homepage without replacing the established application design system.
+
+- Desktop (760 px and wider) keeps the existing detailed two-column catalogue cards, descriptions and larger spacing.
+- Mobile (below 760 px) uses a single-column, compact horizontal launcher. Each row shows only its Tabler icon and calculator name; secondary descriptions and per-section counts are hidden.
+- Preserve the Passage, Watch and anchor, and Navigation grouping headings, pinned tools, tool menus, stable IDs, keyboard operation, focus treatment and theme-aware colors.
+- Keep calculator and menu touch targets at least 48 px. Do not change calculator screens, formulas, state, persistence, PWA/offline behaviour, dependencies or production configuration.
+- Verification: Node regression suite; Playwright at 360, 390, 412, 430, 768 and 1440 px in Light and Bridge Dark; assert single-column minimal mobile layout, detailed desktop layout, all eleven calculator entries, no horizontal overflow, menu hit targets and no browser errors.
+- Deliver through a focused PR to main. No production deployment is authorized by this UI change.

@@ -122,7 +122,8 @@ The seven homepage calculator badges use inline Tabler outline SVGs. Icon names 
 
 - Uses the shared Helmology visual language and official Helm mark.
 - Light and Bridge Dark themes; the selected theme is stored locally.
-- Mobile-first calculator screens with keyboard-accessible tool selection.
+- Minimal single-column mobile calculator launcher; richer two-column catalogue on desktop.
+- Mobile calculator screens with keyboard-accessible tool selection.
 - Speed / Time / Distance modes use nautical miles, knots and elapsed days/hours/minutes; calculated durations round once to the nearest whole minute.
 - No framework, build pipeline, remote fonts or runtime dependencies.
 - No user account, remote calculation service or cloud storage.

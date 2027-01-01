@@ -20,6 +20,13 @@ test('tools can be pinned, survive reload, and be unpinned from either catalogue
 
     assert.equal(await page.locator('#pinnedToolsSection').isVisible(), true);
     assert.equal(await page.locator('#pinnedToolsGrid .tool-entry').count(), 1);
+    const pinnedLayout = await page.locator('#pinnedToolsGrid .calc-card').evaluate(card => ({
+      height: card.getBoundingClientRect().height,
+      columns: getComputedStyle(card.parentElement.parentElement.parentElement).gridTemplateColumns.split(' ').length,
+      descriptionDisplay: getComputedStyle(card.querySelector('.calc-desc')).display
+    }));
+    assert.ok(pinnedLayout.height <= 60, 'Pinned mobile card must stay compact: ' + JSON.stringify(pinnedLayout));
+    assert.equal(pinnedLayout.descriptionDisplay, 'none', 'Pinned mobile card hides its description');
     assert.equal(await page.locator('#toolCatalogue .tool-entry').count(), 11);
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('helm-tools-pinned'))), ['eta']);
     assert.equal(await source.locator('.tool-menu [data-tool-action]').innerText(), 'Unpin from top');
