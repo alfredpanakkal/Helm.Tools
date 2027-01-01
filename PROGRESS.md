@@ -1531,3 +1531,15 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Preserved calculator IDs, formulas, pinning, menus, theme behavior and navigation.
 - Verification pending: Node regression suite, local and Cloudflare-preview browser suite, narrow viewport/theme checks, and exact-head CI.
 - No production Worker, route, domain, DNS, secret or deployment changed.
+
+
+---
+
+## 2027-01-01 — Minimal mobile catalogue implementation
+
+- Owner approved the responsive direction: richer two-column calculator catalogue on desktop and a minimal single-column launcher on mobile.
+- Created branch `design/mobile-minimal-catalogue` from main at `649a4cf42c5d9109a301130919563f9f0d3ad0a1`.
+- Scoped changes to the existing homepage catalogue CSS, the homepage Playwright layout test, and design/repository documentation. No calculator logic, screen markup, stable IDs, theme mechanism, pinning or offline code is changed.
+- Mobile acceptance: one calculator per row, icon plus name only, hidden secondary descriptions and tool counts, compact 56–58 px rows, 48 px menu hit targets, all eleven tools retained, and no horizontal overflow.
+- Desktop acceptance: existing two-column cards and descriptions remain visible.
+- Verification and PR creation are pending. No production Worker, route, domain, DNS, secret or deployment is changed.
