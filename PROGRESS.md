@@ -1543,3 +1543,16 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Mobile acceptance: one calculator per row, icon plus name only, hidden secondary descriptions and tool counts, compact 56–58 px rows, 48 px menu hit targets, all eleven tools retained, and no horizontal overflow.
 - Desktop acceptance: existing two-column cards and descriptions remain visible.
 - Verification and PR creation are pending. No production Worker, route, domain, DNS, secret or deployment is changed.
+
+
+## 2027-01-02 — Mobile-first calculator-screen refinement (in progress)
+
+**Feature branch:** `feat/mobile-calculator-compact-phase1` (based on `main` at `45caa784e21073d71a68a5e17fbfb422be47baec`).
+
+- Added `docs/UI_UX_BASELINE.md` and `docs/UI_UX_IMPLEMENTATION_PLAN.md`.
+- Confirmed that the mobile homepage already uses compact single-column rows and that desktop retains the richer two-column catalogue. Homepage rebuild is therefore out of scope unless browser checks reveal a concrete defect.
+- Added a scoped mobile-only Speed – Time – Distance layout refinement: the Days / Hours / Minutes inputs use three equal columns; local card spacing is reduced; input text remains 16px. Desktop CSS and all calculator logic are untouched.
+- Added `tests/mobile-speed-layout.test.mjs` to assert the scoped mobile layout and preservation of existing mode/result controls.
+- Existing `tests/speed-modes-ui.test.mjs` remains the behaviour/identifier regression coverage.
+- Verification status: source-level changes are committed to the feature branch; local Node/Playwright execution is not available in this environment. Exact-head GitHub Actions and preview browser checks are still required. No real-device test is claimed.
+- No production Worker settings, routes, domains, secrets, DNS or deployments were changed. No merge has been performed.
