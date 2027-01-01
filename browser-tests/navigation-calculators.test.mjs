@@ -175,6 +175,9 @@ test('homepage badges are consistent and the catalogue remains scrollable on an 
     }
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.locator('#aboutBtn').click();
+    const aboutCopy = await page.locator('#aboutScreen .about-copy').innerText();
+    assert.match(aboutCopy, /eleven browser-based calculators/i);
+    assert.doesNotMatch(aboutCopy, /seven browser-based calculators/i);
     await page.locator('[data-theme-choice="light"]').click();
     await page.locator('#backBtn').click();
     assert.equal(await page.locator('#helmNavGrid .calc-icon').first().evaluate(el => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'), true);
@@ -198,7 +201,14 @@ test('core calculator navigation moves and restores keyboard focus', { timeout: 
     assert.equal(await heading.evaluate(element => element === document.activeElement), true);
     await page.locator('#backBtn').click();
     assert.equal(await card.evaluate(element => element === document.activeElement), true);
-    await page.locator('.skip-link').click();
+    // The skip link is intentionally off-screen until it receives keyboard focus.
+    // Test the real keyboard path instead of trying to click the hidden link.
+    await page.reload({ waitUntil: 'networkidle' });
+    const skipLink = page.locator('.skip-link');
+    await page.keyboard.press('Tab');
+    assert.equal(await skipLink.evaluate(element => element === document.activeElement), true);
+    assert.equal(await skipLink.isVisible(), true);
+    await page.keyboard.press('Enter');
     assert.equal(await page.locator('#top').evaluate(element => element === document.activeElement), true);
     await page.close();
   } finally {
