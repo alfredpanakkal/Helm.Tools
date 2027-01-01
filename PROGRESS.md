@@ -1520,3 +1520,14 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Documentation changes are on PR #48's existing feature branch. Final-head CI must pass before merge.
 - Owner has authorized merge into `main` after documentation and CI gates. Independent review remains pending and must not be reported as complete; obtain a separate fresh-context review after merge and record/triage findings in `REVIEW_FINDINGS.md`.
 - This is a merge authorization only. No production deployment, Worker configuration, route, domain, secret or DNS change is authorized.
+
+
+## 2027-01-01 — Homepage icon consistency and compact mobile catalogue
+
+- Audited the four dynamically added Navigation calculator icons against the seven established homepage Tabler badges.
+- Standardised the Navigation SVG helper with the shared `tabler-icon` class while retaining the 24 × 24 viewBox, 22 × 22 artwork, 1.75 px currentColor stroke, round caps/joins and decorative accessibility treatment.
+- Added a semantic Navigation section heading and applied the existing Passage icon color/background tokens to its four badges; no new icon palette or runtime dependency.
+- Reduced mobile catalogue card height and changed all tool cards, including CPA/TCPA, to a compact horizontal icon-and-label layout. The existing two-column sections and desktop layout remain unchanged.
+- Preserved calculator IDs, formulas, pinning, menus, theme behavior and navigation.
+- Verification pending: Node regression suite, local and Cloudflare-preview browser suite, narrow viewport/theme checks, and exact-head CI.
+- No production Worker, route, domain, DNS, secret or deployment changed.
