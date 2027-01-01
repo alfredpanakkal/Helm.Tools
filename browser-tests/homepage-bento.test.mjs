@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const PREVIEW_URL = process.env.PREVIEW_URL;
 
-test('Bento catalogue keeps responsive CPA sizing, two-column cards and theme-aware accents', { timeout: 90000 }, async () => {
+test('Desktop catalogue stays detailed while mobile uses a minimal single-column launcher', { timeout: 90000 }, async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
   try {
@@ -28,21 +28,32 @@ test('Bento catalogue keeps responsive CPA sizing, two-column cards and theme-aw
         const layout = await page.evaluate(() => {
           const passageGrid = document.querySelector('#passageToolsHeading').closest('.tool-section').querySelector('.calculator-grid');
           const watchGrid = document.querySelector('#watchToolsHeading').closest('.tool-section').querySelector('.calculator-grid');
+          const navigationGrid = document.querySelector('#navigationToolsHeading').closest('.tool-section').querySelector('.calculator-grid');
           const cpa = watchGrid.querySelector('[data-tool-id="cpa"]').getBoundingClientRect();
           const anchorage = watchGrid.querySelector('[data-tool-id="anchorage"]').getBoundingClientRect();
           const wind = watchGrid.querySelector('[data-tool-id="wind"]').getBoundingClientRect();
           const passageColumns = getComputedStyle(passageGrid).gridTemplateColumns.split(' ').length;
           const watchColumns = getComputedStyle(watchGrid).gridTemplateColumns.split(' ').length;
+          const navigationColumns = getComputedStyle(navigationGrid).gridTemplateColumns.split(' ').length;
           const passageIcon = getComputedStyle(passageGrid.querySelector('.calc-icon'));
           const watchIcon = getComputedStyle(watchGrid.querySelector('[data-tool-id="anchorage"] .calc-icon'));
           const cpaIcon = getComputedStyle(watchGrid.querySelector('[data-tool-id="cpa"] .calc-icon'));
           const menuTarget = watchGrid.querySelector('[data-tool-id="anchorage"] .tool-menu-trigger').getBoundingClientRect();
           const cardNamesFit = [...document.querySelectorAll('#toolCatalogue .calc-name')].every(el => el.scrollWidth <= el.clientWidth + 1);
+          const descriptionsHidden = [...document.querySelectorAll('#toolCatalogue .calc-desc')].every(el => getComputedStyle(el).display === 'none');
+          const cardHeights = [...document.querySelectorAll('#toolCatalogue .calc-card')].map(el => el.getBoundingClientRect().height);
           return {
             viewport: innerWidth,
             documentWidth: document.documentElement.scrollWidth,
             passageColumns,
             watchColumns,
+            navigationColumns,
+            calculatorCount: document.querySelectorAll('#toolCatalogue .tool-entry').length,
+            descriptionsHidden,
+            maxCardHeight: Math.max(...cardHeights),
+            cpaTop: cpa.top,
+            anchorageTop: anchorage.top,
+            windTop: wind.top,
             cpaWidth: cpa.width,
             watchWidth: watchGrid.getBoundingClientRect().width,
             cpaSharesMobileRowWithAnchorage: Math.abs(cpa.top - anchorage.top) < 2 && cpa.left < anchorage.left,
@@ -62,17 +73,23 @@ test('Bento catalogue keeps responsive CPA sizing, two-column cards and theme-aw
         });
 
         assert.ok(layout.documentWidth <= width, 'Homepage overflows at ' + width + 'px: ' + JSON.stringify(layout));
-        assert.equal(layout.passageColumns, 2, 'Passage must remain two columns at ' + width + 'px');
-        assert.equal(layout.watchColumns, 2, 'Watch and anchor must remain two columns at ' + width + 'px');
+        assert.equal(layout.calculatorCount, 11, 'All eleven calculators must remain in the catalogue');
         if (width <= 759) {
-          assert.ok(layout.cpaWidth < layout.watchWidth - 1, 'CPA/TCPA must share the two-column mobile grid at ' + width + 'px');
+          assert.equal(layout.passageColumns, 1, 'Passage must use one mobile column at ' + width + 'px');
+          assert.equal(layout.watchColumns, 1, 'Watch tools must use one mobile column at ' + width + 'px');
+          assert.equal(layout.navigationColumns, 1, 'Navigation tools must use one mobile column at ' + width + 'px');
+          assert.ok(layout.descriptionsHidden, 'Secondary descriptions must be hidden on mobile');
+          assert.ok(layout.maxCardHeight <= 60, 'Mobile catalogue rows must stay compact: ' + JSON.stringify(layout));
+          assert.ok(layout.cpaWidth >= layout.watchWidth - 1, 'CPA/TCPA must use the full mobile row width at ' + width + 'px');
+          assert.ok(layout.cpaTop < layout.anchorageTop && layout.anchorageTop < layout.windTop, 'Watch tools remain in their intended vertical order');
         } else {
+          assert.equal(layout.passageColumns, 2, 'Passage must remain two columns on desktop at ' + width + 'px');
+          assert.equal(layout.watchColumns, 2, 'Watch and anchor must remain two columns on desktop at ' + width + 'px');
+          assert.equal(layout.navigationColumns, 2, 'Navigation must remain two columns on desktop at ' + width + 'px');
+          assert.ok(layout.maxCardHeight >= 126, 'Desktop cards retain their richer layout');
           assert.ok(layout.cpaWidth >= layout.watchWidth - 1, 'CPA/TCPA must span the watch grid at ' + width + 'px');
         }
-        if (width <= 759) {
-          assert.ok(layout.cpaSharesMobileRowWithAnchorage, 'CPA/TCPA and Anchorage must share the first mobile row in that order');
-          assert.ok(layout.windFollowsMobileRow, 'Wind must follow the first mobile row');
-        } else {
+        if (width > 759) {
           assert.ok(layout.cpaPrecedesDesktopRow, 'CPA/TCPA must occupy the row above Anchorage and Wind');
           assert.ok(layout.anchorageSharesDesktopRowWithWind, 'Anchorage and Wind must share the second desktop row in the intended order');
         }
