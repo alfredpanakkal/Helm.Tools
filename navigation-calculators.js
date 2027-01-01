@@ -482,7 +482,7 @@
   const select = (id, label, options) => '<div class="input-group"><label for="' + id + '">' + label + '</label><select id="' + id + '">' + options.map(option => '<option value="' + option[0] + '">' + option[1] + '</option>').join('') + '</select></div>';
   const panel = (title, body) => '<section class="card"><h3 class="section-title">' + title + '</h3>' + body + '</section>';
   const coordinate = (id, label, value, kind) => '<div class="input-group nav-coordinate"><div class="nav-coordinate-row">' + textInput(id, label, value) + select(id + 'Hemisphere', 'Hemisphere', kind === 'latitude' ? [['N', 'N'], ['S', 'S']] : [['E', 'E'], ['W', 'W']]) + '</div></div>';
-  const svg = paths => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  const svg = paths => '<svg class="tabler-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
   const icons = {
     route: svg('<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h6a4 4 0 0 0 4-4V7"/>'),
     current: svg('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'),
@@ -556,7 +556,8 @@
   if (catalogue) {
     const section = document.createElement('section');
     section.className = 'tool-section';
-    section.innerHTML = '<div class="tool-section-header"><h2>Navigation</h2><span class="tool-count">4 tools</span></div><div class="calculator-grid" id="helmNavGrid"></div>';
+    section.setAttribute('aria-labelledby', 'navigationToolsHeading');
+    section.innerHTML = '<div class="tool-section-header"><h2 id="navigationToolsHeading">Navigation</h2><span class="tool-count">4 tools</span></div><div class="calculator-grid" id="helmNavGrid"></div>';
     catalogue.appendChild(section);
     definitions.forEach(definition => {
       const entry = document.createElement('div');
