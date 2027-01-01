@@ -264,3 +264,32 @@ Refine only the existing Interpolation Precision range control to feel like a re
 - The method source matrix is `docs/SOURCE_VERIFICATION_FIVE_CALCULATORS.md`; it records independent citations, worked examples, fixtures, model differences and remaining limitations.
 - The radius-based Wheel-Over mode remains an owner-approved approximation and is not vessel-specific. Ship-specific mode uses user-supplied approved advance/transfer data with ATT limitations.
 - Optional geographic route intermediates, geographic running-fix coordinates and a turning diagram are not silently inferred; they remain owner scope decisions. No merge, production deployment or `build/integration` change is authorized by this addendum.
+
+
+---
+
+## 2027-01-01 — PR #48 navigation calculators and release decision
+
+**PR:** [#48 — Four maritime navigation calculators](https://github.com/alfredpanakkal/Helm.Tools/pull/48)  
+**Branch:** `feature/five-navigation-calculators`
+
+### Approved scope delivered
+
+- Route Calculator: WGS-84 Vincenty inverse, WGS-84 ellipsoidal Rhumb Line and spherical Great Circle.
+- Course to Steer: current-vector course-to-steer and course-made-good/speed-over-ground modes.
+- Wheel-Over Point: approximate radius mode and supplied vessel advance/transfer mode.
+- Distance Off: two bearings/run, doubling angle on bow, bow-and-beam, distance abeam and relative running-fix geometry.
+- Draft Survey remains excluded. No geographic route intermediates or geographic running-fix position are inferred where the implementation does not support them.
+
+### Remediation and verification
+
+- Findings F-01 through F-12 from the independent-review request were addressed in code, regression coverage or source/documentation evidence. See `REVIEW_FINDINGS.md` and `docs/SOURCE_VERIFICATION_FIVE_CALCULATORS.md`.
+- Final PR head before documentation alignment: `78e1e79892bbf007555cd01a389f70f9dbf683ff`.
+- GitHub Actions [run #566](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53049867141) passed 197 Node tests, 33 local browser tests and 33 browser tests against the Cloudflare preview, plus static checks.
+- The independent fresh-context review has not been submitted. By explicit owner direction it is recorded as a **pending post-merge follow-up**, not represented as completed. Any findings must be triaged and fixed in a follow-up PR where appropriate.
+
+### Merge and production boundaries
+
+- Owner has explicitly authorized merging PR #48 after repository documentation is aligned and the final PR-head CI is green.
+- This authorization covers merging the PR into `main`; it does **not** authorize a production deployment, production Worker setting changes, DNS/route/secret changes, or a merge into `build/integration`.
+- After merge, verify the merge commit and main-branch checks. Track independent review as pending until a separate reviewer submits a report.
