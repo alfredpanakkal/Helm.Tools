@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 
 const PREVIEW_URL = process.env.PREVIEW_URL;
 
-test('Bento catalogue keeps two-column cards, full-width CPA and theme-aware accents', { timeout: 90000 }, async () => {
+test('Bento catalogue keeps responsive CPA sizing, two-column cards and theme-aware accents', { timeout: 90000 }, async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the local server for this checked-out revision');
   const browser = await chromium.launch({ headless: true });
   try {
@@ -62,7 +62,11 @@ test('Bento catalogue keeps two-column cards, full-width CPA and theme-aware acc
         assert.ok(layout.documentWidth <= width, 'Homepage overflows at ' + width + 'px: ' + JSON.stringify(layout));
         assert.equal(layout.passageColumns, 2, 'Passage must remain two columns at ' + width + 'px');
         assert.equal(layout.watchColumns, 2, 'Watch and anchor must remain two columns at ' + width + 'px');
-        assert.ok(layout.cpaWidth >= layout.watchWidth - 1, 'CPA/TCPA must span the watch grid at ' + width + 'px');
+        if (width <= 759) {
+          assert.ok(layout.cpaWidth < layout.watchWidth - 1, 'CPA/TCPA must share the two-column mobile grid at ' + width + 'px');
+        } else {
+          assert.ok(layout.cpaWidth >= layout.watchWidth - 1, 'CPA/TCPA must span the watch grid at ' + width + 'px');
+        }
         assert.ok(layout.cpaBeforeOthers, 'CPA/TCPA must precede Anchorage and Wind');
         assert.ok(layout.anchorageBeforeWind, 'Anchorage and Wind must share a row in the intended order');
         assert.notEqual(layout.passageColor, layout.watchColor, 'Passage and Watch accents must differ');
