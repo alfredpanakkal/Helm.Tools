@@ -132,3 +132,44 @@ test('navigation screens preserve mobile layout and themes', { timeout: 90000 },
     await browser.close();
   }
 });
+
+
+test('homepage badges are consistent and the full catalogue fits on an S23-sized viewport', { timeout: 90000 }, async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the served app');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 412, height: 882 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    assert.equal(await page.locator('#toolCatalogue .tool-entry[data-tool-id]').count(), 7);
+    assert.equal(await page.locator('#helmNavGrid .tool-entry').count(), 4);
+    assert.equal(await page.locator('#helmNavGrid .calc-icon > svg.tabler-icon').count(), 4);
+    assert.equal(await page.locator('#toolCatalogue .calc-icon > svg.tabler-icon').count(), 7);
+
+    const layout = await page.evaluate(() => {
+      const home = document.querySelector('#homeScreen').getBoundingClientRect();
+      const cards = [...document.querySelectorAll('#homeScreen .tool-catalogue .calc-card')];
+      const bounds = cards.map(card => {
+        const rect = card.getBoundingClientRect();
+        return { top: rect.top, bottom: rect.bottom, height: rect.height };
+      });
+      return {
+        viewportWidth: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        homeTop: home.top,
+        homeBottom: home.bottom,
+        cards: bounds,
+        allCardsVisible: bounds.every(rect => rect.top >= home.top && rect.bottom <= home.bottom)
+      };
+    });
+    assert.ok(layout.documentWidth <= 412, 'homepage must not overflow horizontally: ' + JSON.stringify(layout));
+    assert.equal(layout.cards.length, 11);
+    assert.ok(layout.allCardsVisible, 'all 11 calculator cards should fit in the initial S23-sized viewport: ' + JSON.stringify(layout));
+    await page.locator('#aboutBtn').click();
+    await page.locator('[data-theme-choice="light"]').click();
+    await page.locator('#backBtn').click();
+    assert.equal(await page.locator('#helmNavGrid .calc-icon').first().evaluate(el => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'), true);
+    await browser.close();
+  } finally {
+    await browser.close();
+  }
+});
