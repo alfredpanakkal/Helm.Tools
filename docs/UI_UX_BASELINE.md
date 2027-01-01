@@ -1,7 +1,7 @@
 # Helm.Tools UI/UX baseline
 
-**Baseline ref:** `main` at `45caa784e21073d71a68a5e17fbfb422be47baec`  
-**Inspection date:** 2027-01-02  
+**Baseline ref:** `main` at `45caa784e21073d71a68a5e17fbfb422be47baec`
+**Inspection date:** 2027-01-02
 **Scope:** Mobile-first UI/UX review; no production or calculation changes.
 
 ## Current application structure
