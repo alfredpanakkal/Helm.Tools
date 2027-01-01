@@ -91,3 +91,8 @@ On mobile (up to 759 px), use a deliberately minimal, single-column tool launche
 - The Speed – Time – Distance pilot keeps its three-mode selector and all inputs visible as before. At phone widths, its Days / Hours / Minutes fields use three equal columns, with 16px input text and locally reduced card spacing.
 - Do not use a compact layout to conceal essential inputs, validation messages or operational warnings. Apply patterns to other calculators only after reviewing their required and optional fields individually.
 - Keep the desktop layout unchanged unless a separate desktop-specific defect is demonstrated.
+
+
+### Mobile UI/UX — Interpolation pilot
+
+Linear Interpolation uses a scoped mobile layout: paired values and type selectors are arranged in two columns, while day/hour/minute/second inputs use four equal compact columns. Desktop styling and calculator behaviour remain unchanged. Keep the time fields individually labelled for assistive technology and retain the existing precision control and result presentation.
