@@ -22,8 +22,10 @@ test('Desktop catalogue stays detailed while mobile uses a minimal single-column
         const watch = page.locator('#toolCatalogue .tool-section[aria-labelledby="watchToolsHeading"]');
         assert.equal(await passage.locator('.tool-entry').count(), 4);
         assert.equal(await watch.locator('.tool-entry').count(), 3);
-        assert.match(await passage.locator('.tool-section-header').innerText(), /4 tools/);
-        assert.match(await watch.locator('.tool-section-header').innerText(), /3 tools/);
+        if (width > 759) {
+          assert.match(await passage.locator('.tool-section-header').innerText(), /4 tools/);
+          assert.match(await watch.locator('.tool-section-header').innerText(), /3 tools/);
+        }
 
         const layout = await page.evaluate(() => {
           const passageGrid = document.querySelector('#passageToolsHeading').closest('.tool-section').querySelector('.calculator-grid');
@@ -41,6 +43,7 @@ test('Desktop catalogue stays detailed while mobile uses a minimal single-column
           const menuTarget = watchGrid.querySelector('[data-tool-id="anchorage"] .tool-menu-trigger').getBoundingClientRect();
           const cardNamesFit = [...document.querySelectorAll('#toolCatalogue .calc-name')].every(el => el.scrollWidth <= el.clientWidth + 1);
           const descriptionsHidden = [...document.querySelectorAll('#toolCatalogue .calc-desc')].every(el => getComputedStyle(el).display === 'none');
+          const descriptionsVisible = [...document.querySelectorAll('#toolCatalogue .calc-desc')].every(el => getComputedStyle(el).display !== 'none');
           const cardHeights = [...document.querySelectorAll('#toolCatalogue .calc-card')].map(el => el.getBoundingClientRect().height);
           return {
             viewport: innerWidth,
@@ -50,6 +53,7 @@ test('Desktop catalogue stays detailed while mobile uses a minimal single-column
             navigationColumns,
             calculatorCount: document.querySelectorAll('#toolCatalogue .tool-entry').length,
             descriptionsHidden,
+            descriptionsVisible,
             maxCardHeight: Math.max(...cardHeights),
             cpaTop: cpa.top,
             anchorageTop: anchorage.top,
@@ -86,6 +90,7 @@ test('Desktop catalogue stays detailed while mobile uses a minimal single-column
           assert.equal(layout.passageColumns, 2, 'Passage must remain two columns on desktop at ' + width + 'px');
           assert.equal(layout.watchColumns, 2, 'Watch and anchor must remain two columns on desktop at ' + width + 'px');
           assert.equal(layout.navigationColumns, 2, 'Navigation must remain two columns on desktop at ' + width + 'px');
+          assert.ok(layout.descriptionsVisible, 'Desktop keeps secondary calculator descriptions');
           assert.ok(layout.maxCardHeight >= 126, 'Desktop cards retain their richer layout');
           assert.ok(layout.cpaWidth >= layout.watchWidth - 1, 'CPA/TCPA must span the watch grid at ' + width + 'px');
         }
