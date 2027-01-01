@@ -1506,3 +1506,17 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - A fresh Copilot review was requested in PR #48 at `3c424a40ff0218476e513781a494d64be7c2cf4f`; no independent review submission has arrived yet.
 - The source-matrix and progress-log evidence updates are documentation-only commits after the tested code head. The final documentation head `6384fedbaa807cdeb9b169358941f6f3abf3ee94` passed [GitHub Actions run #565](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53049324097): 197/197 Node tests, 33/33 browser tests on the checkout and 33/33 against its Cloudflare preview. This progress-log correction is documentation-only.
 - No merge, production deployment, production configuration change, or `main`/`build/integration` modification was made.
+
+
+---
+
+## 2027-01-01 — PR #48 documentation alignment and merge preparation
+
+- Updated `README.md` with navigation method models, operational limitations, source-verification and implementation-plan links, and corrected project-file descriptions.
+- Updated `AGENTS.md` (the repository's canonical agent instructions; no `agents.mf` file exists) with the two-module architecture, seven core plus four navigation calculator structure, stable-identifier rules, independent numerical fixture requirements and source-verification workflow.
+- Updated `PLAN.md` with PR #48 delivered scope, verification evidence, the owner's merge authorization and the explicit no-production-deployment boundary.
+- Updated `REVIEW_FINDINGS.md` with the disposition of independent-review findings F-01–F-12 and the independent fresh-context review as a pending post-merge task.
+- The prior verified implementation head `78e1e79892bbf007555cd01a389f70f9dbf683ff` passed [run #566](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53049867141): 197 Node tests, 33 local browser tests and 33 Cloudflare-preview browser tests.
+- Documentation changes are on PR #48's existing feature branch. Final-head CI must pass before merge.
+- Owner has authorized merge into `main` after documentation and CI gates. Independent review remains pending and must not be reported as complete; obtain a separate fresh-context review after merge and record/triage findings in `REVIEW_FINDINGS.md`.
+- This is a merge authorization only. No production deployment, Worker configuration, route, domain, secret or DNS change is authorized.
