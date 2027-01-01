@@ -2866,6 +2866,7 @@
     function showHome() {
         window.scrollTo({ top: 0, behavior: 'auto' });
         document.querySelectorAll('.calc-screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('homeScreen').hidden = false;
         document.getElementById('homeScreen').style.display = 'block';
         document.getElementById('backBtn').style.display = 'none';
         document.querySelector('.app-container').classList.remove('has-bottom-nav');
@@ -5133,5 +5134,6 @@
     }
 </script>
 
+<script src="/navigation-calculators.js" defer></script>
 </body>
 </html>

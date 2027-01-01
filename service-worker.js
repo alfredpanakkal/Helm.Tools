@@ -1,11 +1,12 @@
 const CACHE_PREFIX = 'helm-tools-shell-';
-const CACHE_NAME = 'helm-tools-shell-v5';
+const CACHE_NAME = 'helm-tools-shell-v6';
 const NAVIGATION_TIMEOUT_MS = 3000;
 const NAVIGATION_HARD_TIMEOUT_MS = 30000;
 const APP_SHELL = [
   '/',
   '/favicon.svg',
   '/share.svg',
+  '/navigation-calculators.js',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

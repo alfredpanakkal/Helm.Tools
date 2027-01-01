@@ -20,7 +20,7 @@ test('tools can be pinned, survive reload, and be unpinned from either catalogue
 
     assert.equal(await page.locator('#pinnedToolsSection').isVisible(), true);
     assert.equal(await page.locator('#pinnedToolsGrid .tool-entry').count(), 1);
-    assert.equal(await page.locator('#toolCatalogue .tool-entry').count(), 7);
+    assert.equal(await page.locator('#toolCatalogue .tool-entry').count(), 11);
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('helm-tools-pinned'))), ['eta']);
     assert.equal(await source.locator('.tool-menu [data-tool-action]').innerText(), 'Unpin from top');
 
@@ -47,7 +47,7 @@ test('tools can be pinned, survive reload, and be unpinned from either catalogue
     assert.equal(await page.locator('#pinnedToolsSection').isVisible(), false);
     assert.equal(await page.locator('#pinnedToolsGrid .tool-entry').count(), 0);
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('helm-tools-pinned'))), []);
-    assert.equal(await page.locator('#toolCatalogue .tool-entry').count(), 7);
+    assert.equal(await page.locator('#toolCatalogue .tool-entry').count(), 11);
     await page.close();
   } finally {
     await browser.close();

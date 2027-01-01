@@ -1277,3 +1277,246 @@ The documentation-only follow-up commit `bf7479960149799f43002895620d8438ebba72e
 
 **Not part of the remaining work:** The seven web calculators, PWA/offline implementation and Android/iOS browser-PWA install work are not reopened by this optional Play Store workstream. Production deployment of the website is a separate release operation and is not implied by PR #44.
 
+
+
+---
+
+## 2026-12-31 — Five-calculator plan: Phase 0 resumed
+
+**Active PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators` (kept separate from the preserved `build/integration` branch)
+**Baseline head:** `5b032bbec69e887788e810d0f8193a18e8b9af51`
+
+### Repository and CI baseline
+
+- Revalidated PR #48: open, draft, mergeable; base `main`; head `5b032bbec69e887788e810d0f8193a18e8b9af51`.
+- The exact-head GitHub Actions run for this PR is now **completed / success** (workflow: “Helm Tools checks”). The initial observation that it was in progress is superseded.
+- This plan-only baseline run does not constitute a baseline numerical/browser regression run: the feature implementation has not started.
+- The local execution environment has no checked-out repository, so local Node/Playwright commands cannot be run here. Use GitHub Actions and the exact Cloudflare PR preview for verification; never report local tests as run.
+- No code, production configuration, production deployment, or `build/integration` changes have been made.
+
+### Source verification — preliminary evidence, not approval to implement
+
+The mandatory two-independent-source gate remains open. The following primary-source material has been inspected:
+
+| Area | Inspected source | What it supports | Status |
+|---|---|---|---|
+| Route / Great Circle | NGA, *The American Practical Navigator*, Pub. No. 9, Vol. II, 2024 edition; sections around Great Circle Sailing (PDF lines 25592–25606; exact printed page/section still to be indexed) | Great-circle versus rhumb-line characteristics, route waypoints, composite sailing context | One source only; WGS-84 inverse and rhumb-line calculation formulas still require exact sections and a second independent authoritative source |
+| Course to Steer | U.S. Coast Guard Auxiliary, *Advanced Coastal Navigation*, 4th ed. (2002), Chapter 7, “Current Sailing,” especially “Determination of a Course to Steer (Current Given)” and “Current Compensation When the SOA Is Prespecified” (PDF lines 4408–4593) | Vector construction, known-current course-to-steer, SOA, and worked examples | One inspected source; second independent authoritative source and convention cross-check still required |
+| Distance Off | U.S. Coast Guard Auxiliary, *Advanced Coastal Navigation*, 4th ed. (2002), Chapter 6, “Piloting,” “Angle on the Bow” (PDF lines 3628–3639); includes equations for distance at second bearing and abeam and a numerical example | Doubling-angle and general two-bearing geometry | One inspected source; second independent authoritative source required; other grouped methods need separate verification |
+| Draft Survey | North of England P&I Association, *Draught Surveys: A Guide to Good Practice*, Chapter 4, pages 23–26 in inspected extract (PDF lines 36–240) | Hog/sag, first trim correction, sign convention, worked example; a separate inspected search extract also contained density correction | One industry source; independent authoritative source for the selected complete sequence still required |
+| Wheel-Over | No qualifying pair inspected yet | None established | Blocked pending source research |
+
+**Important source-quality boundary:** The USCG Auxiliary text is an endorsed training publication for coastal navigation; it is not treated as an official statutory rule or a substitute for ship-specific procedures. The North of England P&I guide is a recognised industry publication, but a second independent source is still required. Informal websites and a second page that merely repeats the same source do not satisfy the independence gate.
+
+### Current Phase 0 status
+
+| Phase | Status | Exit evidence / remaining work |
+|---|---|---|
+| 0. Baseline and source verification | **Partial** | Repository baseline and exact-head CI recorded. Source matrix started; exact references, second independent sources, method-by-method worked examples, discrepancies and expected-value tests remain. No implementation may start for a method until its gate is complete. |
+| 1. Shared explanation architecture | Not started | Wait for Phase 0 source gate and baseline design/test inspection. |
+| 2. Route Calculator | Not started | Source gate incomplete. |
+| 3. Course to Steer | Not started | Source gate incomplete. |
+| 4. Wheel-Over Point | Blocked | No qualifying source pair established. |
+| 5. Distance Off | Not started | Source gate incomplete for all selected modes. |
+| 6. Draft Survey | Not started | Source gate incomplete for complete correction sequence. |
+| 7. Integration and release review | Not started | Dependent on implementation phases. |
+
+### Next Phase 0 actions
+
+- Inspect exact NGA Bowditch sections and printed page numbers for route, rhumb-line, current and distance-off methods.
+- Find independent authoritative sources for each calculation mode; record edition, exact page/section, conventions and worked examples.
+- Investigate wheel-over methods separately, distinguishing geometric estimate from ship-specific manoeuvring data.
+- Define the draft-survey calculation sequence only where two independent sources agree or differences can be explicitly resolved; require user-provided vessel hydrostatic data.
+- Add expected-value cases and record source discrepancies before coding.
+
+
+---
+
+## 2026-12-31 — Owner scope decision: four calculators
+
+- Owner approved proceeding with Route Calculator, Course to Steer, Wheel-Over Point and Distance Off.
+- Draft Survey is removed from this PR because of its complexity and dependence on vessel-specific hydrostatic data. Do not implement it in this workstream.
+- Wheel-Over Point may include a generic geometric approximation as a handy planning aid. It must be prominently labelled **Approximate estimate — not vessel-specific**, explain idealised constant-radius geometry and limitations, and never imply it replaces approved manoeuvring data or passage-planning/bridge checks.
+- Retain a separate vessel-data mode only where the user supplies relevant approved manoeuvring particulars; do not infer or invent vessel data.
+- Continue with source verification, test-first implementation, one PR and full regression/preview/review gates. No merge or production deployment is authorized by this decision.
+
+### Revised phase status
+
+| Phase | Status | Notes |
+|---|---|---|
+| 0. Baseline and source verification | Partial | Baseline CI and initial sources recorded; remaining method-by-method source checks and worked examples are required. |
+| 1. Shared explanation architecture | Not started | Build once and reuse across the four calculators. |
+| 2. Route Calculator | Not started | Direct/WGS-84, Rhumb Line, Great Circle. |
+| 3. Course to Steer | Not started | Both vector modes and explicit current-towards convention. |
+| 4. Wheel-Over Point | Not started | Approximate geometric mode approved; vessel-data mode must remain ship-specific. |
+| 5. Distance Off | Not started | Implement only independently verified methods. |
+| 6. Integration and release review | Not started | Preserve all seven existing calculators, mobile themes and offline PWA. |
+
+
+---
+
+## 2026-12-31 — Phase 0 continuation: CI whitespace repair and source evidence
+
+**Active PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators`
+**Commit:** `5a0e06cc520445ddd2d5e6ae33dd913aee168a81`
+
+### CI repair
+- Removed the two trailing spaces from the active PR #48 status lines in this log.
+- Exact-head GitHub Actions run #52841231630: static repository checks **passed**, including 169/169 Node tests, static entry point, documentation and `git diff --check`.
+- Browser regression job has started; its local Playwright setup and Chromium installation passed. Browser test execution and Cloudflare preview checks are not yet complete.
+- No local commands were run because this session has no repository checkout.
+
+### Source evidence inspected
+- Route / Great Circle: NGA, *The American Practical Navigator*, Pub. No. 9, Vol. II, 2024, §§902–903 and 913; printed pp. 284–299. Supports rhumb-line characteristics, great-circle definitions, formulae and worked examples. Exact lines around 25569–25583 and 25585–25603; computed example at 26649–26666. GeographicLib / Karney, “Algorithms for geodesics,” *Journal of Geodesy* 87 (2013), DOI 10.1007/s00190-012-0578-z, independently documents ellipsoidal inverse/direct geodesic algorithms and convergence behaviour. Bowditch's spherical great-circle formula is not the WGS-84 ellipsoidal inverse; keep these as distinct calculation methods and label their models.
+- Course to Steer: NGA, *The American Practical Navigator*, Pub. No. 9, Vol. I, 2019, §908, printed pp. 161–162; examples for course made good and course to steer (lines 12245–12338). Independent educational source: U.S. Coast Guard Auxiliary, *Advanced Coastal Navigation*, 4th ed. (2002), Chapter 7, “Determination of a Course to Steer (Current Given)” and current-problem categories (lines 4408–4593). Both use set/drift vector construction. Bowditch Example 2: track 095°, current set 170°/2.5 kn, STW 12 kn gives CTS 083.5° and SMG 12.4 kn. Reverse mode still needs a separately transcribed and independently calculated expected-value test.
+- Distance Off: U.S. Coast Guard Auxiliary, *Advanced Coastal Navigation*, 4th ed. (2002), Chapter 6, “Piloting,” §6-26, two-bearing running fix and equations for distance off at second bearing and abeam (lines 3629–3637), with a numerical example continuing below. An independent historic U.S. Naval Institute navigation article (1907) confirms doubling-angle and bow-and-beam geometry. Bowditch Vol. II includes vertical-angle distance-off methods and limitations (§502), but does not yet establish a second independent source for every planned bearing method. Do not claim all Distance Off modes source-verified.
+- Wheel-Over: D.J. House, *Ship Handling: Theory and Practice*, 1st ed. (2007), section “Wheel over points,” printed pp. 56–57 (PDF lines 1806–1813), states wheel-over point is ahead of waypoint and uses advance/transfer from ship sea-trial/performance data. U.S. Navy NAVEDTRA 14220, *Quartermaster 1 & C* (April 1995), Chapter 11, printed pp. 11-7 onward (lines 9310–9350), defines advance/transfer and explains ship-specific tactical characteristics. These support the vessel-data mode. The generic constant-radius estimate remains explicitly approximate under the owner-approved scope.
+
+### Updated phase status
+| Phase | Status | Evidence / remaining work |
+|---|---|---|
+| 0. Baseline and source verification | Partial | Baseline CI repaired and static checks pass. Source candidates inspected; exact worked-example transcriptions, per-mode independent expected values, distance-off method coverage and discrepancy register remain. |
+| 1. Shared explanation architecture | Not started | Await Phase 0 source gates and browser baseline completion. |
+| 2. Route Calculator | Not started | WGS-84 ellipsoidal inverse must be distinct from spherical great-circle method; rhumb-line formula and direct/inverse cases need independent expected values. |
+| 3. Course to Steer | Not started | Bowditch and USCG Auxiliary sources inspected; both vector modes need independently checked numerical fixtures. |
+| 4. Wheel-Over Point | Not started | Ship-data source pair inspected; approximate constant-radius geometry must be separately described/tested and must not be conflated with advance/transfer. |
+| 5. Distance Off | Not started | Two-bearing and doubling-angle source inspected; verify each chosen mode independently and narrow modes if source gate is not met. |
+| 6. Integration and release review | Not started | Preserve existing seven calculators, theme, mobile and offline behaviour. |
+
+### Scope and branch handling
+- Continue PR #48 on `feature/five-navigation-calculators`; do not create a duplicate branch or PR.
+- Preserve `build/integration` and its unmerged homepage/Bento work. Its current ancestry is diverged from main (8 commits ahead, 17 behind); do not merge or overwrite it as part of this calculator PR without a separately verified, non-destructive integration plan.
+- The approved calculator plan does not authorize a homepage redesign. Add the four calculator entries using the existing catalogue conventions; keep the Bento redesign as preserved separate work.
+- Draft Survey remains excluded.
+
+
+---
+
+## 2026-12-31 — Four navigation calculators: first implementation pushed
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators`
+**Implementation commits:** `ded3e294ae19b85118fda9120e46eef8cf8cb678`, `a7750e421a4de4351fe8e727e05d653376f1e2bb`, `bbd7a1d53ddcc63225557fc55b90c35d9a701cc2`
+
+### Implemented in the preview branch
+- Added a separate local JavaScript module and loaded it from the existing static app shell.
+- Added four Navigation catalogue entries without changing the original seven calculator entries.
+- Route Calculator: WGS-84 Vincenty inverse, spherical rhumb line and spherical great-circle modes; longitude difference is normalized across the antimeridian; pole and near-antipodal limitations are surfaced.
+- Course to Steer: desired-track/current vector solution and forward course-made-good/speed-over-ground vector solution. Current set is labelled as direction towards which water flows; infeasible cross-current is rejected.
+- Wheel-Over Point: explicitly approximate constant-radius estimate plus a separate mode using user-entered approved ship-specific advance/transfer data. The generic result is labelled not vessel-specific.
+- Distance Off: two-bearing running geometry with input checks for run and relative bearings.
+- Each calculator renders a collapsed-by-default Detailed Calculation disclosure with given, find, formula, steps, result, assumptions and source notes.
+- Existing theme variables, calculator card styles and local/offline execution are reused. No remote runtime data dependency was added.
+
+### Verification and limitations
+- This is an initial implementation, not a release-ready sign-off.
+- The source-verification gate is **not complete** for every mode. The in-app references are provisional source notes; they must not be treated as proof that all methods have passed the required two-independent-source and worked-example checks.
+- Independent numerical fixtures, automated tests for the new methods, browser interaction tests, mobile/theme/offline preview checks and independent review remain outstanding.
+- No local test commands were run in this session. Await the exact-head GitHub Actions run and Cloudflare PR preview before describing this implementation as verified.
+- No changes were made to `build/integration`, production configuration or production deployment.
+
+
+---
+
+## 2026-12-31 — Navigation calculator verification and correction pass
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators`
+**Starting head revalidated:** `057be9c72693acf86a713eada407e7154d3d5709`
+**Target:** `main` (unchanged)
+
+### Baseline and source matrix
+- Re-fetched PR #48 and confirmed its existing branch, `main` target and open state. No duplicate PR or branch was created; `build/integration` was not touched.
+- Baseline before this pass: 169/169 Node tests passed. The earlier exact-head static check and Workers build passed; the earlier static failure was two trailing spaces in this log and was fixed in commit `057be9c`.
+- Added `docs/SOURCE_VERIFICATION_FIVE_CALCULATORS.md` with a method-by-method matrix, exact citations, worked examples, model differences, test fixtures and explicit limitations.
+
+### Implementation corrections
+- Replaced the UI-only module with a testable calculation engine that returns both numerical values and a structured calculation trace. The UI renders the engine trace and does not independently recalculate results.
+- Route Calculator now provides WGS-84 Vincenty inverse, WGS-84 ellipsoidal Rhumb Line and spherical Great Circle modes. Rhumb Line uses isometric-latitude course geometry and numerical meridian integration, with an exact east-west parallel formula. Decimal degrees, degrees/minutes/seconds and explicit hemisphere selection are supported.
+- Corrected Distance Off geometry: range at the second bearing and perpendicular distance abeam are now separate outputs. Added two-bearing, doubling-angle, bow-and-beam, distance-abeam and relative running-fix modes with validation and sign handling.
+- Corrected ship-specific Wheel-Over geometry to use signed advance/transfer ATT geometry, including the TransNav worked examples and small-angle/180-degree limitations. The radius mode remains prominently labelled **Approximate estimate — not vessel-specific**.
+- Added optional waypoint coordinates for geographic wheel-over positions. Hardened trace rendering so raw waypoint text is not interpolated into HTML.
+- Added `navigation-calculators.js` to the Cloudflare asset allowlist, response headers and offline app shell; bumped the shell cache to v6 so the new screens work offline.
+
+### Verification completed in this pass
+- `node --test tests/navigation-calculators.test.mjs`: 23/23 passed, including independent Bowditch, USCG, USNO, Karney and TransNav fixtures, blank-input validation and mathematical edge cases.
+- `node --test tests/*.test.mjs`: **192/192 passed** on the final local working tree.
+- `node --test browser-tests/navigation-calculators.test.mjs`: 2/2 passed for all four screens, disclosures, mode switching, validation, mobile layouts and Light/Bridge Dark themes.
+- `node --test browser-tests/offline-pwa.test.mjs`: 3/3 passed, including offline navigation to all eleven calculators and reconnect cache refresh.
+- Complete local browser run: **32/32 passed**, including the existing ETA baseline comparisons, responsive/theme checks, pinning and offline/reconnect coverage.
+- `npx wrangler deploy --dry-run --outdir /tmp/helm-tools-wrangler-dry-run`: passed; this was a local dry run only and did not deploy or change production.
+
+### Review findings and remaining gates
+- Fixed the previous Distance Off output-labelling defect and the missing offline asset deployment rule.
+- Near-antipodal WGS-84 inverse remains an explicit rejected case, not a fabricated result. Geographic route intermediates, geographic running-fix coordinates and a turning diagram remain optional scope decisions requiring owner confirmation.
+- Final local Node/browser runs and the Wrangler dry run are complete. Exact-head CI, fresh Cloudflare preview verification and independent code/security review remain open after this commit is pushed. No merge or production deployment has been authorized or performed.
+
+
+---
+
+## 2026-12-31 — PR #48 exact-head CI and preview evidence
+
+- Implementation head `62dfb67c9ddda95b59b28d57f02c52d02f1c989a`: GitHub Actions run [#52948149406](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/52948149406) passed Static repository checks, Browser regression checks and Workers Builds: `helm-tools`.
+- Fresh Cloudflare preview [051654a3-helm-tools.alfredpanakkal.workers.dev](https://051654a3-helm-tools.alfredpanakkal.workers.dev) identified commit `62dfb67` in the Cloudflare bot metadata. Served `index.html` and `navigation-calculators.js` were byte-compared with the checked-out files successfully.
+- The complete browser suite passed **32/32** against that fresh preview, including mobile, Light/Bridge Dark themes, existing calculator regressions and offline/PWA behavior.
+- Independent code/security review remains a separate gate. The final PR description records the latest documentation-only head and its corresponding exact-head checks. No merge or production deployment has been authorized or performed.
+
+---
+
+## 2027-01-01 — PR #48 independent-review remediation
+
+**PR:** https://github.com/alfredpanakkal/Helm.Tools/pull/48
+**Branch:** `feature/five-navigation-calculators`
+**Starting reviewed head:** `7a84bdc06c312c0d012cbaa5f0bfb7f806cee701`
+
+### Changes made
+
+- Tightened Distance Off doubling-angle validation from a broad fixed tolerance to a scale-aware 10^-9-degree tolerance; added the reported small-angle adversarial case and an exact small-angle identity fixture.
+- Corrected Course to Steer feasibility handling at the cross-current equality boundary, with a scale-aware floating-point tolerance and a non-negative square-root argument.
+- Added a final-result finite-number guard to public calculation methods so extreme finite inputs cannot return Infinity or NaN as navigation results.
+- Added a strict Distance Off method whitelist.
+- Rhumb-line routes with an exact 180° longitude difference now return an explicit direction-ambiguity error instead of silently selecting west.
+- Coordinate parsing now requires decimal lexical tokens, detects the lexical minus sign for negative-zero DMS, and rejects conflicting hemisphere/sign input.
+- Unified the new calculator's `hidden` and inline `display` state with the existing global navigation; returning Home clears both states.
+- Calculator screens now receive keyboard focus on open and restore focus to the invoking catalogue card on Back.
+- Replaced the self-referential running-fix expected value with an independently calculated fixed numerical fixture.
+- Added a second independent numerical Great Circle source and fixture: Royal Navy *Admiralty Manual of Navigation*, BR 45(5) Supplement, Annex C, C30 (Dakar–Georgetown). The spherical calculation independently reproduces 2,444.268995 NM and 263.319666°T against the published 2,444.3 NM and 263.3°T.
+
+### Review finding disposition
+
+- F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, F-09, F-11 and F-12: code, test or source-evidence remediation committed to this PR branch.
+- F-10: source matrix evidence date and Great Circle source row updated; exact final head, CI run and preview evidence will be recorded after the remediation checks complete.
+- Browser regression now includes the About → Back → reopen sequence, screen visibility, focus entering the calculator and focus restoration to the catalogue card.
+
+### Verification gate
+
+- All changes are confined to the existing PR branch. `main`, `build/integration` and production configuration have not been changed.
+- Exact-head Node, browser, Cloudflare preview and Wrangler dry-run verification are pending CI after the final documentation update.
+- No merge, production deployment or production data change has been performed.
+
+### Remediation verification completed — code head `3c424a40ff0218476e513781a494d64be7c2cf4f`
+
+- GitHub Actions [run #563](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53048677843) completed successfully.
+- Static repository checks: **197/197 Node tests passed**, static app entry point passed, documentation validation passed, and `git diff --check` passed.
+- Browser regression suite: **33/33 passed** against the checked-out revision and **33/33 passed** against the exact-head Cloudflare preview.
+- Cloudflare preview for `3c424a4`: https://d603d3bc-helm-tools.alfredpanakkal.workers.dev/ . The workflow resolved the deployed commit and completed the preview browser suite.
+- Source matrix now records the second independent Great Circle numerical worked example and this exact-head verification evidence.
+- A fresh Copilot review was requested in PR #48 at `3c424a40ff0218476e513781a494d64be7c2cf4f`; no independent review submission has arrived yet.
+- The source-matrix and progress-log evidence updates are documentation-only commits after the tested code head. The final documentation head `6384fedbaa807cdeb9b169358941f6f3abf3ee94` passed [GitHub Actions run #565](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53049324097): 197/197 Node tests, 33/33 browser tests on the checkout and 33/33 against its Cloudflare preview. This progress-log correction is documentation-only.
+- No merge, production deployment, production configuration change, or `main`/`build/integration` modification was made.
+
+
+---
+
+## 2027-01-01 — PR #48 documentation alignment and merge preparation
+
+- Updated `README.md` with navigation method models, operational limitations, source-verification and implementation-plan links, and corrected project-file descriptions.
+- Updated `AGENTS.md` (the repository's canonical agent instructions; no `agents.mf` file exists) with the two-module architecture, seven core plus four navigation calculator structure, stable-identifier rules, independent numerical fixture requirements and source-verification workflow.
+- Updated `PLAN.md` with PR #48 delivered scope, verification evidence, the owner's merge authorization and the explicit no-production-deployment boundary.
+- Updated `REVIEW_FINDINGS.md` with the disposition of independent-review findings F-01–F-12 and the independent fresh-context review as a pending post-merge task.
+- The prior verified implementation head `78e1e79892bbf007555cd01a389f70f9dbf683ff` passed [run #566](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53049867141): 197 Node tests, 33 local browser tests and 33 Cloudflare-preview browser tests.
+- Documentation changes are on PR #48's existing feature branch. Final-head CI must pass before merge.
+- Owner has authorized merge into `main` after documentation and CI gates. Independent review remains pending and must not be reported as complete; obtain a separate fresh-context review after merge and record/triage findings in `REVIEW_FINDINGS.md`.
+- This is a merge authorization only. No production deployment, Worker configuration, route, domain, secret or DNS change is authorized.

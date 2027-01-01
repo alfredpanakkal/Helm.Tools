@@ -62,6 +62,7 @@ test('HTML links the manifest and iOS home-screen icon metadata', () => {
 test('service worker precaches the manifest and all PWA install icons', () => {
   for (const path of [
     '/manifest.webmanifest',
+    '/navigation-calculators.js',
     '/icons/icon-192.png',
     '/icons/icon-512.png',
     '/icons/icon-maskable-512.png',
@@ -74,6 +75,7 @@ test('service worker precaches the manifest and all PWA install icons', () => {
 test('Cloudflare asset allowlist explicitly includes the manifest and PWA icons', () => {
   for (const path of [
     'manifest.webmanifest',
+    'navigation-calculators.js',
     'icons/icon-192.png',
     'icons/icon-512.png',
     'icons/icon-maskable-512.png',
