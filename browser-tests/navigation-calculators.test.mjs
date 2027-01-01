@@ -147,6 +147,9 @@ test('homepage badges are consistent and the full catalogue fits on an S23-sized
 
     const layout = await page.evaluate(() => {
       const home = document.querySelector('#homeScreen').getBoundingClientRect();
+      const header = document.querySelector('.header').getBoundingClientRect();
+      const bottomNav = document.querySelector('.bottom-nav')?.getBoundingClientRect();
+      const visibleBottom = bottomNav ? bottomNav.top : innerHeight;
       const cards = [...document.querySelectorAll('#homeScreen .tool-catalogue .calc-card')];
       const bounds = cards.map(card => {
         const rect = card.getBoundingClientRect();
@@ -156,9 +159,10 @@ test('homepage badges are consistent and the full catalogue fits on an S23-sized
         viewportWidth: innerWidth,
         documentWidth: document.documentElement.scrollWidth,
         homeTop: home.top,
-        homeBottom: home.bottom,
+        headerBottom: header.bottom,
+        visibleBottom,
         cards: bounds,
-        allCardsVisible: bounds.every(rect => rect.top >= home.top && rect.bottom <= home.bottom)
+        allCardsVisible: bounds.every(rect => rect.top >= header.bottom && rect.bottom <= visibleBottom)
       };
     });
     assert.ok(layout.documentWidth <= 412, 'homepage must not overflow horizontally: ' + JSON.stringify(layout));
@@ -168,7 +172,6 @@ test('homepage badges are consistent and the full catalogue fits on an S23-sized
     await page.locator('[data-theme-choice="light"]').click();
     await page.locator('#backBtn').click();
     assert.equal(await page.locator('#helmNavGrid .calc-icon').first().evaluate(el => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'), true);
-    await browser.close();
   } finally {
     await browser.close();
   }
