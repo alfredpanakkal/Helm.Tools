@@ -270,7 +270,7 @@ Refine only the existing Interpolation Precision range control to feel like a re
 
 ## 2027-01-01 — PR #48 navigation calculators and release decision
 
-**PR:** [#48 — Four maritime navigation calculators](https://github.com/alfredpanakkal/Helm.Tools/pull/48)  
+**PR:** [#48 — Four maritime navigation calculators](https://github.com/alfredpanakkal/Helm.Tools/pull/48)
 **Branch:** `feature/five-navigation-calculators`
 
 ### Approved scope delivered
