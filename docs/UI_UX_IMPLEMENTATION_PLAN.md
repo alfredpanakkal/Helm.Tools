@@ -53,3 +53,8 @@ The 393px viewport is the primary reference width; it is not a substitute for te
 - Desktop remains information-rich and usable.
 - Calculation results, validation, state retention, themes, pinning, accessibility and offline behaviour are preserved.
 - Node and Playwright suites pass; the exact PR head is reviewed; docs reflect the delivered implementation.
+
+
+### Phase 3 progress — Interpolation pilot (2027-01-02)
+
+The first Phase 3 screen is Linear Interpolation. Its mobile layout now uses two-column paired input groups and four-column time entry groups, with minimum-width safeguards. Existing control IDs and event handlers are unchanged. The new focused regression test is `tests/interpolation-mobile-layout.test.mjs`. Continue with one calculator per reviewable change; do not treat this pilot as completion of all Phase 3 screens.
