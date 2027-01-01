@@ -45,8 +45,10 @@ test('Bento catalogue keeps responsive CPA sizing, two-column cards and theme-aw
             watchColumns,
             cpaWidth: cpa.width,
             watchWidth: watchGrid.getBoundingClientRect().width,
-            cpaBeforeOthers: cpa.top < anchorage.top && cpa.top < wind.top,
-            anchorageBeforeWind: anchorage.left < wind.left && Math.abs(anchorage.top - wind.top) < 2,
+            cpaSharesMobileRowWithAnchorage: Math.abs(cpa.top - anchorage.top) < 2 && cpa.left < anchorage.left,
+            windFollowsMobileRow: wind.top > cpa.top + 2 && wind.top > anchorage.top + 2,
+            cpaPrecedesDesktopRow: cpa.top < anchorage.top && cpa.top < wind.top,
+            anchorageSharesDesktopRowWithWind: anchorage.left < wind.left && Math.abs(anchorage.top - wind.top) < 2,
             passageColor: passageIcon.color,
             watchColor: watchIcon.color,
             cpaColor: cpaIcon.color,
@@ -67,8 +69,13 @@ test('Bento catalogue keeps responsive CPA sizing, two-column cards and theme-aw
         } else {
           assert.ok(layout.cpaWidth >= layout.watchWidth - 1, 'CPA/TCPA must span the watch grid at ' + width + 'px');
         }
-        assert.ok(layout.cpaBeforeOthers, 'CPA/TCPA must precede Anchorage and Wind');
-        assert.ok(layout.anchorageBeforeWind, 'Anchorage and Wind must share a row in the intended order');
+        if (width <= 759) {
+          assert.ok(layout.cpaSharesMobileRowWithAnchorage, 'CPA/TCPA and Anchorage must share the first mobile row in that order');
+          assert.ok(layout.windFollowsMobileRow, 'Wind must follow the first mobile row');
+        } else {
+          assert.ok(layout.cpaPrecedesDesktopRow, 'CPA/TCPA must occupy the row above Anchorage and Wind');
+          assert.ok(layout.anchorageSharesDesktopRowWithWind, 'Anchorage and Wind must share the second desktop row in the intended order');
+        }
         assert.notEqual(layout.passageColor, layout.watchColor, 'Passage and Watch accents must differ');
         assert.notEqual(layout.cpaColor, layout.watchColor, 'CPA accent must differ from other Watch tools');
         assert.notEqual(layout.passageBadge, 'rgba(0, 0, 0, 0)', 'Passage badge has a tinted surface');
