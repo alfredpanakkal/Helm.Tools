@@ -1558,3 +1558,12 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - No production Worker settings, routes, domains, secrets, DNS or deployments were changed. No merge has been performed.
 
 - CI run #587 executed all 200 Node tests successfully, but `git diff --check` failed on trailing whitespace in the new baseline document and one blank line in `index.html`. Both whitespace defects have now been removed. A new exact-head CI result is still awaited; browser checks were skipped in run #587 because the static job stopped at the whitespace check.
+
+
+## 2027-01-02 — Phase 3 pilot: Interpolation
+
+- Added a mobile-only compact layout for Linear Interpolation: paired fields use two equal columns; D/H/M/S time groups use four shrink-safe columns; card and group spacing is reduced.
+- Preserved all existing interpolation field IDs, inline handlers, type selectors, precision control, time-mode inputs and result targets. No calculation or validation logic changed.
+- Added `tests/interpolation-mobile-layout.test.mjs` for responsive grid structure, time-field sizing and preservation of existing controls.
+- Phase 3 is being delivered one calculator at a time. ETA and Waypoint ETA already have compact mobile layout coverage; this commit starts with Interpolation rather than duplicating those patterns.
+- Verification: awaiting the exact-head CI run and browser checks. No real-device verification is claimed.
