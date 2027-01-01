@@ -82,3 +82,12 @@ On mobile (up to 759 px), use a deliberately minimal, single-column tool launche
 - Keep Passage, Watch and anchor, and Navigation section headings so tools remain grouped without adding filter controls.
 - Keep card and menu hit targets at least 48 px, preserve the theme-aware Tabler icon badges, and avoid decorative shadows or hover movement on touch layouts.
 - Calculator screens, calculation logic, IDs, pinning, menus, themes and offline behaviour remain unchanged.
+
+
+## Mobile calculator-screen pilot — 2027-01-02
+
+- Keep the current mobile homepage catalogue; it already uses compact single-column tool rows.
+- For calculator screens, use scoped presentation changes and retain each screen's existing field IDs, state, event handlers and result semantics.
+- The Speed – Time – Distance pilot keeps its three-mode selector and all inputs visible as before. At phone widths, its Days / Hours / Minutes fields use three equal columns, with 16px input text and locally reduced card spacing.
+- Do not use a compact layout to conceal essential inputs, validation messages or operational warnings. Apply patterns to other calculators only after reviewing their required and optional fields individually.
+- Keep the desktop layout unchanged unless a separate desktop-specific defect is demonstrated.
