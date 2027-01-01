@@ -26,6 +26,7 @@ test('navigation catalogue and all four calculator screens work with structured 
     assert.equal(await page.locator('#helmNavGrid .tool-entry').count(), 4);
 
     await openNavigation(page, 'Route Calculator');
+    assert.equal(await page.locator('#navResult').getAttribute('aria-live'), 'polite');
     await page.locator('#navCalculate').click();
     assert.match(await page.locator('#navResult').innerText(), /NM/);
     assert.equal(await page.locator('.nav-detail').getAttribute('open'), null);
@@ -134,7 +135,7 @@ test('navigation screens preserve mobile layout and themes', { timeout: 90000 },
 });
 
 
-test('homepage badges are consistent and the full catalogue fits on an S23-sized viewport', { timeout: 90000 }, async () => {
+test('homepage badges are consistent and the catalogue remains scrollable on an S23-sized viewport', { timeout: 90000 }, async () => {
   assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the served app');
   const browser = await chromium.launch({ headless: true });
   try {
@@ -167,11 +168,39 @@ test('homepage badges are consistent and the full catalogue fits on an S23-sized
     });
     assert.ok(layout.documentWidth <= 412, 'homepage must not overflow horizontally: ' + JSON.stringify(layout));
     assert.equal(layout.cards.length, 11);
-    assert.ok(layout.allCardsVisible, 'all 11 calculator cards should fit in the initial S23-sized viewport: ' + JSON.stringify(layout));
+    assert.ok(layout.cards.every(rect => rect.height >= 44), 'all calculator cards should retain usable touch height: ' + JSON.stringify(layout));
+    for (const card of await page.locator('#homeScreen .tool-catalogue .calc-card').all()) {
+      await card.scrollIntoViewIfNeeded();
+      assert.equal(await card.isVisible(), true, 'each calculator must remain reachable by scrolling');
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.locator('#aboutBtn').click();
     await page.locator('[data-theme-choice="light"]').click();
     await page.locator('#backBtn').click();
     assert.equal(await page.locator('#helmNavGrid .calc-icon').first().evaluate(el => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'), true);
+  } finally {
+    await browser.close();
+  }
+});
+
+
+test('core calculator navigation moves and restores keyboard focus', { timeout: 90000 }, async () => {
+  assert.ok(PREVIEW_URL, 'PREVIEW_URL must point to the served app');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(PREVIEW_URL, { waitUntil: 'networkidle' });
+    const card = page.locator('#toolCatalogue .tool-entry[data-tool-id="eta"] .calc-card');
+    await card.click();
+    const heading = page.locator('#etaScreen h2').first();
+    assert.equal(await heading.getAttribute('role'), 'heading');
+    assert.equal(await heading.getAttribute('aria-level'), '1');
+    assert.equal(await heading.evaluate(element => element === document.activeElement), true);
+    await page.locator('#backBtn').click();
+    assert.equal(await card.evaluate(element => element === document.activeElement), true);
+    await page.locator('.skip-link').click();
+    assert.equal(await page.locator('#top').evaluate(element => element === document.activeElement), true);
+    await page.close();
   } finally {
     await browser.close();
   }

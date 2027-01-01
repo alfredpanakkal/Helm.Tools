@@ -605,8 +605,8 @@
     screen.classList.add('active');
     const title = $('headerTitle');
     if (title) title.textContent = definition.name;
-    screen.innerHTML = '<button class="nav-back" type="button">← Back to calculators</button><h2 class="screen-heading" tabindex="-1">' + definition.name + '</h2>' +
-      panel('Inputs', definition.screen()) + panel('Result', '<div id="navResult" class="nav-result">—</div><p id="navNotice" class="nav-notice" role="status"></p><button type="button" class="btn-primary" id="navCalculate">Calculate</button>') + '<div id="navTrace"></div>';
+    screen.innerHTML = '<button class="nav-back" type="button">← Back to calculators</button><h2 class="screen-heading" role="heading" aria-level="1" tabindex="-1">' + definition.name + '</h2>' +
+      panel('Inputs', definition.screen()) + panel('Result', '<div id="navResult" class="nav-result" aria-live="polite" aria-atomic="true">—</div><p id="navNotice" class="nav-notice" role="status"></p><button type="button" class="btn-primary" id="navCalculate">Calculate</button>') + '<div id="navTrace"></div>';
     screen.querySelector('.nav-back').addEventListener('click', back);
     $('navCalculate').addEventListener('click', () => {
       try {
