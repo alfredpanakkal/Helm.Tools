@@ -37,6 +37,21 @@ Icon presentation rules:
 - Keep icon artwork inline and local. Do not add a runtime icon package or remote icon font to this static app.
 - Add only icons that are actually used.
 
+## Navigation calculator badges
+
+The four Navigation calculators use the same local Tabler outline SVG system and badge treatment as the core calculators:
+
+| Calculator | Icon concept |
+|---|---|
+| Route Calculator | Route with waypoints |
+| Course to Steer | Compass / current vector |
+| Wheel-Over Point | Turning arrow |
+| Distance Off | Bearing compass |
+
+Keep their SVGs at 22 × 22 px in a 24 × 24 viewBox, with 1.75 px currentColor strokes, round caps and joins, and aria-hidden="true". Use the existing Passage badge color/background tokens so the Navigation section does not introduce a separate icon style.
+
+On mobile, use compact horizontal icon-and-label cards in the two-column catalogue. Keep tool names and short descriptions readable, preserve the 40 px icon badge where space permits, and retain the existing card and menu interaction targets. The compact layout should fit the complete 11-tool catalogue on a typical 360–412 px wide, 780–900 px tall phone viewport where practical.
+
 ## Accessibility and responsive behaviour
 
 - Preserve keyboard activation and visible focus indicators.
