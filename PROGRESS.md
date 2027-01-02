@@ -1553,7 +1553,7 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Follow-up branch `fix/post-merge-accessibility-test` corrects the test to Tab to the skip link, assert that keyboard focus reveals it, activate it with Enter, and verify focus reaches the main content target.
 - Corrected stale About-screen copy from seven to eleven calculators and added a browser assertion for the displayed count.
 - No calculator formulas, inputs, calculation state, stable IDs, theme logic, or production configuration are changed.
-- Exact-head Node, local browser and Cloudflare-preview browser verification are pending. No merge or production deployment is authorized by this follow-up.
+- Exact-head verification is recorded below; the final PR head was subsequently rechecked by GitHub Actions run #594.
 
 
 ### PR #53 verification completed — code head `03539be6ae3cb2f690650ebec6489504e6809d31`
@@ -1566,3 +1566,14 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Focused diff review: only `index.html`, `browser-tests/navigation-calculators.test.mjs`, and this progress log changed; no calculator formulas, field IDs, application state, themes, or production configuration changed.
 - No GitHub review submission from a separate reviewer is recorded. This small follow-up has been self-reviewed; it must not be represented as an independent fresh-context review.
 - PR #53 remains open and unmerged pending owner merge authorization. No production deployment is authorized.
+
+
+### Final PR #53 head verification — `6e954bc26a7a0252973be4b82d3bd0ac4bf7b9ce`
+
+- GitHub Actions [run #594](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53243962482) completed successfully on the final PR head.
+- Static repository checks passed, including **197/197 Node tests**, app-entry validation, documentation validation and `git diff --check`.
+- Browser regression checks passed locally and against the deployed Cloudflare preview. Both browser runs completed **35/35 tests**; keyboard skip-link activation, focus return, mobile/theme layout, offline/PWA and calculator regression coverage passed.
+- Cloudflare deployed an isolated PR preview for this head. No production deployment or production configuration change was made.
+- Final diff remains limited to `index.html`, `browser-tests/navigation-calculators.test.mjs` and `PROGRESS.md`; no calculator formula, input ID, calculation state, theme logic, persistence or production configuration changed.
+- Review limitation: no separate GitHub reviewer submission exists. The changes received a focused self-review; this is not represented as an independent review or assistive-technology certification.
+- PR #53 remains open and unmerged. Merge and production deployment have not been performed.
