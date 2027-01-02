@@ -1543,3 +1543,37 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Mobile acceptance: one calculator per row, icon plus name only, hidden secondary descriptions and tool counts, compact 56–58 px rows, 48 px menu hit targets, all eleven tools retained, and no horizontal overflow.
 - Desktop acceptance: existing two-column cards and descriptions remain visible.
 - Verification and PR creation are pending. No production Worker, route, domain, DNS, secret or deployment is changed.
+
+
+## 2027-01-02 — PR #52 post-merge browser verification correction
+
+- PR #52 merged to `main` as `45caa784e21073d71a68a5e17fbfb422be47baec`.
+- Its exact-head PR workflow passed static checks but failed one of 35 browser tests: the skip-link test attempted a pointer click on a link intentionally positioned off-screen until keyboard focus. The other 34 browser tests passed.
+- The post-merge `main` workflow passed static checks and the Cloudflare Workers build, but its browser job was skipped by the workflow event condition. This is not browser-suite pass evidence.
+- Follow-up branch `fix/post-merge-accessibility-test` corrects the test to Tab to the skip link, assert that keyboard focus reveals it, activate it with Enter, and verify focus reaches the main content target.
+- Corrected stale About-screen copy from seven to eleven calculators and added a browser assertion for the displayed count.
+- No calculator formulas, inputs, calculation state, stable IDs, theme logic, or production configuration are changed.
+- Exact-head verification is recorded below; the final PR head was subsequently rechecked by GitHub Actions run #594.
+
+
+### PR #53 verification completed — code head `03539be6ae3cb2f690650ebec6489504e6809d31`
+
+- GitHub Actions [run #586](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53203682148) completed successfully on the exact PR head.
+- Static/regression checks: **197/197 Node tests passed**, static app entry point and documentation validation passed, and `git diff --check` passed.
+- Browser regression suite: **35/35 passed** against the checked-out revision and **35/35 passed** against the deployed Cloudflare preview.
+- Cloudflare preview resolved to https://0e301492-helm-tools.alfredpanakkal.workers.dev and was available for the browser run. The preview deployment is isolated; no production deployment was performed.
+- The skip-link test now verifies Tab focus reveals the link, Enter activates it, and focus reaches the main content target. The About-screen copy and browser assertion consistently report eleven calculators.
+- Focused diff review: only `index.html`, `browser-tests/navigation-calculators.test.mjs`, and this progress log changed; no calculator formulas, field IDs, application state, themes, or production configuration changed.
+- No GitHub review submission from a separate reviewer is recorded. This small follow-up has been self-reviewed; it must not be represented as an independent fresh-context review.
+- PR #53 remains open and unmerged pending owner merge authorization. No production deployment is authorized.
+
+
+### PR #53 verification — code head `6e954bc26a7a0252973be4b82d3bd0ac4bf7b9ce`
+
+- GitHub Actions [run #594](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53243962482) completed successfully on this code head.
+- Static repository checks passed, including **197/197 Node tests**, app-entry validation, documentation validation and `git diff --check`.
+- Browser regression checks passed locally and against the deployed Cloudflare preview. Both browser runs completed **35/35 tests**; keyboard skip-link activation, focus return, mobile/theme layout, offline/PWA and calculator regression coverage passed.
+- Cloudflare deployed an isolated PR preview. No production deployment or production configuration change was made.
+- The application/test changes remain limited to `index.html` and `browser-tests/navigation-calculators.test.mjs`; no calculator formula, input ID, calculation state, theme logic, persistence or production configuration changed.
+- Review limitation: no separate GitHub reviewer submission exists. The changes received a focused self-review; this is not represented as an independent review or assistive-technology certification.
+- A later documentation-only commit updates this verification record; its CI status is tracked on PR #53. PR #53 remains open and unmerged.
