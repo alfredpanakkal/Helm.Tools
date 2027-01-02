@@ -1554,3 +1554,15 @@ The mandatory two-independent-source gate remains open. The following primary-so
 - Corrected stale About-screen copy from seven to eleven calculators and added a browser assertion for the displayed count.
 - No calculator formulas, inputs, calculation state, stable IDs, theme logic, or production configuration are changed.
 - Exact-head Node, local browser and Cloudflare-preview browser verification are pending. No merge or production deployment is authorized by this follow-up.
+
+
+### PR #53 verification completed — code head `03539be6ae3cb2f690650ebec6489504e6809d31`
+
+- GitHub Actions [run #586](https://github.com/alfredpanakkal/Helm.Tools/actions/runs/53203682148) completed successfully on the exact PR head.
+- Static/regression checks: **197/197 Node tests passed**, static app entry point and documentation validation passed, and `git diff --check` passed.
+- Browser regression suite: **35/35 passed** against the checked-out revision and **35/35 passed** against the deployed Cloudflare preview.
+- Cloudflare preview resolved to https://0e301492-helm-tools.alfredpanakkal.workers.dev and was available for the browser run. The preview deployment is isolated; no production deployment was performed.
+- The skip-link test now verifies Tab focus reveals the link, Enter activates it, and focus reaches the main content target. The About-screen copy and browser assertion consistently report eleven calculators.
+- Focused diff review: only `index.html`, `browser-tests/navigation-calculators.test.mjs`, and this progress log changed; no calculator formulas, field IDs, application state, themes, or production configuration changed.
+- No GitHub review submission from a separate reviewer is recorded. This small follow-up has been self-reviewed; it must not be represented as an independent fresh-context review.
+- PR #53 remains open and unmerged pending owner merge authorization. No production deployment is authorized.
